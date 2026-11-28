@@ -1,0 +1,98 @@
+# Corne Keyboard ZMK Firmware & Monkeytype Visualizer
+
+Repository cấu hình firmware **ZMK** cho bàn phím cơ công thái học **Corne (crkbd - 42 phím)** sử dụng vi điều khiển **nice!nano v2**, tích hợp sẵn công cụ giả lập & hiển thị bàn phím trực tiếp trên [Monkeytype.com](https://monkeytype.com).
+
+---
+
+## 📑 Mục lục
+1. [Cấu trúc thư mục](#cấu-trúc-thư-mục)
+2. [Cấu hình Firmware ZMK](#cấu-hình-firmware-zmk)
+   - [corne.conf (Tính năng & Phần cứng)](#corneconf)
+   - [corne.keymap (Layout & Layers)](#cornekeymap)
+3. [Tích hợp Monkeytype Visualizer](#tích-hợp-monkeytype-visualizer)
+   - [Tính năng nổi bật](#tính-năng-nổi-bật)
+   - [Hướng dẫn cài đặt nhanh](#hướng-dẫn-cài-đặt-nhanh)
+4. [Tùy biến & Cập nhật Layout](#tùy-biến--cập-nhật-layout)
+
+---
+
+## 📁 Cấu trúc thư mục
+
+```text
+corne1/
+├── .github/workflows/build.yml     # Workflow tự động build firmware ZMK bằng GitHub Actions
+├── build.yaml                      # Ma trận định nghĩa board nice_nano_v2 & shields (left/right)
+├── config/
+│   ├── corne.conf                  # Cấu hình tính năng ZMK (Bluetooth, Display OLED, Sleep, RGB...)
+│   ├── corne.keymap                # Sơ đồ phím 42 nút chia 3 layers (Default, Lower, Raise)
+│   ├── corne.overlay / corne.dtsi  # Cấu hình phần cứng DeviceTree (GPIO, Matrix, Displays, LEDs)
+│   ├── corne_via_layout.json       # Layout chuẩn VIA JSON backup
+│   └── west.yml                    # Zephyr West manifest
+├── split-keyboard-for-monkeytype/  # Chrome Extension hiển thị Corne 42 phím trên Monkeytype
+│   ├── manifest.json
+│   ├── halcyon-monkeytype.js       # Script đã nhúng sẵn layout 42 phím Corne ZMK
+│   └── icons/
+├── make_corne_data.py              # Script ánh xạ ma trận 8x6 của Corne vào format dữ liệu Extension
+└── patch_extension.py              # Script cập nhật layout vào extension
+```
+
+---
+
+## ⚙️ Cấu hình Firmware ZMK
+
+### `corne.conf`
+- **Khử nhiễu phím (Debounce):** 3ms cho độ phản hồi nhanh và chính xác.
+- **Bluetooth (BLE):**
+  - Công suất phát tăng cường: `CONFIG_BT_CTLR_TX_PWR_PLUS_8=y` (+8dBm) cho kết nối xuyên vật cản cực tốt.
+  - Sửa lỗi hiển thị pin trên Windows: `CONFIG_BT_GATT_ENFORCE_SUBSCRIPTION=n`.
+  - Tối ưu bộ đệm BLE: `CONFIG_BT_BUF_ACL_RX_SIZE=512`.
+- **Màn hình OLED:** Bật hiển thị với hàng đợi riêng biệt (`CONFIG_ZMK_DISPLAY_WORK_QUEUE_DEDICATED=y`).
+- **Quản lý pin & Sleep:**
+  - `CONFIG_ZMK_IDLE_TIMEOUT=150000` (2.5 phút vào chế độ rảnh).
+  - `CONFIG_ZMK_SLEEP=y` với `CONFIG_ZMK_IDLE_SLEEP_TIMEOUT=900000` (15 phút tự động ngủ sâu tiết kiệm pin).
+- **RGB Underglow:** Hiệu ứng khởi động, giới hạn độ sáng tối đa 30% để duy trì pin, tự động tắt khi không gõ.
+- **ZMK Studio:** Bật sẵn tính năng remap phím qua ZMK Studio USB.
+
+### `corne.keymap`
+Gồm 3 Layer cơ bản:
+1. **Layer 0 (Default):** QWERTY chuẩn, hàng dưới cùng tích hợp phím Thumb chuyển layer `MO(1)` và `MO(2)`.
+2. **Layer 1 (Lower):** Dãy số 1–0, cụm phím điều hướng (Left, Down, Up, Right), phím xoá Del.
+3. **Layer 2 (Raise):** Ký tự đặc biệt (`! @ # $ % ^ & * ( )`), dấu ngoặc vuông nhọn `{ } [ ]`, toán tử.
+
+---
+
+## 🎯 Tích hợp Monkeytype Visualizer
+
+Extension **Split Keyboard for Monkeytype** (được tùy biến từ repo [GordonMohrin/split-keyboard-for-monkeytype](https://github.com/GordonMohrin/split-keyboard-for-monkeytype)) giúp hiển thị layout Corne thực tế ngay bên dưới bài gõ.
+
+### Tính năng:
+- **Đầy đủ 42 phím:** Thể hiện chính xác 2 vế tách đôi của Corne với độ nghiêng cột công thái học (column-staggered).
+- **Chỉ dẫn phím tiếp theo:** Tự động khoanh sáng viền vàng phím cần bấm tiếp theo theo thời gian thực.
+- **Hiển thị bàn tay & ngón:** Có hình ảnh 2 bàn tay chỉ rõ ngón tay nào phụ trách phím sắp bấm.
+- **Hoạt động độc lập (Không cần cắm cáp HID):** Do bàn phím Corne chạy ZMK Bluetooth không sử dụng giao thức Raw HID của QMK/Vial, extension đã được tích hợp sẵn dữ liệu layout vào chế độ độc lập (Standalone / Demo).
+
+### Hướng dẫn cài đặt nhanh vào Google Chrome:
+1. Mở trình duyệt Chrome, truy cập: `chrome://extensions/`
+2. Bật công tắc **Chế độ dành cho nhà phát triển** (Developer mode) ở góc trên bên phải.
+3. Bấm nút **Tải tiện ích đã giải nén** (*Load unpacked*).
+4. Chọn thư mục:
+   ```text
+   C:\Users\Admin\Desktop\GIT CLONE\corne1\split-keyboard-for-monkeytype
+   ```
+5. Mở trang [monkeytype.com](https://monkeytype.com):
+   - Nhìn xuống góc dưới bên phải màn hình, bấm vào nút **Split**.
+   - Bấm nút **Demo** (hoặc chọn hiển thị layout Corne).
+   - Layout Corne 42 nút và bàn tay hướng dẫn sẽ hiện ra ngay bên dưới bài gõ!
+
+---
+
+## 🛠️ Tùy biến & Cập nhật Layout khi đổi Keymap
+
+Khi bạn thay đổi phím trong [config/corne.keymap](config/corne.keymap) và muốn cập nhật lại lên visualizer:
+1. Cập nhật mã phím trong file `make_corne_data.py`.
+2. Chạy lệnh:
+   ```powershell
+   python make_corne_data.py
+   python patch_extension.py
+   ```
+3. Vào lại `chrome://extensions/` và bấm nút **Reload (🔄)** tại extension để áp dụng ngay.
