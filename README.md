@@ -59,7 +59,7 @@ corne1/
 
 ### `corne.keymap`
 4 Layer, tối ưu cho dev Neovim/Tmux/Linux theo phong cách Urob (Timeless HRM) + Sunaku (symbol layout):
-1. **Layer 0 (QWERTY):** QWERTY + **Home Row Mods bilateral** (giữ A/S/D/F, J/K/L/; = GUI/Alt/Ctrl/Shift), `key_repeat`, `caps_word` ở cột ngoài.
+1. **Layer 0 (QWERTY):** QWERTY + **Home Row Mods bilateral** (giữ A/S/D/F, J/K/L/; = GUI/Alt/Ctrl/Shift), `key_repeat`, `caps_word` ở cột ngoài, **Custom Shift**: giữ Shift + `,` = `!`, giữ Shift + `.` = `?` (mod-morph).
 2. **Layer 1 (NAV-WM):** Giữ `Space` — điều hướng vim-style (H J K L), phím tắt window manager (Super+QWERT), media, Tmux prefix.
 3. **Layer 2 (SYMBOL):** Giữ `Bksp` — ký tự lập trình xếp theo luồng gõ: 3 cặp ngoặc `{}` `[]` `()` thẳng cột dọc, `_-|~+:=` hàng nghỉ, `"` và `;` tiện tay.
 4. **Layer 3 (NUM-FN):** Giữ `Del` — **Numpad bên TRÁI** (7-8-9/4-5-6/1-2-3-0 + `+ - * / .`), F1–F12 bên phải, Bluetooth (BT_SEL/CLR), Sys Reset.

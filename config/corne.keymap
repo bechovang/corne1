@@ -49,6 +49,22 @@
             hold-trigger-key-positions = <KEYS_L THUMBS>;
             hold-trigger-on-release;
         };
+
+        /* Custom Shift Keys: Shift + , = ! (morph cả Shift trái lẫn phải của HRM) */
+        mm_bang {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <2>;
+            bindings = <&kp COMMA>, <&kp EXCL>;
+            morphs = <&kp LSHIFT &kp RSHFT>;
+        };
+
+        /* Custom Shift Keys: Shift + . = ? */
+        mm_question {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <2>;
+            bindings = <&kp DOT>, <&kp QMARK>;
+            morphs = <&kp LSHIFT &kp RSHFT>;
+        };
     };
 
     /* Cấu hình Combos phím tắt tiện lợi */
@@ -108,7 +124,7 @@
             bindings = <
 &kp TAB         &kp Q        &kp W        &kp E         &kp R         &kp T          &kp Y        &kp U         &kp I         &kp O        &kp P           &kp BSPC
 &kp ESC         &hml LGUI A  &hml LALT S  &hml LCTRL D  &hml LSHFT F  &kp G          &kp H        &hmr RSHFT J  &hmr RCTRL K  &hmr RALT L  &hmr RGUI SEMI  &kp SQT
-&key_repeat     &kp Z        &kp X        &kp C         &kp V         &kp B          &kp N        &kp M         &kp COMMA     &kp DOT      &kp FSLH        &caps_word
+&key_repeat     &kp Z        &kp X        &kp C         &kp V         &kp B          &kp N        &kp M         &mm_bang      &mm_question &kp FSLH        &caps_word
                                           &kp LCTRL     &lt 1 SPACE   &kp TAB        &kp ENTER    &lt 2 BSPC    &lt 3 DEL
             >;
         };

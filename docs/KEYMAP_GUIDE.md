@@ -43,8 +43,11 @@
   * **Phải 2 (`lt 2 BSPC`):** Bấm nhả là `Backspace`, giữ là chuyển sang **Layer 2 (SYMBOL)**.
   * **Phải 3 (`lt 3 DEL`):** Bấm nhả là `Delete`, giữ là chuyển sang **Layer 3 (NUM-FN)**.
 * **Hai phím đặc biệt ở cột ngoài:**
-  * `REPEAT` (`&key_repeat`): Bấm để lặp lại phím vừa gõ trước đó (tránh đúp ngón mỏi tay khi gõ từ kép như `look`, `call`, hoặc lệnh Vim `dd`).
+  * `REPEAT` (`&key_repeat`): Bấm để lặp lại phím vừa gõ trước đó (tránh đúp ngón mỏi tay khi gõ từ kép như `look`, `call`, hoặc lệnh Vim `dd`; cũng cực tiện cho các ký tự lặp `==`, `&&`, `||`, `//`).
   * `CAPSWORD` (`&caps_word`): Bật chế độ tự động viết hoa (thích hợp viết hằng số như `API_SECRET_KEY`), tự ngắt khi bấm Space/Enter.
+* **Custom Shift Keys (Mod-Morph):**
+  * Giữ **Shift (F hoặc J) + `,` = `!`** và **Shift + `.` = `?`** — vì `!` `?` dùng nhiều trong văn bản/chat còn `<` `>` chỉ dành cho code (đã có ở tầng Symbol).
+  * Đã cấu hình morph với **cả Shift trái lẫn phải** (`morphs = <LSHFT RSHFT>`) để Home Row Mod bên nào cũng ăn.
 
 ---
 

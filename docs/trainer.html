@@ -206,6 +206,9 @@ const CMAP = {};
 /* L2/L3 trước, phím base sau để base luôn thắng khi trùng ký tự (vd ';' base vs ';' L2) */
 K.forEach(k=>{ if(k.L2) CMAP[k.L2]={pos:k.p,layer:2}; if(k.L3 && k.L3.length===1 && k.L3>="0" && k.L3<="9") CMAP[k.L3]={pos:k.p,layer:3}; });
 K.forEach(k=>{ if(k.b.length===1){ CMAP[k.b]={pos:k.p,layer:0}; CMAP[k.b.toUpperCase()]={pos:k.p,layer:0,shift:true}; }});
+/* Custom Shift Keys: Shift+, = ! và Shift+. = ? (mod-morph) — dẫn về base + giữ F/J */
+CMAP["!"]={pos:32,layer:0,shift:true};
+CMAP["?"]={pos:33,layer:0,shift:true};
 CMAP[" "]={pos:37,layer:0};
 /* combo pos pairs: Esc=J+K, Tab=C+V, CapsW=F+J, CtrlB=Q+W */
 const COMBO_KEYS = {Escape:[19,20,"Esc = J + K"],Tab:[27,28,"Tab = C + V"],CapsLock:[16,19,"CapsWord = F + J"]};
