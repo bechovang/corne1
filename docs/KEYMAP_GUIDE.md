@@ -38,7 +38,7 @@
 * **Cụm 6 phím ngón cái (Thumbs):**
   * **Trái 1 (`LCTRL`):** Phím Ctrl rời để dễ bấm các lệnh terminal một tay.
   * **Trái 2 (`lt 1 SPACE`):** Bấm nhả là `Dấu cách (Space)`, giữ là chuyển sang **Layer 1 (NAV-WM)**.
-  * **Trái 3 (`TAB`):** Phím Tab thuận tay ngón cái.
+  * **Trái 3 (`lt 3 TAB`):** Bấm nhả là `Tab`, giữ là chuyển sang **Layer 3 (NUM-FN)** — cho phép giữ chéo tay: thumb trái giữ layer, tay phải gõ numpad.
   * **Phải 1 (`ENTER`):** Phím Enter chính.
   * **Phải 2 (`lt 2 BSPC`):** Bấm nhả là `Backspace`, giữ là chuyển sang **Layer 2 (SYMBOL)**.
   * **Phải 3 (`lt 3 DEL`):** Bấm nhả là `Delete`, giữ là chuyển sang **Layer 3 (NUM-FN)**.
@@ -88,17 +88,17 @@
 
 ---
 
-### Sơ đồ Layer 3: Numpad (TRÁI), Functions & Bluetooth (NUM-FN)
-*Kích hoạt: Giữ phím `DELETE` (ngón cái phải ngoài cùng).*
+### Sơ đồ Layer 3: Functions & Bluetooth (TRÁI) + Numpad (PHẢI)
+*Kích hoạt: Giữ `TAB` (ngón cái trái) HOẶC `DELETE` (ngón cái phải ngoài cùng).*
 ```text
 ,--------------------------------------------------.  ,--------------------------------------------------.
-|  F12   |   7    |   8    |   9   |   +   |   -    |  |  F1   |  F2   |  F3   |  F4   |  F5   |  ESC   |
-| SYS_RST|   4    |   5    |   6   |   *   |   /    |  |  F6   |  F7   |  F8   |  F9   |  F10  |SYS_RST |
-| BT_CLR |   1    |   2    |   3   |   0   |   .    |  | BT_0  | BT_1  | BT_2  | BT_3  |  F11  |   =    |
-`------------------------|  ---  |  ---  |  ---    |  |  ---  |  ---  | (HOLD)|------------------------'
+|  F12   |  F1    |  F2    |  F3   |  F4   |  F5    |  |   7   |   8   |   9   |   +   |   *   |  ESC   |
+| SYS_RST|  F6    |  F7    |  F8   |  F9   |  F10   |  |   4   |   5   |   6   |   -   |   /   |SYS_RST |
+| BT_CLR | BT_0   | BT_1   | BT_2  | BT_3  |  F11   |  |   1   |   2   |   3   |   0   |   .   |   =    |
+`------------------------|  ---  |  ---  | (HOLD)  |  |  ---  |  ---  | (HOLD)|------------------------'
 ```
-* **Tay trái (Numpad chuẩn):** Số `7-8-9 / 4-5-6 / 1-2-3-0` xếp đúng như numpad máy tính, nằm trên các cột home (QWE-ASD-ZXC) — tay phải giữ layer, tay trái gõ số hoàn toàn tự nhiên, không căng chéo.
-* **Tay phải:** Hàng phím chức năng `F1`–`F11` (+ `F12` ở góc trái, `Esc` nhanh ở góc phải).
+* **Tay phải (Numpad chuẩn):** Số `7-8-9 / 4-5-6 / 1-2-3-0` xếp đúng như numpad máy tính kèm `+ - * / . =` — giữ layer bằng **thumb trái (Tab)** thì tay phải gõ số như bàn phím thật; giữ bằng thumb phải (Del) thì dùng cho F-keys/Bluetooth.
+* **Tay trái:** Hàng phím chức năng `F1`–`F12`.
 * **Cài đặt & Kết nối Bluetooth:**
   * `BT_0` đến `BT_3`: Chuyển giữa các profile thiết bị Bluetooth 0–3.
   * `BT_CLR`: Xóa kết nối Bluetooth hiện tại để ghép đôi lại.

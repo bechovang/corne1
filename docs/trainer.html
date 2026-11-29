@@ -187,18 +187,18 @@ const HRM_WORDS = [
 /* ================= MAP PHÍM (theo corne.keymap) ================= */
 /* p: vị trí matrix 0..41; b: chữ base (thường); s: khi giữ shift; L2/L3 */
 const K = [
-  {p:0, b:"Tab", w:1}, {p:1,b:"q",L2:"!",L3:"7"}, {p:2,b:"w",L2:"@",L3:"8"}, {p:3,b:"e",L2:"#",L3:"9"}, {p:4,b:"r",L2:"$",L3:"+"}, {p:5,b:"t",L2:"%",L3:"-"},
-  {p:6,b:"y",L2:"^"}, {p:7,b:"u",L2:"&"}, {p:8,b:"i",L2:"{"}, {p:9,b:"o",L2:"}"}, {p:10,b:"p",L2:"*"}, {p:11,b:"Bksp",w:1},
+  {p:0, b:"Tab", w:1}, {p:1,b:"q",L2:"!"}, {p:2,b:"w",L2:"@"}, {p:3,b:"e",L2:"#"}, {p:4,b:"r",L2:"$"}, {p:5,b:"t",L2:"%"},
+  {p:6,b:"y",L2:"^",L3:"7"}, {p:7,b:"u",L2:"&",L3:"8"}, {p:8,b:"i",L2:"{",L3:"9"}, {p:9,b:"o",L2:"}",L3:"+"}, {p:10,b:"p",L2:"*",L3:"*"}, {p:11,b:"Bksp",w:1},
 
-  {p:12,b:"Esc",w:1}, {p:13,b:"a",hrm:"GUI",L2:"_",L3:"4"}, {p:14,b:"s",hrm:"Alt",L3:"5"}, {p:15,b:"d",hrm:"Ctrl",L3:"6"}, {p:16,b:"f",hrm:"Shift"},
-  {p:17,b:"g",L2:"+",L3:"/"}, {p:18,b:"h",L2:"-"}, {p:19,b:"j",hrm:"Shift",L2:"="}, {p:20,b:"k",hrm:"Ctrl",L2:"["},
-  {p:21,b:"l",hrm:"Alt",L2:"]"}, {p:22,b:";",hrm:"GUI",L2:":"}, {p:23,b:"'",w:1,L2:'"'},
+  {p:12,b:"Esc",w:1}, {p:13,b:"a",hrm:"GUI",L2:"_"}, {p:14,b:"s",hrm:"Alt"}, {p:15,b:"d",hrm:"Ctrl"}, {p:16,b:"f",hrm:"Shift"},
+  {p:17,b:"g",L2:"+"}, {p:18,b:"h",L2:"-",L3:"4"}, {p:19,b:"j",hrm:"Shift",L2:"=",L3:"5"}, {p:20,b:"k",hrm:"Ctrl",L2:"[",L3:"6"},
+  {p:21,b:"l",hrm:"Alt",L2:"]",L3:"-"}, {p:22,b:";",hrm:"GUI",L2:":",L3:"/"}, {p:23,b:"'",w:1,L2:'"'},
 
-  {p:24,b:"Rep",w:1}, {p:25,b:"z",L2:"`",L3:"1"}, {p:26,b:"x",L2:";",L3:"2"}, {p:27,b:"c",L2:"<",L3:"3"}, {p:28,b:"v",L2:">",L3:"0"}, {p:29,b:"b",L2:"?",L3:"."},
-  {p:30,b:"n"}, {p:31,b:"m"}, {p:32,b:",",L2:"("}, {p:33,b:".",L2:")"}, {p:34,b:"/"}, {p:35,b:"CapsW",w:1},
+  {p:24,b:"Rep",w:1}, {p:25,b:"z",L2:"`"}, {p:26,b:"x",L2:";"}, {p:27,b:"c",L2:"<"}, {p:28,b:"v",L2:">"}, {p:29,b:"b",L2:"?"},
+  {p:30,b:"n",L3:"1"}, {p:31,b:"m",L3:"2"}, {p:32,b:",",L2:"(",L3:"3"}, {p:33,b:".",L2:")",L3:"0"}, {p:34,b:"/",L3:"."}, {p:35,b:"CapsW",w:1},
 ];
 const THUMBS = [
-  {p:36,b:"Ctrl",w:1}, {p:37,b:"Space",w:1,lyr:1}, {p:38,b:"Tab",w:1},
+  {p:36,b:"Ctrl",w:1}, {p:37,b:"Space",w:1,lyr:1}, {p:38,b:"Tab",w:1,lyr:3,L3:"L3"},
   {p:39,b:"Enter",w:1}, {p:40,b:"Bksp",w:1,lyr:2}, {p:41,b:"Del",w:1,lyr:3},
 ];
 /* char -> {pos, layer, shift, modKey} */
@@ -448,10 +448,10 @@ function highlight(){
     const modPos = tgt.pos<17 ? 16 : 19;
     kbEl.querySelector(`[data-pos="${modPos}"]`)?.classList.add("modNext");
     if(tgt.layer===2) kbEl.querySelector(`[data-pos="40"]`)?.classList.add("modNext");
-    if(tgt.layer===3) kbEl.querySelector(`[data-pos="41"]`)?.classList.add("modNext");
+    if(tgt.layer===3){ kbEl.querySelector(`[data-pos="41"]`)?.classList.add("modNext"); kbEl.querySelector(`[data-pos="38"]`)?.classList.add("modNext"); }
   } else {
     if(tgt.layer===2) kbEl.querySelector(`[data-pos="40"]`)?.classList.add("modNext");
-    if(tgt.layer===3) kbEl.querySelector(`[data-pos="41"]`)?.classList.add("modNext");
+    if(tgt.layer===3){ kbEl.querySelector(`[data-pos="41"]`)?.classList.add("modNext"); kbEl.querySelector(`[data-pos="38"]`)?.classList.add("modNext"); }
   }
 }
 
