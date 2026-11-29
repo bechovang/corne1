@@ -67,6 +67,10 @@
   * Hàng trên: Phím tắt quản lý cửa sổ Sway/i3 (`Super + Q` đóng cửa sổ, `Super + E/R/W/T` đổi layout hoặc workspace).
   * Hàng giữa: Các phím modifier thuần túy một chạm và macro `Ctrl + B` (Tmux Prefix).
   * Hàng dưới: Cụm đa phương tiện (Lùi bài, Play/Pause, Qua bài, Giảm âm, Tăng âm, Tắt tiếng).
+* **Cụm EDIT (hàng dưới tay phải — lấy cảm hứng từ keymap Getreuer):**
+  * `M` = **Undo** (`Ctrl+Z`).
+  * `,` / `.` = **Select Word trái/phải** (`Ctrl+Shift+←/→` — chọn cả từ để copy/replace).
+  * `/` = **Alt+Tab**, `Caps Word` = **Alt+Shift+Tab** — đổi cửa sổ ngay trên layer (lưu ý: bản binding đơn chỉ "nhảy" 1 cửa sổ mỗi lần bấm, không giữ-alt-cuộc như swapper QMK).
 
 ---
 
