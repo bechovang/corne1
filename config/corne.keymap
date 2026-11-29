@@ -62,6 +62,13 @@
             bindings = <&kp ESC>;
         };
 
+        /* K + L = Backspace (bigram "kl" ~0, giải phóng ngón cái phải) */
+        combo_bksp {
+            timeout-ms = <50>;
+            key-positions = <20 21>; // K, L
+            bindings = <&kp BSPC>;
+        };
+
         /* C + V = Tab */
         combo_tab {
             timeout-ms = <50>;

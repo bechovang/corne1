@@ -64,7 +64,7 @@ corne1/
 3. **Layer 2 (SYMBOL):** Giữ `Bksp` — ký tự lập trình xếp theo luồng gõ: 3 cặp ngoặc `{}` `[]` `()` thẳng cột dọc, `_-|~+:=` hàng nghỉ, `"` và `;` tiện tay.
 4. **Layer 3 (NUM-FN):** Giữ `Del` — **Numpad bên TRÁI** (7-8-9/4-5-6/1-2-3-0 + `+ - * / .`), F1–F12 bên phải, Bluetooth (BT_SEL/CLR), Sys Reset.
 
-**Combos (chập 2 phím):** `J+K` → Esc · `C+V` → Tab · `F+J` → Caps Word · `Q+W` → Ctrl+B (Tmux) · giữ Layer 3 + `Tab+Bksp` → Bootloader.
+**Combos (chập 2 phím):** `J+K` → Esc · `K+L` → Backspace · `C+V` → Tab · `F+J` → Caps Word · `Q+W` → Ctrl+B (Tmux) · giữ Layer 3 + `Tab+Bksp` → Bootloader.
 
 ---
 
