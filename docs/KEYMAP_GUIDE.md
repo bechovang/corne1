@@ -71,35 +71,36 @@
 *Kích hoạt: Giữ phím `BACKSPACE` (ngón cái phải).*
 ```text
 ,--------------------------------------------------.  ,--------------------------------------------------.
-|  ---   |   !    |   @    |   #   |   $   |   %    |  |   ^   |   &   |   *   |   (   |   )   |  ---   |
-|  ---   |   `    |   ~    |   \   |   |   |   +    |  |   -   |   =   |   [   |   ]   |   :   |  ---   |
-|  ---   |   _    |   #    |   <   |   >   |   ?    |  |   {   |   }   |  ---  |  ---  |  ---  |  ---   |
+|  ---   |   !    |   @    |   #   |   $   |   %    |  |   ^   |   &   |   {   |   }   |   *   |  ---   |
+|  ---   |   _    |   ~    |   \   |   |   |   +    |  |   -   |   =   |   [   |   ]   |   :   |   "    |
+|  ---   |   `    |   ;    |   <   |   >   |   ?    |  |  ---  |  ---  |   (   |   )   |  ---  |  ---   |
 `------------------------|  ---  |  Mo 3 |  ---    |  |  ---  | (HOLD)|  ---  |------------------------'
 ```
 * **Thiết kế thân thiện với Bigram lập trình:**
-  * Cặp ngoặc nằm cạnh nhau: `(` `)` ở hàng số, `[` `]` ở hàng giữa, `{` `}` ở hàng dưới.
-  * Các ký tự hay kết hợp nằm sát nhau để vuốt ngón:
-    * `-` cạnh `=` tạo nhanh `->` hoặc `=>`.
-    * `<` cạnh `>` cho cú pháp HTML/Generics.
-    * `:` cạnh `=` tạo `:=` (Go/Python).
+  * **3 cặp ngoặc thẳng cột dọc** trên 2 cột ngón giữa & áp út tay phải: `{` `}` (I, O — hàng trên), `[` `]` (K, L — hàng nghỉ), `(` `)` (`,` `.` — hàng dưới). Mở/đóng ngoặc theo phản xạ cơ học cùng ngón.
+  * `-` cạnh `=` tạo nhanh `->`, `=>`; `<` cạnh `>` cho HTML/Generics; `:` cạnh `=` cho `:=` (Go/Python).
+  * `_` (snake_case, biến môi trường) ở **hàng nghỉ** phím A — tần suất cao, không đẩy xuống ngón út.
+  * `"` nháy kép ở tầng Symbol (phím `'`) — gõ chuỗi chỉ 1 nhịp thumb + ngón út phải.
+  * `;` ở tầng Symbol (phím X) — kết thúc lệnh không phải với tay. (Phím X ở Layer 0 vẫn là chữ X bình thường.)
 
 ---
 
-### Sơ đồ Layer 3: Numpad, Functions & Bluetooth (NUM-FN)
-*Kích hoạt: Giữ phím `DELETE` (ngón cái phải ngoài cùng) HOẶC giữ đồng thời cả 2 phím ngón cái.*
+### Sơ đồ Layer 3: Numpad (TRÁI), Functions & Bluetooth (NUM-FN)
+*Kích hoạt: Giữ phím `DELETE` (ngón cái phải ngoài cùng).*
 ```text
 ,--------------------------------------------------.  ,--------------------------------------------------.
-|BOOTLOAD|   F1   |   F2   |   F3  |   F4  |   F5   |  |   7   |   8   |   9   |   +   |   *   |BOOTLOAD|
-| SYS_RST|   F6   |   F7   |   F8  |   F9  |  F10   |  |   4   |   5   |   6   |   -   |   /   | SYS_RST|
-| BT_CLR |  BT_0  |  BT_1  |  BT_2 |  BT_3 |  F11   |  |   1   |   2   |   3   |   0   |   .   |   =    |
+|  F12   |   7    |   8    |   9   |   +   |   -    |  |  F1   |  F2   |  F3   |  F4   |  F5   |  ESC   |
+| SYS_RST|   4    |   5    |   6   |   *   |   /    |  |  F6   |  F7   |  F8   |  F9   |  F10  |SYS_RST |
+| BT_CLR |   1    |   2    |   3   |   0   |   .    |  | BT_0  | BT_1  | BT_2  | BT_3  |  F11  |   =    |
 `------------------------|  ---  |  ---  |  ---    |  |  ---  |  ---  | (HOLD)|------------------------'
 ```
-* **Tay phải:** Bàn phím số Numpad đầy đủ chuẩn máy tính kế toán kèm các phép tính `+`, `-`, `*`, `/`, `=`.
-* **Tay trái:** Hàng phím chức năng `F1` đến `F11`.
+* **Tay trái (Numpad chuẩn):** Số `7-8-9 / 4-5-6 / 1-2-3-0` xếp đúng như numpad máy tính, nằm trên các cột home (QWE-ASD-ZXC) — tay phải giữ layer, tay trái gõ số hoàn toàn tự nhiên, không căng chéo.
+* **Tay phải:** Hàng phím chức năng `F1`–`F11` (+ `F12` ở góc trái, `Esc` nhanh ở góc phải).
 * **Cài đặt & Kết nối Bluetooth:**
   * `BT_0` đến `BT_3`: Chuyển giữa các profile thiết bị Bluetooth 0–3.
   * `BT_CLR`: Xóa kết nối Bluetooth hiện tại để ghép đôi lại.
-  * `BOOTLOAD`: Kích hoạt chế độ Bootloader (mở ổ đĩa `NICENANO` mà không cần bấm 2 lần nút reset vật lý).
+  * **Bootloader:** KHÔNG còn nút đơn — là **combo Tab + Bksp** (2 phím góc trên ngoài cùng, gắn theo vị trí vật lý), chỉ kích hoạt khi đang giữ Layer 3. Mở ổ `NICENANO` không cần bấm đúp nút reset vật lý.
+  * `SYS_RST`: Chỉ **khởi động lại mạch** (KHÔNG xóa bond Bluetooth — muốn re-pair phải dùng `BT_CLR` hoặc Forget thiết bị trên máy tính).
 
 ---
 
@@ -108,9 +109,10 @@
 | Phím bấm đồng thời | Vị trí phím | Chức năng | Ứng dụng thực tế |
 | :--- | :--- | :--- | :--- |
 | **`J` + `K`** | Hai ngón tay trỏ & giữa phải | **`Escape`** | Thoát Insert Mode trong Neovim cực nhanh |
-| **`D` + `F`** | Hai ngón tay giữa & trỏ trái | **`Tab`** | Thụt lề code một tay không cần với ngón cái |
+| **`C` + `V`** | Hai ngón áp út & giữa trái | **`Tab`** | Thụt lề/autocomplete — bigram "cv" hiếm nên không đụng gõ chữ |
 | **`F` + `J`** | Hai ngón trỏ của hai tay | **`Caps Word`** | Viết hoa chuỗi ký tự/hằng số biến |
 | **`Q` + `W`** | Ngón út & áp út trái | **`Ctrl + B`** | Tmux Prefix bằng một nhịp nhấn tay trái |
+| **`Tab` + `Bksp`** (giữ Layer 3) | 2 góc trên trái & phải | **`Bootloader`** | Nạp firmware — combo gắn theo vị trí vật lý, chỉ ăn ở Layer 3 |
 
 ---
 
@@ -129,7 +131,9 @@
 3. Giải nén được 2 file:
    * `corne_left_studio.uf2`
    * `corne_right_studio.uf2`
-4. Cắm cáp USB vào nửa **bên trái** của bàn phím.
-5. Nhấn nút `BOOTLOAD` trên Layer 3 (hoặc bấm đúp nút Reset vật lý trên mạch nice!nano).
+4. Cắm cáp USB vào nửa cần nạp của bàn phím.
+5. Vào bootloader bằng **một trong 2 cách**:
+   * **Bấm đúp nhanh nút RST vật lý** trên nice!nano (đèn xanh dương nhấp nháy mờ dần) — cách chuẩn, luôn hoạt động.
+   * Hoặc giữ Layer 3 (`Del` thumb phải) rồi bấm **2 phím góc trên trái & phải** đồng thời (combo Bootloader).
 6. Ổ đĩa ảo `NICENANO` xuất hiện trên máy tính -> Kéo thả file `corne_left_studio.uf2` vào ổ đĩa. Sau khi nạp xong ổ đĩa sẽ tự ngắt.
 7. Lặp lại bước 4-6 cho nửa **bên phải** với file `corne_right_studio.uf2`.

@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Corne Trainer — Luyện phím Corne ZMK</title>
+<style>
+  :root{
+    --bg:#323437; --card:#2c2e31; --text:#d1d0c5; --sub:#646669;
+    --accent:#e2b714; --err:#ca4754; --ok:#66c58a; --mod:#ffd479;
+    --lyr:#8ecbff; --bt:#fca5a5;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono','Cascadia Code',Consolas,monospace;
+       min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:20px}
+  header{width:100%;max-width:1050px;display:flex;align-items:baseline;gap:14px;margin-bottom:6px}
+  h1{font-size:22px;color:var(--accent)}
+  h1 span{color:var(--sub);font-weight:400}
+  .live{margin-left:auto;font-size:14px;color:var(--sub)}
+  .live b{color:var(--text)}
+  nav{width:100%;max-width:1050px;display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+  nav button{
+    background:none;border:1px solid var(--sub);color:var(--sub);border-radius:6px;
+    padding:7px 14px;font:inherit;font-size:13px;cursor:pointer;transition:.15s
+  }
+  nav button:hover{color:var(--text);border-color:var(--text)}
+  nav button.on{color:var(--bg);background:var(--accent);border-color:var(--accent);font-weight:700}
+  .tip{width:100%;max-width:1050px;color:var(--sub);font-size:12px;min-height:16px;margin-bottom:10px}
+
+  /* typing area */
+  #prompt{
+    width:100%;max-width:1050px;min-height:170px;font-size:26px;line-height:1.9;
+    color:var(--sub);background:var(--card);border-radius:10px;padding:24px 28px;
+    display:flex;flex-wrap:wrap;align-content:flex-start;gap:2px 0;user-select:none
+  }
+  #prompt .ch{white-space:pre;border-radius:2px;padding:0 1px;transition:color .05s}
+  #prompt .ch.done{color:var(--text)}
+  #prompt .ch.bad{color:var(--err);background:rgba(202,71,84,.18)}
+  #prompt .ch.cur{border-left:2px solid var(--accent);margin-left:-2px;animation:blink 1s infinite}
+  #prompt .sp{color:var(--accent);font-size:15px;border:1px dashed var(--sub);border-radius:5px;
+              padding:2px 9px;margin:4px 3px;align-self:center}
+  #prompt .sp.done{color:var(--ok);border-color:var(--ok)}
+  #prompt .sp.bad{color:var(--err);border-color:var(--err);background:rgba(202,71,84,.15)}
+  #prompt .sp.cur{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+  @keyframes blink{50%{border-color:transparent}}
+
+  /* virtual keyboard */
+  #kb{width:100%;max-width:1050px;margin-top:16px;background:var(--card);border-radius:10px;padding:14px}
+  .brow{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin-bottom:4px}
+  .key{
+    background:#3c3e42;border:1px solid #4a4c52;border-radius:5px;min-height:42px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    font-size:12px;position:relative;color:var(--text);transition:.1s
+  }
+  .key small{font-size:8px;color:var(--sub);position:absolute;top:2px;right:4px}
+  .key .sub2{font-size:8px;color:var(--sub)}
+  .key.home{border-color:#5c5e64}
+  .key.thumb{min-height:38px}
+  .key.next{background:var(--accent);color:#1e1e1e;border-color:var(--accent);transform:translateY(-2px);
+            box-shadow:0 3px 10px rgba(226,183,20,.35)}
+  .key.next small,.key.next .sub2{color:#555}
+  .key.modNext{background:#8a6d0b;border-color:var(--accent)}
+  .key.held{background:var(--ok);color:#1e1e1e;border-color:var(--ok)}
+  .ghost{visibility:hidden}
+
+  /* overlay results */
+  #overlay{
+    position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;
+    align-items:center;justify-content:center;z-index:50
+  }
+  #overlay.show{display:flex}
+  .panel{background:var(--card);border-radius:12px;padding:30px 40px;min-width:430px;text-align:center}
+  .panel h2{color:var(--accent);margin-bottom:18px;font-size:20px}
+  .stats{display:flex;gap:28px;justify-content:center;margin-bottom:18px}
+  .stats div{text-align:center}
+  .stats .v{font-size:30px;color:var(--accent);font-weight:700}
+  .stats .l{font-size:11px;color:var(--sub);margin-top:2px}
+  .hm{display:grid;grid-template-columns:repeat(10,28px);gap:3px;justify-content:center;margin-bottom:16px}
+  .hm div{height:28px;border-radius:4px;font-size:11px;display:flex;align-items:center;justify-content:center;
+          background:#3c3e42;color:var(--text)}
+  .panel .row{display:flex;gap:10px;justify-content:center}
+  .panel button{background:var(--accent);color:#1e1e1e;border:none;border-radius:6px;padding:10px 22px;
+                font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+  .panel button.ghostb{background:none;border:1px solid var(--sub);color:var(--sub);font-weight:400}
+
+  footer{margin-top:auto;padding-top:16px;color:var(--sub);font-size:11px}
+  footer b{color:var(--text)}
+  /* học trình */
+  #lessons{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;z-index:40}
+  #lessons.show{display:flex}
+  .lgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:760px}
+  .lsn{background:#3c3e42;border-radius:8px;padding:12px 16px;cursor:pointer;transition:.15s}
+  .lsn:hover{outline:2px solid var(--accent);transform:translateY(-2px)}
+  .lsn .t{color:var(--accent);font-weight:700;font-size:13px}
+  .lsn .s{color:var(--sub);font-size:11px;margin-top:3px;line-height:1.4}
+  .lsn .ok{color:var(--ok);font-size:11px}
+  .badge{display:inline-block;background:var(--accent);color:#1e1e1e;border-radius:4px;
+         font-size:10px;font-weight:700;padding:1px 7px;margin-left:8px;vertical-align:middle}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>corne<span>.trainer</span></h1>
+  <div class="live">wpm <b id="lwpm">0</b> &nbsp;·&nbsp; acc <b id="lacc">100</b>% &nbsp;·&nbsp; <b id="ltime">0</b>s</div>
+</header>
+
+<nav id="modes">
+  <button data-m="en" class="on">Từ tiếng Anh</button>
+  <button data-m="vi">Tiếng Việt</button>
+  <button data-m="telex">Việt Telex ✦</button>
+  <button data-m="code">Code</button>
+  <button data-m="hrm">HRM Drill</button>
+  <button data-m="layer">Layer Drill</button>
+  <button data-m="combo">Combo Drill</button>
+  <button data-m="real">Thực chiến Dev</button>
+  <button data-m="lessons">📖 Học trình</button>
+</nav>
+<div class="tip" id="tip"></div>
+<div id="story" style="display:none;width:100%;max-width:1050px;background:var(--card);border-left:4px solid var(--accent);
+     border-radius:8px;padding:14px 18px;margin-bottom:10px;font-size:14px;line-height:1.6">
+  <div id="storyName" style="color:var(--accent);font-weight:700;margin-bottom:4px"></div>
+  <div id="storyText" style="color:var(--text)"></div>
+</div>
+
+<div id="prompt"></div>
+<div id="kb"></div>
+
+<footer>💡 <b>Tab</b> = bài mới (hoặc bấm C+V combo cho đúng chất Corne) · sai không cần backspace cũng được, gõ tiếp ký tự đúng là qua · <b>Esc</b> = reset</footer>
+
+<div id="lessons"><div class="panel" style="min-width:640px">
+  <h2>📖 Học trình — 10 bài dẫn dắt</h2>
+  <div class="lgrid" id="lgrid"></div>
+  <div class="row" style="margin-top:16px"><button class="ghostb" id="lclose">Đóng (Esc)</button></div>
+</div></div>
+
+<div id="overlay">
+  <div class="panel">
+    <h2>Kết quả</h2>
+    <div class="stats">
+      <div><div class="v" id="rwpm">0</div><div class="l">WPM</div></div>
+      <div><div class="v" id="racc">0</div><div class="l">Chính xác</div></div>
+      <div><div class="v" id="rtime">0</div><div class="l">Giây</div></div>
+      <div><div class="v" id="rbest">—</div><div class="l">Kỷ lục mode</div></div>
+    </div>
+    <div class="hm" id="rhm"></div>
+    <div class="row">
+      <button id="again">Bài mới (Tab)</button>
+      <button class="ghostb" id="close">Đóng (Esc)</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= BỘ TỪ ================= */
+const EN = ("the be to of and a in that have it for not on with he as you do at this but his by from they we say her she or an will my one all would there their what so up out if about who get which go me when make can like time no just him know take people into year your good some could them see other than then now look only come its over think also back after use two how our work first well way even new want because any these give day most us is was are were been has had did having may should could shall might must let put say says said get got make made take took come came go went see saw know knew think thought find found give gave tell told become became leave left feel felt bring brought hold held write wrote stand stood hear heard run ran meet met pay paid lose lost send sent build built fall fell cut keep kept let set hit cost").split(" ");
+const VI = ("va cua trong la mot cac co nhung duoc cho den khoi nguoi khong theo tuy nhieu bao luc hay nha tren di an lam viec hoc sinh giao vien may tinh ban phim toi ban chung toi ho dang se tu vi sao the nao gi ca nhung ma thi bang nghe noi doc viet dem cong tru nhan chia lop truong phong cty san xuong ben vien khu pho duong ngan hang tien dau thu cuoi trong ngoai tren duoi truoc sau gan xa cao thap to nho nhanh cham dep xau tot yeu manh moi cu nho lon vua khac nhau giong ma " +
+"ngon tay trai phai giu nhan nhanh cham danh chu hop dat bon nhin man hinh dau ngang xuong len qua trai phai dong mo tat bat ket thuc bat dau tiep tuc dung sai thu lai lan nua tot lam cam on xin chao tam biet").split(" ");
+const CODE = ("git push pull commit branch merge rebase stash log diff status clone remote origin main master feat fix docs perf refactor chore const let var function return async await promise class import export default module require console log error warn debug npm pnpm yarn node deno bun python pip venv docker compose build run exec image volume network kubectl pod deploy service tmux split window pane attach detach session prefix nvim vim neovim insert normal visual mode buffer tab split vsplit terminal q wq x yy dd p u ctrl r grep awk sed find xargs cat less tail head echo export env source alias zsh bash fish shell ssh scp rsync chmod chown sudo systemctl service start stop restart enable journalctl htop df du free ps kill top make cmake gcc clang rust cargo test bench js ts jsx tsx html css flex grid dom api json xml yaml toml sql select insert update delete where join index query db redis mongo firebase supabase aws gcp azure k8s helm terraform ansible nginx caddy vite webpack babel eslint prettier jest vitest cypress playwright".split(" "));
+const REAL = [
+  "git add -A && git commit -m \"fix: keymap typo\" && git push",
+  "tmux split-window -h && tmux swap-pane -U",
+  "nvim ~/.config/zmk/config/corne.keymap",
+  "sudo systemctl restart nginx && journalctl -fu nginx",
+  "grep -rn \"TODO\" src/ --include=\"*.rs\"",
+  "docker compose up -d --build && docker logs -f app",
+  "find . -name \"*.uf2\" -mtime -1 -print",
+  "west build -d build/left -b nice_nano_v2 -- -DSHIELD=corne_left",
+  "ssh admin@10.0.0.5 'df -h && uptime'",
+  "kubectl get pods -n prod | grep -v Running",
+  "alias ll='ls -la --color=auto'",
+  "tar -czvf backup_$(date +%F).tar.gz ~/notes/",
+  "curl -s https://api.github.com/user | jq .login",
+  "sed -i 's/DEBUG=1/DEBUG=0/' .env && source .env",
+  "rsync -avz --delete build/ user@host:/srv/firmware/",
+];
+const VN_DAU = ("và của trong là một các có những được cho đến khỏi người không theo tuy nhiều bao lúc hay nhà trên đi ăn làm việc học sinh giao viên máy tính bàn phím tôi bạn chúng tôi họ đang sẽ tự vì sao thế nào gì cả nhưng mà thì bằng nghe nói đọc viết đếm cộng trừ nhân chia lớp trường phòng công ty sản xuất bệnh viện khu phố đường ngân hàng tiền đầu thu cuối trong ngoài trên dưới trước sau gần xa cao thấp to nhỏ nhanh chậm đẹp xấu tốt yếu mạnh mọ cũ mới lớn vừa khác nhau giống mà ngon tay trái phải giữ nhấn nhanh chậm đánh chữ hợp đặt bốn nhìn màn hình đầu ngang xuống lên qua trái phải đóng mở tắt bật kết thúc bắt đầu tiếp tục đúng sai thử lại lần nữa tốt lắm cảm ơn xin chào tạm biệt tiếng Việt có dấu gõ telex luyện phím cơ công thái học bàn phím tách đôi viết lách dịch thuật tin nhắn trò chuyện ghi chú công văn báo cáo biểu mẫu lịch họp phòng họp chủ tịch chính phủ giáo dục sức khỏe kinh doanh thương mại giải trí âm nhạc phim ảnh thể thao bóng đá cà phê trà sữa bún phở cơm rang hà nội sài gòn hải phòng đà nẵng cần thơ vịnh hạ long").split(" ");
+const HRM_WORDS = [
+  "The Dog Ran Fast past The Gate",
+  "Java Uses CamelCase Names Like getUserName",
+  "Kotlin And Groovy Support Type Inference",
+  "She Held Shift And Typed Every Word Like This",
+  "Debug Print Format Specifier In Rust RustFmt",
+  "Undo Redo Cut Copy Paste Save Quit Exit",
+];
+
+/* ================= MAP PHÍM (theo corne.keymap) ================= */
+/* p: vị trí matrix 0..41; b: chữ base (thường); s: khi giữ shift; L2/L3 */
+const K = [
+  {p:0, b:"Tab", w:1}, {p:1,b:"q",L2:"!",L3:"7"}, {p:2,b:"w",L2:"@",L3:"8"}, {p:3,b:"e",L2:"#",L3:"9"}, {p:4,b:"r",L2:"$",L3:"+"}, {p:5,b:"t",L2:"%",L3:"-"},
+  {p:6,b:"y",L2:"^"}, {p:7,b:"u",L2:"&"}, {p:8,b:"i",L2:"{"}, {p:9,b:"o",L2:"}"}, {p:10,b:"p",L2:"*"}, {p:11,b:"Bksp",w:1},
+
+  {p:12,b:"Esc",w:1}, {p:13,b:"a",hrm:"GUI",L2:"_",L3:"4"}, {p:14,b:"s",hrm:"Alt",L3:"5"}, {p:15,b:"d",hrm:"Ctrl",L3:"6"}, {p:16,b:"f",hrm:"Shift"},
+  {p:17,b:"g",L2:"+",L3:"/"}, {p:18,b:"h",L2:"-"}, {p:19,b:"j",hrm:"Shift",L2:"="}, {p:20,b:"k",hrm:"Ctrl",L2:"["},
+  {p:21,b:"l",hrm:"Alt",L2:"]"}, {p:22,b:";",hrm:"GUI",L2:":"}, {p:23,b:"'",w:1,L2:'"'},
+
+  {p:24,b:"Rep",w:1}, {p:25,b:"z",L2:"`",L3:"1"}, {p:26,b:"x",L2:";",L3:"2"}, {p:27,b:"c",L2:"<",L3:"3"}, {p:28,b:"v",L2:">",L3:"0"}, {p:29,b:"b",L2:"?",L3:"."},
+  {p:30,b:"n"}, {p:31,b:"m"}, {p:32,b:",",L2:"("}, {p:33,b:".",L2:")"}, {p:34,b:"/"}, {p:35,b:"CapsW",w:1},
+];
+const THUMBS = [
+  {p:36,b:"Ctrl",w:1}, {p:37,b:"Space",w:1,lyr:1}, {p:38,b:"Tab",w:1},
+  {p:39,b:"Enter",w:1}, {p:40,b:"Bksp",w:1,lyr:2}, {p:41,b:"Del",w:1,lyr:3},
+];
+/* char -> {pos, layer, shift, modKey} */
+const CMAP = {};
+/* L2/L3 trước, phím base sau để base luôn thắng khi trùng ký tự (vd ';' base vs ';' L2) */
+K.forEach(k=>{ if(k.L2) CMAP[k.L2]={pos:k.p,layer:2}; if(k.L3 && k.L3.length===1 && k.L3>="0" && k.L3<="9") CMAP[k.L3]={pos:k.p,layer:3}; });
+K.forEach(k=>{ if(k.b.length===1){ CMAP[k.b]={pos:k.p,layer:0}; CMAP[k.b.toUpperCase()]={pos:k.p,layer:0,shift:true}; }});
+CMAP[" "]={pos:37,layer:0};
+/* combo pos pairs: Esc=J+K, Tab=C+V, CapsW=F+J, CtrlB=Q+W */
+const COMBO_KEYS = {Escape:[19,20,"Esc = J + K"],Tab:[27,28,"Tab = C + V"],CapsLock:[16,19,"CapsWord = F + J"]};
+
+/* ================= STATE ================= */
+const S = {mode:"en", cells:[], i:0, err:0, tot:0, t0:0, done:false, timer:null, perKey:{}, endless:false, lessonIdx:null};
+const $ = id=>document.getElementById(id);
+const promptEl=$("prompt"), kbEl=$("kb");
+
+const TIPS = {
+  en:"Gõ từ tiếng Anh — chữ HOA: giữ F (trái) hoặc J (phải) + gõ chữ, đừng with tay lên Shift!",
+  vi:"Tiếng Việt không dấu — luyện phản xạ ngón tay trên hàng base.",
+  code:"Token lập trình — luyện ký hiệu &!,{}[]| ở Layer 2 (giữ Bksp thumb phải).",
+  hrm:"Chữ HOA = giữ home-row mod + gõ. Chuỗi như Ctrl+s: giữ D + gõ s (trình duyệt sẽ chặn mặc định).",
+  layer:"Chuỗi số & ký hiệu — giữ Del (thumb phải, L3) cho số, giữ Bksp (L2) cho ký hiệu.",
+  telex:"Gõ TELEX trực tiếp (không cần EVKey): đề hiện 'và' → bạn gõ v-a-f. aa=â aw=ă ee=ê oo=ô ow=ơ uw=ư dd=đ · sắc=s hỏi=r huyền=f ngã=x nặng=j",
+  combo:"Bấm 2 phím GẦN NHƯ CÙNG LÚC (≤50ms) để ra phím bên phải. Tập cảm giác physical combo!",
+  real:"Lệnh thật trong công việc — kết hợp mọi kỹ năng: ký hiệu, số, chữ hoa, đường dẫn.",
+};
+
+/* ================= HỌC TRÌNH ================= */
+function genRand(pool,n){ const w=[]; while(w.length<n) w.push(rnd(pool)); return w.join(" ").split(""); }
+function genCaps(){ return words(HRM_WORDS,3).split(""); }
+function genCtrl(){
+  const out=[];
+  for(let g=0;g<3;g++){
+    words(EN,5).split(" ").forEach(w=>out.push(...w.split(""))); out.push(" ");
+    const key=rnd("cvxaszfr".split("")), p=[]; if(Math.random()<.7)p.push("Ctrl"); else p.push("Alt");
+    out.push({special:{key,ctrl:p[0]==="Ctrl",alt:p[0]==="Alt",disp:p.join("+")+"+"+key.toUpperCase()}});
+    out.push(" ");
+  }
+  return out;
+}
+function genDigits(){
+  const out=[];
+  for(let g=0;g<3;g++){
+    rnd(["v1.2.3 → build 7350","IP 10.0.0.5:8080","ngay 15-01-2024","port 443/80","pin 87%","12+34=46","id #205-8893","level 3/10"]).split("").forEach(c=>out.push(c));
+    out.push(" ");
+  }
+  return out;
+}
+const LESSONS = [
+ {name:"Bài 1 · Ngón tay về nhà", story:"Buổi sáng đầu tiên với Corne. Đặt 8 ngón tay lên hàng giữa: A S D F — J K L ;. Gõ chậm, nhìn màn hình, đừng nhìn tay.",
+  gen:()=>genRand(["asdf","jkl;","fj","dk","fl",";l","sad","lad","flask","adds","kasl","falls"],24)},
+ {name:"Bài 2 · Tin nhắn buổi sáng", story:"Bạn nhắn 'good morning' cho đồng nghiệp. Những từ ngắn quen thuộc giúp cả bàn tay nhớ vị trí từng chữ.",
+  gen:()=>words(EN.filter(w=>w.length<=4),26).split("")},
+ {name:"Bài 3 · Giữ F, gõ HOA", story:"Cần viết tên 'Long' trong email? Giữ F (ngón trỏ trái) rồi gõ L — chữ HOA hiện ra, tay không rời hàng giữa.",
+  gen:genCaps},
+ {name:"Bài 4 · Combo J+K = Esc", story:"Trong Neovim, bấm J+K gần như đồng thời để thoát mode. Cảm giác 'cụm phím' sẽ dần thành phản xạ.",
+  gen:genCombo},
+ {name:"Bài 5 · Ctrl là vua", story:"Copy, Save, Undo — giữ D (Ctrl) hoặc S (Alt) trên hàng giữa rồi gõ phím. Phím tắt không cần với tay nữa.",
+  gen:genCtrl},
+ {name:"Bài 6 · Bắt tay vào code", story:"Mở terminal, gõ vài token quen thuộc: git, tmux, nvim… Tay bắt đầu mượt hơn rồi đó.",
+  gen:genCode},
+ {name:"Bài 7 · Ký hiệu tầng 2", story:"Cần gõ {args[0]} | grep? Giữ Bksp (thumb phải) — tầng SYMBOL mở ra toàn bộ ký tự lập trình.",
+  gen:genLayer},
+ {name:"Bài 8 · Con số tầng 3", story:"Giữ Del (thumb phải) để gõ số: phiên bản, IP, ngày tháng. Số không cần hàng trên nữa.",
+  gen:genDigits},
+ {name:"Bài 9 · Tiếng Việt telex", story:"Nhắn tin cho mẹ bằng tiếng Việt. Tay gõ chuỗi telex, đầu đọc từ có dấu — từ từ sẽ tự nhiên như mặt nước.",
+  gen:genTelex},
+ {name:"Bài 10 · Tổng kết: lệnh thật", story:"Cuối buổi — gõ trọn một lệnh thật như đang đi làm. Tất cả kỹ năng hôm nay hợp thành một.",
+  gen:genReal},
+];
+const ldone=()=>+localStorage.getItem("corne_lessons")||0;
+function openLessons(){
+  const g=$("lgrid"); g.innerHTML="";
+  LESSONS.forEach((L,i)=>{
+    const d=document.createElement("div"); d.className="lsn";
+    const ok=i<ldone();
+    d.innerHTML=`<div class="t">${L.name}${ok?' <span class="ok">✓ hoàn thành</span>':(i===ldone()?'<span class="badge">tiếp theo</span>':"")}</div><div class="s">${L.story}</div>`;
+    d.onclick=()=>{ $("lessons").classList.remove("show"); startLesson(i,false); };
+    d.oncontextmenu=e=>{ e.preventDefault(); $("lessons").classList.remove("show"); startLesson(i,true); };
+    g.appendChild(d);
+  });
+  $("lessons").classList.add("show");
+}
+function startLesson(i,endless){
+  document.querySelectorAll("#modes button").forEach(x=>x.classList.remove("on"));
+  document.querySelector('button[data-m="lessons"]').classList.add("on");
+  S.mode="lesson"; S.lessonIdx=i; S.endless=endless;
+  newTest();
+}
+$("lclose").onclick=()=>$("lessons").classList.remove("show");
+
+/* ================= SINH ĐỀ ================= */
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+function words(a,n){ const out=[]; while(out.length<n) out.push(rnd(a)); return out.join(" "); }
+
+function genEn(){ return words(EN,30).split(""); }
+function genVi(){ return words(VI,30).split(""); }
+function genCode(){ return words(CODE,25).split(""); }
+function genReal(){ return rnd(REAL).split(""); }
+function genHrm(){
+  const out=[];
+  words(HRM_WORDS,3).split(" ").forEach(w=>out.push(...w.split("")));
+  // thêm 2 tổ hợp Ctrl/Alt (giữ home row mod + gõ phím)
+  for(let n=0;n<2;n++){
+    const ctrl=Math.random()<.6, alt=!ctrl && Math.random()<.5;
+    const key=rnd("cvszabxfr".split(""));
+    const p=[]; if(ctrl)p.push("Ctrl"); if(alt)p.push("Alt");
+    out.push({special:{key, ctrl, alt, disp:p.join("+")+"+"+key.toUpperCase()}});
+  }
+  return out;
+}
+function genLayer(){
+  const out=[];
+  const pats=["[1,2,3]","{4+5}","(6*7)","8-9","0.1","n_1 -> x","{a:1}","[2]+[3]","5%2","1|2","3&4","7<8","9>0","x!=y"];
+  rnd(pats).split("").forEach(c=>out.push(c));
+  out.push(" ");
+  rnd(pats).split("").forEach(c=>out.push(c));
+  return out;
+}
+function genTelex(){ return words(VN_DAU,22).split("") .concat(" "); }
+
+/* ================= TELEX ENGINE (nhúng) ================= */
+const VOWELS="aeiouyăâêôơư";
+const baseV=c=>c.normalize("NFD")[0]; // 'ò' -> 'o'
+function telex(s){
+  let out="";
+  const pairs={a:{a:"â",w:"ă"},e:{e:"ê"},o:{o:"ô",w:"ơ"},u:{w:"ư"}};
+  const tones={s:"\u0301",r:"\u0309",f:"\u0300",x:"\u0303",j:"\u0323"};
+  const isV=c=>VOWELS.includes(baseV(c));
+  // vị trí đặt dấu trong 1 cụm nguyên âm — theo quy tắc chính tả
+  const tonePos=(comp,base)=>{
+    const sp2=["ươ","iê","yê","uô","uơ"];               // dấu ở phần tử 2 (so với chữ đã ghép)
+    const sp2b=["oa","oe","oy","ui","uy","ue","uo","ua"]; // âm đệm u/o: dấu ở phần tử 2 (so với chữ gốc)
+    for(let i=0;i<comp.length-1;i++) if(sp2.includes(comp.substr(i,2))) return i+1;
+    for(let i=0;i<base.length-1;i++) if(sp2b.includes(base.substr(i,2))) return i+1;
+    return 0;
+  };
+  for(const c of s.toLowerCase()){
+    const prev=out[out.length-1];
+    if(c==="d"&&prev==="d"){ out=out.slice(0,-1)+"đ"; continue; }          // dd -> đ
+    if(pairs[baseV(prev||"")]?.[c]){ out=out.slice(0,-1)+pairs[baseV(prev)][c]; continue; } // aa->â aw->ă...
+    if(c==="w"&&prev&&!isV(prev)){ out+="ư"; continue; }                   // w sau phụ âm = ư (chuẩn Unikey)
+    if(tones[c]){                                                         // s/r/f/x/j = dấu thanh (chuẩn Unikey: ăn cả sau phụ âm)
+      // tìm cụm nguyên âm cuối của từ
+      let end=out.length, start=end, found=false;
+      while(start>0){ if(isV(out[start-1])) found=true; else if(found) break; start--; }
+      if(found){
+        while(end>start && !isV(out[end-1])) end--; // bỏ phụ âm đuôi
+        const cluster=out.slice(start,end).normalize("NFC");
+        const arr=[...cluster];
+        const comp=arr.join(""), base=arr.map(baseV).join("");
+        const pos=Math.min(tonePos(comp,base), arr.length-1);
+        const st=arr[pos].normalize("NFD").replace(/[\u0300\u0301\u0303\u0309\u0323]/g,""); // chỉ xóa dấu thanh, giữ circumflex/horn/breve
+        arr[pos]=(st+tones[c]).normalize("NFC");
+        out=out.slice(0,start)+arr.join("")+out.slice(end);
+        continue;                                                        // tiêu thụ phím dấu
+      }
+    }
+    out+=c;
+  }
+  return out;
+}
+function genCombo(){
+  const targets=[
+    {special:{key:"Escape",disp:"Esc",hint:"J + K"}},
+    {special:{key:"Tab",disp:"Tab",hint:"D + F"}},
+    {special:{key:"CapsLock",disp:"CapsWord",hint:"F + J"}},
+  ];
+  const out=[];
+  for(let i=0;i<6;i++){ out.push(rnd(targets)); if(i%2)out.push(" "); }
+  return out;
+}
+
+function newTest(){
+  let g;
+  if(S.mode==="lesson" && S.lessonIdx!=null){ g=()=>LESSONS[S.lessonIdx].gen();
+    $("story").style.display="block";
+    $("storyName").textContent=LESSONS[S.lessonIdx].name+(S.endless?"  ·  ∞ Endless":"");
+    $("storyText").textContent=LESSONS[S.lessonIdx].story;
+    $("tip").textContent=S.endless?"Endless: gõ xong đoạn tự nối tiếp vô hạn. Esc = tổng kết & dừng.":"Gõ hết đoạn = hoàn thành bài. Chuột phải vào bài trong Học trình = ∞ Endless.";
+  } else {
+    g={en:genEn,vi:genVi,telex:genTelex,code:genCode,hrm:genHrm,layer:genLayer,combo:genCombo,real:genReal}[S.mode];
+    $("story").style.display="none";
+    $("tip").textContent=TIPS[S.mode]||"";
+  }
+  S.cells=g(); S.i=0; S.err=0; S.tot=0; S.done=false; S.t0=0; S.perKey={};
+  S.buf=""; S.wordStart=0;
+  clearInterval(S.timer); $("lwpm").textContent=0; $("lacc").textContent=100; $("ltime").textContent=0;
+  renderPrompt(); renderKb(); highlight(); $("overlay").classList.remove("show");
+}
+function renderPrompt(){
+  promptEl.innerHTML="";
+  S.cells.forEach((c,idx)=>{
+    let el;
+    if(c.special){ el=document.createElement("span"); el.className="sp"; el.textContent=c.special.disp; }
+    else { el=document.createElement("span"); el.className="ch"; el.textContent=c; }
+    el.dataset.i=idx; promptEl.appendChild(el);
+    if(idx===S.i) markCur();
+  });
+}
+function markCur(){
+  promptEl.querySelectorAll(".cur").forEach(e=>e.classList.remove("cur"));
+  const el=promptEl.querySelector(`[data-i="${S.i}"]`); if(el) el.classList.add("cur");
+}
+
+/* ================= BÀN PHÍM ẢO ================= */
+function renderKb(){
+  kbEl.innerHTML="";
+  const mk=(k,extra)=>{
+    const d=document.createElement("div");
+    d.className=("key "+(extra||"")).trim(); d.dataset.pos=k.p;
+    d.innerHTML=`<small>${k.hrm? "⇧"+k.hrm : (k.L2||"")+(k.L3?" ·"+k.L3:"")}</small>`+
+      `<b>${k.b}</b>`+(k.hrm?`<span class="sub2">giữ=${k.hrm}</span>`:"");
+    return d;
+  };
+  const row=(keys)=>{ const r=document.createElement("div"); r.className="brow";
+    keys.forEach(k=>r.appendChild(mk(k,""))); kbEl.appendChild(r); };
+  row(K.slice(0,12)); row(K.slice(12,24)); row(K.slice(24,36));
+  const r=document.createElement("div"); r.className="brow";
+  r.appendChild(document.createElement("div")).className="ghost";
+  r.appendChild(document.createElement("div")).className="ghost";
+  THUMBS.forEach(k=>r.appendChild(mk(k,"thumb")));
+  kbEl.appendChild(r);
+}
+/* highlight expected */
+function highlight(){
+  kbEl.querySelectorAll(".next,.modNext").forEach(e=>e.classList.remove("next","modNext"));
+  const c=S.cells[S.i]; if(!c||S.done) return;
+  const tgt = c.special ? null : CMAP[c];
+  if(c.special){
+    if(c.special.hint){ // combo: hiện 2 phím
+      const pair=Object.entries(COMBO_KEYS).find(([k])=>k===c.special.key);
+      if(pair){ pair[1].slice(0,2).forEach(p=>kbEl.querySelector(`[data-pos="${p}"]`)?.classList.add("next")); }
+    } else { // ctrl/alt drill: highlight chính
+      kbEl.querySelectorAll("[data-pos]").forEach(()=>{});
+      const key=c.special.key.toLowerCase();
+      const kk=K.find(k=>k.b===key); if(kk) kbEl.querySelector(`[data-pos="${kk.p}"]`)?.classList.add("next");
+    }
+    return;
+  }
+  if(!tgt) return;
+  const el=kbEl.querySelector(`[data-pos="${tgt.pos}"]`); if(el) el.classList.add("next");
+  if(tgt.shift){ // cần shift: highlight home row mod F(16) hoặc J(19) — chọn theo bên
+    const modPos = tgt.pos<17 ? 16 : 19;
+    kbEl.querySelector(`[data-pos="${modPos}"]`)?.classList.add("modNext");
+    if(tgt.layer===2) kbEl.querySelector(`[data-pos="40"]`)?.classList.add("modNext");
+    if(tgt.layer===3) kbEl.querySelector(`[data-pos="41"]`)?.classList.add("modNext");
+  } else {
+    if(tgt.layer===2) kbEl.querySelector(`[data-pos="40"]`)?.classList.add("modNext");
+    if(tgt.layer===3) kbEl.querySelector(`[data-pos="41"]`)?.classList.add("modNext");
+  }
+}
+
+/* ================= TYPING ENGINE ================= */
+/* --- Chế độ Telex: gõ chuỗi telex, web tự dịch & so với từ có dấu --- */
+function telexWord(){
+  const cells=S.cells; let e=S.wordStart;
+  while(e<cells.length && cells[e]!==" ") e++;
+  return { word: cells.slice(S.wordStart,e).join(""), end:e };
+}
+function telexRepaint(t,word){
+  for(let k=0;k<word.length;k++){
+    const el=promptEl.querySelector(`[data-i="${S.wordStart+k}"]`);
+    if(!el) continue;
+    el.classList.remove("done","bad");
+    if(k<t.length) el.classList.add("done");
+  }
+}
+function telexKey(e){
+  if(e.key==="Backspace"){ e.preventDefault();
+    if(S.buf.length){ S.buf=S.buf.slice(0,-1);
+      const {word}=telexWord(); const t=telex(S.buf);
+      telexRepaint(t,word); S.i=S.wordStart+Math.min(t.length,word.length);
+      promptEl.querySelectorAll(".bad").forEach(el=>el.classList.remove("bad"));
+      markCur(); highlight(); }
+    return;
+  }
+  if(e.key===" "){ e.preventDefault(); startTimer();
+    const {word,end}=telexWord(); const t=telex(S.buf); S.tot++;
+    if(t===word){
+      for(let k=0;k<word.length;k++) promptEl.querySelector(`[data-i="${S.wordStart+k}"]`)?.classList.add("done");
+      promptEl.querySelector(`[data-i="${end}"]`)?.classList.add("done");
+      S.i=end+1; S.wordStart=S.i; S.buf="";
+      if(S.i>=S.cells.length){ finish(); return; }
+      markCur(); highlight();
+    } else {
+      S.err++;
+      for(let k=0;k<word.length;k++) promptEl.querySelector(`[data-i="${S.wordStart+k}"]`)?.classList.add("bad");
+    }
+    return;
+  }
+  if(!/^[a-zA-Z]$/.test(e.key)) return;
+  e.preventDefault(); startTimer(); S.tot++;
+  S.buf+=e.key.toLowerCase();
+  const {word}=telexWord(); const t=telex(S.buf);
+  const ok=word.startsWith(t);
+  if(!ok) S.err++;
+  telexRepaint(t,word);
+  // tô đỏ ký tự đầu tiên lệch
+  if(!ok){ let d=0; while(d<t.length && d<word.length && t[d]===word[d]) d++;
+    promptEl.querySelector(`[data-i="${S.wordStart+d}"]`)?.classList.add("bad"); }
+  S.i=S.wordStart+Math.min(t.length,word.length);
+  markCur(); highlight();
+}
+function startTimer(){ if(!S.t0){ S.t0=Date.now();
+  S.timer=setInterval(()=>{ $("ltime").textContent=Math.floor((Date.now()-S.t0)/1000);
+    $("lwpm").textContent=calcWpm(); $("lacc").textContent=calcAcc(); },250); } }
+const elapsedMin=()=>S.t0? (Date.now()-S.t0)/60000 : 0;
+const calcWpm=()=>Math.max(0,Math.round((S.tot/5)/Math.max(elapsedMin(),0.001)));
+const calcAcc=()=>S.tot? Math.round(100*(S.tot-S.err)/S.tot):100;
+
+function hit(ok, keyLabel){
+  startTimer(); S.tot++;
+  const c=S.cells[S.i];
+  if(!ok){ S.err++; if(keyLabel) S.perKey[keyLabel]=(S.perKey[keyLabel]||0)+1; }
+  const el=promptEl.querySelector(`[data-i="${S.i}"]`);
+  if(el) el.classList.add(ok?"done":"bad");
+  S.i++;
+  if(S.i>=S.cells.length) finish();
+  markCur(); highlight();
+}
+document.addEventListener("keydown",e=>{
+  if($("overlay").classList.contains("show")){
+    if(e.key==="Tab"){ e.preventDefault(); newTest(); }
+    if(e.key==="Escape"){ $("overlay").classList.remove("show"); }
+    return;
+  }
+  if(e.key==="Escape"){ e.preventDefault();
+    if(S.endless){ S.done=true; finish(); } else { newTest(); }
+    return; }
+  if(e.key==="Tab"){ e.preventDefault(); newTest(); return; }
+  if(S.mode==="telex"){ telexKey(e); return; }
+  if(e.key==="Backspace"){ e.preventDefault();
+    if(S.i>0){ S.i--; const el=promptEl.querySelector(`[data-i="${S.i}"]`);
+      el?.classList.remove("done","bad"); markCur(); highlight(); }
+    return; }
+  if(e.ctrlKey && e.key.toLowerCase()==="r") { e.preventDefault(); return; } // không reload
+
+  const c=S.cells[S.i]; if(!c) return;
+  if(c.special){
+    const sp=c.special;
+    const ok = e.key===sp.key && !!e.ctrlKey===!!sp.ctrl && !!e.altKey===!!sp.alt && !!e.shiftKey===!!sp.shift;
+    if(ok || e.key.length===1){ e.preventDefault(); hit(ok, sp.disp); }
+    return;
+  }
+  // char
+  if(e.key.length!==1) return;
+  e.preventDefault();
+  hit(e.key===c, c);
+});
+
+/* ================= KẾT QUẢ ================= */
+function bestKey(){ return "best_"+S.mode; }
+function finish(){
+  // Endless: hết đoạn thì nối tiếp vô hạn, không hiện kết quả
+  if(S.endless && !S.done){
+    const g=LESSONS[S.lessonIdx].gen();
+    const base=S.cells.length;
+    g.forEach((c,idx)=>{
+      let el;
+      if(c.special){ el=document.createElement("span"); el.className="sp"; el.textContent=c.special.disp; }
+      else { el=document.createElement("span"); el.className="ch"; el.textContent=c; }
+      el.dataset.i=base+idx; promptEl.appendChild(el);
+    });
+    S.cells=S.cells.concat(g);
+    return;
+  }
+  if(S.mode==="lesson" && !S.endless && S.lessonIdx===ldone()){
+    localStorage.setItem("corne_lessons", S.lessonIdx+1); // hoàn thành → mở bài tiếp
+  }
+  S.done=true; clearInterval(S.timer);
+  const wpm=calcWpm(), acc=calcAcc(), secs=Math.floor((Date.now()-S.t0)/1000);
+  const prev=+localStorage.getItem(bestKey())||0;
+  if(wpm>prev) localStorage.setItem(bestKey(),wpm);
+  $("rwpm").textContent=wpm; $("racc").textContent=acc+"%"; $("rtime").textContent=secs;
+  $("rbest").textContent=Math.max(prev,wpm);
+  // heatmap lỗi
+  const hm=$("rhm"); hm.innerHTML="";
+  const entries=Object.entries(S.perKey).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  if(!entries.length) hm.innerHTML='<div style="grid-column:span 10;color:var(--ok)">Hoàn hảo — 0 lỗi! 🎉</div>';
+  else entries.forEach(([k,v])=>{ const d=document.createElement("div");
+    d.style.background=`rgba(202,71,84,${Math.min(.25+v*.2,.9)})`; d.textContent=k; d.title=v+" lỗi";
+    hm.appendChild(d); });
+  // lưu lịch sử
+  const hist=JSON.parse(localStorage.getItem("corne_hist")||"[]");
+  hist.push({m:S.mode,wpm,acc,secs,t:Date.now()});
+  localStorage.setItem("corne_hist",JSON.stringify(hist.slice(-200)));
+  $("overlay").classList.add("show");
+}
+$("again").onclick=newTest; $("close").onclick=()=>$("overlay").classList.remove("show");
+document.querySelectorAll("#modes button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("#modes button").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on");
+  if(b.dataset.m==="lessons"){ S.endless=false; S.lessonIdx=null; openLessons(); return; }
+  S.mode=b.dataset.m; newTest();
+});
+newTest();
+</script>
+</body>
+</html>

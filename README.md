@@ -32,6 +32,10 @@ corne1/
 │   ├── manifest.json
 │   ├── halcyon-monkeytype.js       # Script đã nhúng sẵn layout 42 phím Corne ZMK
 │   └── icons/
+├── docs/
+│   ├── KEYMAP_GUIDE.md             # Hướng dẫn chi tiết keymap (4 layer, HRM, combos)
+│   ├── layout_cheatsheet.html      # Cheat sheet in A4: sơ đồ 4 layer + combos + tham số HRM
+│   └── trainer.html                # Web luyện gõ Corne: 7 chế độ + Học trình 10 bài + Endless
 ├── make_corne_data.py              # Script ánh xạ ma trận 8x6 của Corne vào format dữ liệu Extension
 └── patch_extension.py              # Script cập nhật layout vào extension
 ```
@@ -54,10 +58,13 @@ corne1/
 - **ZMK Studio:** Bật sẵn tính năng remap phím qua ZMK Studio USB.
 
 ### `corne.keymap`
-Gồm 3 Layer cơ bản:
-1. **Layer 0 (Default):** QWERTY chuẩn, hàng dưới cùng tích hợp phím Thumb chuyển layer `MO(1)` và `MO(2)`.
-2. **Layer 1 (Lower):** Dãy số 1–0, cụm phím điều hướng (Left, Down, Up, Right), phím xoá Del.
-3. **Layer 2 (Raise):** Ký tự đặc biệt (`! @ # $ % ^ & * ( )`), dấu ngoặc vuông nhọn `{ } [ ]`, toán tử.
+4 Layer, tối ưu cho dev Neovim/Tmux/Linux theo phong cách Urob (Timeless HRM) + Sunaku (symbol layout):
+1. **Layer 0 (QWERTY):** QWERTY + **Home Row Mods bilateral** (giữ A/S/D/F, J/K/L/; = GUI/Alt/Ctrl/Shift), `key_repeat`, `caps_word` ở cột ngoài.
+2. **Layer 1 (NAV-WM):** Giữ `Space` — điều hướng vim-style (H J K L), phím tắt window manager (Super+QWERT), media, Tmux prefix.
+3. **Layer 2 (SYMBOL):** Giữ `Bksp` — ký tự lập trình xếp theo luồng gõ: 3 cặp ngoặc `{}` `[]` `()` thẳng cột dọc, `_-|~+:=` hàng nghỉ, `"` và `;` tiện tay.
+4. **Layer 3 (NUM-FN):** Giữ `Del` — **Numpad bên TRÁI** (7-8-9/4-5-6/1-2-3-0 + `+ - * / .`), F1–F12 bên phải, Bluetooth (BT_SEL/CLR), Sys Reset.
+
+**Combos (chập 2 phím):** `J+K` → Esc · `C+V` → Tab · `F+J` → Caps Word · `Q+W` → Ctrl+B (Tmux) · giữ Layer 3 + `Tab+Bksp` → Bootloader.
 
 ---
 
