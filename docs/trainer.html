@@ -50,26 +50,35 @@
   #prompt .sp.cur{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
   @keyframes blink{50%{border-color:transparent}}
 
-  /* virtual keyboard — phím phẳng kiểu extension (không viền, gợi ý = outline) */
-  #kb{width:100%;max-width:1050px;margin-top:16px;background:var(--bg);border-radius:.6rem;padding:14px}
-  .brow{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin-bottom:4px}
-  .key{
-    background:var(--card);border-radius:.5rem;min-height:44px;
+  /* bàn phím vật lý column-staggered — nổi trên nền, kiểu extension */
+  #bar{display:flex;justify-content:center;align-items:center;gap:.5rem;margin-top:14px;font-size:.75rem}
+  .lyrpill,.modpill{min-width:1.35rem;height:1.35rem;padding:0 .4rem;line-height:1.35rem;text-align:center;
+    border-radius:.3rem;color:var(--sub);opacity:.45;transition:all .1s}
+  .lyrpill.on{opacity:1;color:var(--bg);background:var(--accent)}
+  .modpill.on{opacity:1;color:var(--text);box-shadow:inset 0 0 0 1.5px var(--text)}
+  .gapbar{width:2.4rem}
+  #kb{position:relative;width:1000px;height:490px;margin-top:6px}
+  #kb .key{position:absolute;width:70px;height:70px;min-height:0;
+    background:var(--card);border-radius:.55rem;
     display:flex;flex-direction:column;align-items:center;justify-content:center;
-    font-size:12px;position:relative;color:var(--sub);transition:background .2s ease-out,box-shadow .1s
+    font-size:13px;color:var(--sub);transition:background .2s ease-out,box-shadow .1s
   }
   .key small{font-size:8px;color:var(--sub);opacity:.75;position:absolute;top:3px;right:5px}
   .key .sub2{font-size:8px;color:var(--sub);opacity:.75}
-  .key.home::after{content:"";position:absolute;bottom:5px;width:5px;height:5px;border-radius:50%;
+  .key.home::after{content:"";position:absolute;bottom:7px;width:14px;height:2.5px;border-radius:2px;
                    background:var(--bg);opacity:.9}
-  .key.thumb{min-height:40px}
-  .key.next{box-shadow:inset 0 0 0 2.5px var(--main, var(--accent));color:var(--text)}
+  .key.next{box-shadow:inset 0 0 0 3px var(--accent);color:var(--text)}
   .key.next b{color:var(--text)}
   .key.next small,.key.next .sub2{color:var(--text);opacity:.6}
   .key.hintLayer{outline:2px dashed var(--accent);outline-offset:-2px;color:var(--text)}
   .key.hintMod{outline:2px dashed var(--text);outline-offset:-2px;color:var(--text)}
-  .key.held{background:var(--accent);color:var(--bg)}
-  .ghost{visibility:hidden}
+  /* bàn tay */
+  #hands{display:flex;justify-content:center;gap:90px;margin-top:26px}
+  #hands svg{width:190px;height:auto;display:block}
+  .hand .palm,.hand .finger{fill:var(--card);opacity:.55;stroke:transparent;stroke-width:0;transition:stroke .1s}
+  .hand .finger.hint{stroke:var(--accent);stroke-width:4}
+  .hand .finger.mod{stroke:var(--text);stroke-width:3;stroke-dasharray:7 5}
+  #handHint{min-height:1.2rem;margin-top:10px;font-size:.8rem;color:var(--sub)}
 
   /* overlay results */
   #overlay{
@@ -138,7 +147,15 @@
 
 <div id="prompt"></div>
 <div id="progress"><div id="pfill"></div></div>
+<div id="bar">
+  <span class="lyrpill" data-l="0">0</span><span class="lyrpill" data-l="1">1</span><span class="lyrpill" data-l="2">2</span>
+  <span class="gapbar"></span>
+  <span class="modpill" id="mpShift">⇧</span><span class="modpill" id="mpCtrl">Ctrl</span>
+  <span class="modpill" id="mpAlt">Alt</span><span class="modpill" id="mpGui">Win</span>
+</div>
 <div id="kb"></div>
+<div id="hands"></div>
+<div id="handHint"></div>
 
 <footer>💡 <b>Tab</b> = bài mới (hoặc bấm C+V combo cho đúng chất Corne) · sai không cần backspace cũng được, gõ tiếp ký tự đúng là qua · <b>Esc</b> = reset</footer>
 
@@ -445,7 +462,7 @@ function newTest(){
   S.speed={}; S.lastT=0;
   S.buf=""; S.wordStart=0;
   clearInterval(S.timer); $("lwpm").textContent=0; $("lacc").textContent=100; $("ltime").textContent=0;
-  renderPrompt(); renderKb(); highlight(); updateProgress(); $("overlay").classList.remove("show");
+  renderPrompt(); renderKb(); buildHands(); highlight(); updateProgress(); $("overlay").classList.remove("show");
 }
 function renderPrompt(){
   promptEl.innerHTML="";
@@ -463,29 +480,90 @@ function markCur(){
 }
 function updateProgress(){ $("pfill").style.width = (100*S.i/S.cells.length).toFixed(1)+"%"; }
 
-/* ================= BÀN PHÍM ẢO ================= */
+/* ================= BÀN PHÍM ẢO (column-staggered vật lý) ================= */
 function renderKb(){
   kbEl.innerHTML="";
-  const mk=(k,extra)=>{
+  const GPX=80, RPY=82, HX=530;         // pitch cột, pitch hàng, x khởi đầu nửa phải
+  const dyL=[0,12,24,36,48,60], dyR=[60,48,36,24,12,0];
+  const homeSet=[13,14,15,16,19,20,21,22];
+  const place=(k,x,y,rot)=>{
     const d=document.createElement("div");
-    d.className=("key "+(extra||"")).trim(); d.dataset.pos=k.p;
+    d.className="key"+(homeSet.includes(k.p)?" home":"");
+    d.dataset.pos=k.p; d.style.left=x+"px"; d.style.top=y+"px";
+    if(rot) d.style.transform=`rotate(${rot}deg)`;
     d.innerHTML=`<small>${k.hrm? "⇧"+k.hrm : (k.L2||"")+(k.L3?" ·"+k.L3:"")}</small>`+
       `<b>${k.b}</b>`+(k.hrm?`<span class="sub2">giữ=${k.hrm}</span>`:"");
-    return d;
+    kbEl.appendChild(d);
   };
-  const row=(keys)=>{ const r=document.createElement("div"); r.className="brow";
-    keys.forEach(k=>r.appendChild(mk(k,""))); kbEl.appendChild(r); };
-  row(K.slice(0,12)); row(K.slice(12,24)); row(K.slice(24,36));
-  const r=document.createElement("div"); r.className="brow";
-  r.appendChild(document.createElement("div")).className="ghost";
-  r.appendChild(document.createElement("div")).className="ghost";
-  THUMBS.forEach(k=>r.appendChild(mk(k,"thumb")));
-  kbEl.appendChild(r);
+  K.forEach(k=>{
+    const r=Math.floor(k.p/12), c=k.p%12, left=c<6;
+    const x = left ? c*GPX : HX+(c-6)*GPX;
+    const y=(left?dyL[c]:dyR[c-6])+r*RPY+8;
+    place(k,x,y,0);
+  });
+  // cụm thumb cong 2 bên
+  [[150,300,-8],[208,330,-22],[268,362,-36]].forEach((t,i)=>place(THUMBS[i],t[0],t[1],t[2]));
+  [[780,300,8],[722,330,22],[662,362,36]].forEach((t,i)=>place(THUMBS[3+i],t[0],t[1],t[2]));
+}
+/* ================= BÀN TAY SVG ================= */
+function buildHands(){
+  const hand=(side)=>{
+    const f=(i,x,y,h)=>`<rect class="finger" id="${side}-f${i}" x="${x}" y="${y}" width="30" height="${h}" rx="15"/>`;
+    return `<svg class="hand hands-svg" viewBox="0 0 210 235">
+      ${f(0,14,36,80)}${f(1,52,20,100)}${f(2,90,14,108)}${f(3,128,24,94)}
+      <rect class="finger" id="${side}-thumb" x="${side==="L"?150:8}" y="130" width="34" height="72" rx="16"
+        transform="rotate(${side==="L"?-25:25} ${side==="L"?167:25} 166)"/>
+      <rect class="palm" x="22" y="118" width="166" height="110" rx="42"/>
+    </svg>`;
+  };
+  $("hands").innerHTML = hand("L") + hand("R");
+}
+function handOf(pos){ return pos<36 ? (pos%12<6 ? "L":"R") : (pos<=38 ? "L":"R"); }
+function fingerOf(pos){
+  if(pos>=36) return handOf(pos)+"-thumb";
+  const c=pos%12;
+  return c<6 ? ["L-f0","L-f1","L-f2","L-f3","L-f3","L-f3"][c]
+             : ["R-f3","R-f3","R-f2","R-f1","R-f0","R-f0"][c-6];
+}
+function updateBarHands(c){
+  // reset pills + fingers
+  document.querySelectorAll(".lyrpill,.modpill").forEach(e=>e.classList.remove("on"));
+  document.querySelectorAll(".finger").forEach(e=>e.classList.remove("hint","mod"));
+  const hh=$("handHint"); hh.textContent="";
+  if(!c) { document.querySelector('.lyrpill[data-l="0"]')?.classList.add("on"); return; }
+  const tgt = c.special ? null : CMAP[c];
+  const sp = c.special;
+  const layer = sp ? 0 : (tgt?tgt.layer:0);
+  document.querySelector(`.lyrpill[data-l="${layer}"]`)?.classList.add("on");
+  const needShift = !sp && tgt && tgt.shift;
+  const needCtrl = sp && sp.ctrl, needAlt = sp && sp.alt, needGui = sp && sp.gui;
+  if(needShift) $("mpShift").classList.add("on");
+  if(needCtrl) $("mpCtrl").classList.add("on");
+  if(needAlt) $("mpAlt").classList.add("on");
+  if(needGui) $("mpGui").classList.add("on");
+  // ngón trên bàn tay
+  if(sp && sp.hint){ // combo 2 phím
+    const pair=Object.entries(COMBO_KEYS).find(([k])=>k===sp.key);
+    if(pair){ pair[1].slice(0,2).forEach(p=>{
+      document.getElementById(fingerOf(p))?.classList.add("hint"); }); }
+    hh.textContent = sp.hint;
+    return;
+  }
+  if(!tgt) return;
+  const fEl=document.getElementById(fingerOf(tgt.pos));
+  if(fEl) fEl.classList.add("hint");
+  if(tgt.shift){ document.getElementById(tgt.pos<17?"L-f3":"R-f3")?.classList.add("mod");
+    hh.textContent="giữ F/J + phím"; }
+  if(tgt.layer===2){ document.getElementById("R-thumb")?.classList.add("mod"); hh.textContent="giữ Bksp (thumb phải) + phím"; }
+  if(tgt.layer===3){ document.getElementById("R-thumb")?.classList.add("mod");
+    document.getElementById("L-thumb")?.classList.add("mod"); hh.textContent="giữ Tab (trái) hoặc Del (phải) + phím"; }
 }
 /* highlight expected — ngôn ngữ UI extension: next = outline vàng, layer = nét đứt vàng, mod = nét đứt trắng */
 function highlight(){
   kbEl.querySelectorAll(".next,.hintLayer,.hintMod").forEach(e=>e.classList.remove("next","hintLayer","hintMod"));
-  const c=S.cells[S.i]; if(!c||S.done) return;
+  const c=S.cells[S.i];
+  updateBarHands(c||null);
+  if(!c||S.done) return;
   const tgt = c.special ? null : CMAP[c];
   if(c.special){
     if(c.special.hint){ // combo: hiện 2 phím
