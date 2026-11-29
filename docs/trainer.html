@@ -5,13 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Corne Trainer — Luyện phím Corne ZMK</title>
 <style>
+  @import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@300;400;600;700&display=swap');
   :root{
+    /* Token UI đồng bộ theme Monkeytype / extension split-keyboard-for-monkeytype */
     --bg:#323437; --card:#2c2e31; --text:#d1d0c5; --sub:#646669;
-    --accent:#e2b714; --err:#ca4754; --ok:#66c58a; --mod:#ffd479;
-    --lyr:#8ecbff; --bt:#fca5a5;
+    --accent:#e2b714; --err:#ca4754; --mod:#ffd479;
+    --lyr:#8ecbff; --bt:#fca5a5; --font:'Roboto Mono',Consolas,monospace;
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono','Cascadia Code',Consolas,monospace;
+  body{background:var(--bg);color:var(--text);font-family:var(--font);
        min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:20px}
   header{width:100%;max-width:1050px;display:flex;align-items:baseline;gap:14px;margin-bottom:6px}
   h1{font-size:22px;color:var(--accent)}
@@ -20,19 +22,23 @@
   .live b{color:var(--text)}
   nav{width:100%;max-width:1050px;display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
   nav button{
-    background:none;border:1px solid var(--sub);color:var(--sub);border-radius:6px;
-    padding:7px 14px;font:inherit;font-size:13px;cursor:pointer;transition:.15s
+    all:unset;cursor:pointer;padding:.45rem .95rem;border-radius:.5rem;
+    color:var(--sub);font:inherit;font-size:13px;transition:color .12s,background .12s
   }
-  nav button:hover{color:var(--text);border-color:var(--text)}
-  nav button.on{color:var(--bg);background:var(--accent);border-color:var(--accent);font-weight:700}
+  nav button:hover{color:var(--text)}
+  nav button.on{color:var(--bg);background:var(--accent);font-weight:700}
   .tip{width:100%;max-width:1050px;color:var(--sub);font-size:12px;min-height:16px;margin-bottom:10px}
 
   /* typing area */
   #prompt{
     width:100%;max-width:1050px;min-height:170px;font-size:26px;line-height:1.9;
-    color:var(--sub);background:var(--card);border-radius:10px;padding:24px 28px;
+    color:var(--sub);background:var(--card);border-radius:.6rem;padding:24px 28px;
+    box-shadow:0 .5rem 2rem rgba(0,0,0,.35);
     display:flex;flex-wrap:wrap;align-content:flex-start;gap:2px 0;user-select:none
   }
+  #progress{width:100%;max-width:1050px;height:.35rem;border-radius:.2rem;background:var(--card);
+            overflow:hidden;margin-top:8px}
+  #pfill{height:100%;width:0%;background:var(--accent);transition:width .12s linear}
   #prompt .ch{white-space:pre;border-radius:2px;padding:0 1px;transition:color .05s}
   #prompt .ch.done{color:var(--text)}
   #prompt .ch.bad{color:var(--err);background:rgba(202,71,84,.18)}
@@ -44,23 +50,25 @@
   #prompt .sp.cur{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
   @keyframes blink{50%{border-color:transparent}}
 
-  /* virtual keyboard */
-  #kb{width:100%;max-width:1050px;margin-top:16px;background:var(--card);border-radius:10px;padding:14px}
+  /* virtual keyboard — phím phẳng kiểu extension (không viền, gợi ý = outline) */
+  #kb{width:100%;max-width:1050px;margin-top:16px;background:var(--bg);border-radius:.6rem;padding:14px}
   .brow{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin-bottom:4px}
   .key{
-    background:#3c3e42;border:1px solid #4a4c52;border-radius:5px;min-height:42px;
+    background:var(--card);border-radius:.5rem;min-height:44px;
     display:flex;flex-direction:column;align-items:center;justify-content:center;
-    font-size:12px;position:relative;color:var(--text);transition:.1s
+    font-size:12px;position:relative;color:var(--sub);transition:background .2s ease-out,box-shadow .1s
   }
-  .key small{font-size:8px;color:var(--sub);position:absolute;top:2px;right:4px}
-  .key .sub2{font-size:8px;color:var(--sub)}
-  .key.home{border-color:#5c5e64}
-  .key.thumb{min-height:38px}
-  .key.next{background:var(--accent);color:#1e1e1e;border-color:var(--accent);transform:translateY(-2px);
-            box-shadow:0 3px 10px rgba(226,183,20,.35)}
-  .key.next small,.key.next .sub2{color:#555}
-  .key.modNext{background:#8a6d0b;border-color:var(--accent)}
-  .key.held{background:var(--ok);color:#1e1e1e;border-color:var(--ok)}
+  .key small{font-size:8px;color:var(--sub);opacity:.75;position:absolute;top:3px;right:5px}
+  .key .sub2{font-size:8px;color:var(--sub);opacity:.75}
+  .key.home::after{content:"";position:absolute;bottom:5px;width:5px;height:5px;border-radius:50%;
+                   background:var(--bg);opacity:.9}
+  .key.thumb{min-height:40px}
+  .key.next{box-shadow:inset 0 0 0 2.5px var(--main, var(--accent));color:var(--text)}
+  .key.next b{color:var(--text)}
+  .key.next small,.key.next .sub2{color:var(--text);opacity:.6}
+  .key.hintLayer{outline:2px dashed var(--accent);outline-offset:-2px;color:var(--text)}
+  .key.hintMod{outline:2px dashed var(--text);outline-offset:-2px;color:var(--text)}
+  .key.held{background:var(--accent);color:var(--bg)}
   .ghost{visibility:hidden}
 
   /* overlay results */
@@ -124,6 +132,7 @@
 </div>
 
 <div id="prompt"></div>
+<div id="progress"><div id="pfill"></div></div>
 <div id="kb"></div>
 
 <footer>💡 <b>Tab</b> = bài mới (hoặc bấm C+V combo cho đúng chất Corne) · sai không cần backspace cũng được, gõ tiếp ký tự đúng là qua · <b>Esc</b> = reset</footer>
@@ -390,7 +399,7 @@ function newTest(){
   S.cells=g(); S.i=0; S.err=0; S.tot=0; S.done=false; S.t0=0; S.perKey={};
   S.buf=""; S.wordStart=0;
   clearInterval(S.timer); $("lwpm").textContent=0; $("lacc").textContent=100; $("ltime").textContent=0;
-  renderPrompt(); renderKb(); highlight(); $("overlay").classList.remove("show");
+  renderPrompt(); renderKb(); highlight(); updateProgress(); $("overlay").classList.remove("show");
 }
 function renderPrompt(){
   promptEl.innerHTML="";
@@ -406,6 +415,7 @@ function markCur(){
   promptEl.querySelectorAll(".cur").forEach(e=>e.classList.remove("cur"));
   const el=promptEl.querySelector(`[data-i="${S.i}"]`); if(el) el.classList.add("cur");
 }
+function updateProgress(){ $("pfill").style.width = (100*S.i/S.cells.length).toFixed(1)+"%"; }
 
 /* ================= BÀN PHÍM ẢO ================= */
 function renderKb(){
@@ -426,9 +436,9 @@ function renderKb(){
   THUMBS.forEach(k=>r.appendChild(mk(k,"thumb")));
   kbEl.appendChild(r);
 }
-/* highlight expected */
+/* highlight expected — ngôn ngữ UI extension: next = outline vàng, layer = nét đứt vàng, mod = nét đứt trắng */
 function highlight(){
-  kbEl.querySelectorAll(".next,.modNext").forEach(e=>e.classList.remove("next","modNext"));
+  kbEl.querySelectorAll(".next,.hintLayer,.hintMod").forEach(e=>e.classList.remove("next","hintLayer","hintMod"));
   const c=S.cells[S.i]; if(!c||S.done) return;
   const tgt = c.special ? null : CMAP[c];
   if(c.special){
@@ -436,7 +446,6 @@ function highlight(){
       const pair=Object.entries(COMBO_KEYS).find(([k])=>k===c.special.key);
       if(pair){ pair[1].slice(0,2).forEach(p=>kbEl.querySelector(`[data-pos="${p}"]`)?.classList.add("next")); }
     } else { // ctrl/alt drill: highlight chính
-      kbEl.querySelectorAll("[data-pos]").forEach(()=>{});
       const key=c.special.key.toLowerCase();
       const kk=K.find(k=>k.b===key); if(kk) kbEl.querySelector(`[data-pos="${kk.p}"]`)?.classList.add("next");
     }
@@ -446,13 +455,10 @@ function highlight(){
   const el=kbEl.querySelector(`[data-pos="${tgt.pos}"]`); if(el) el.classList.add("next");
   if(tgt.shift){ // cần shift: highlight home row mod F(16) hoặc J(19) — chọn theo bên
     const modPos = tgt.pos<17 ? 16 : 19;
-    kbEl.querySelector(`[data-pos="${modPos}"]`)?.classList.add("modNext");
-    if(tgt.layer===2) kbEl.querySelector(`[data-pos="40"]`)?.classList.add("modNext");
-    if(tgt.layer===3){ kbEl.querySelector(`[data-pos="41"]`)?.classList.add("modNext"); kbEl.querySelector(`[data-pos="38"]`)?.classList.add("modNext"); }
-  } else {
-    if(tgt.layer===2) kbEl.querySelector(`[data-pos="40"]`)?.classList.add("modNext");
-    if(tgt.layer===3){ kbEl.querySelector(`[data-pos="41"]`)?.classList.add("modNext"); kbEl.querySelector(`[data-pos="38"]`)?.classList.add("modNext"); }
+    kbEl.querySelector(`[data-pos="${modPos}"]`)?.classList.add("hintMod");
   }
+  if(tgt.layer===2) kbEl.querySelector(`[data-pos="40"]`)?.classList.add("hintLayer");
+  if(tgt.layer===3){ kbEl.querySelector(`[data-pos="41"]`)?.classList.add("hintLayer"); kbEl.querySelector(`[data-pos="38"]`)?.classList.add("hintLayer"); }
 }
 
 /* ================= TYPING ENGINE ================= */
@@ -486,7 +492,7 @@ function telexKey(e){
       promptEl.querySelector(`[data-i="${end}"]`)?.classList.add("done");
       S.i=end+1; S.wordStart=S.i; S.buf="";
       if(S.i>=S.cells.length){ finish(); return; }
-      markCur(); highlight();
+      markCur(); highlight(); updateProgress();
     } else {
       S.err++;
       for(let k=0;k<word.length;k++) promptEl.querySelector(`[data-i="${S.wordStart+k}"]`)?.classList.add("bad");
@@ -521,7 +527,7 @@ function hit(ok, keyLabel){
   if(el) el.classList.add(ok?"done":"bad");
   S.i++;
   if(S.i>=S.cells.length) finish();
-  markCur(); highlight();
+  markCur(); highlight(); updateProgress();
 }
 document.addEventListener("keydown",e=>{
   if($("overlay").classList.contains("show")){
@@ -536,7 +542,7 @@ document.addEventListener("keydown",e=>{
   if(S.mode==="telex"){ telexKey(e); return; }
   if(e.key==="Backspace"){ e.preventDefault();
     if(S.i>0){ S.i--; const el=promptEl.querySelector(`[data-i="${S.i}"]`);
-      el?.classList.remove("done","bad"); markCur(); highlight(); }
+      el?.classList.remove("done","bad"); markCur(); highlight(); updateProgress(); }
     return; }
   if(e.ctrlKey && e.key.toLowerCase()==="r") { e.preventDefault(); return; } // không reload
 
