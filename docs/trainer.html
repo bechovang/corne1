@@ -83,9 +83,12 @@
   .stats div{text-align:center}
   .stats .v{font-size:30px;color:var(--accent);font-weight:700}
   .stats .l{font-size:11px;color:var(--sub);margin-top:2px}
-  .hm{display:grid;grid-template-columns:repeat(10,28px);gap:3px;justify-content:center;margin-bottom:16px}
+  .hm{display:grid;grid-template-columns:repeat(10,28px);gap:3px;justify-content:center;margin-bottom:10px}
   .hm div{height:28px;border-radius:4px;font-size:11px;display:flex;align-items:center;justify-content:center;
           background:#3c3e42;color:var(--text)}
+  .slowlabel{font-size:11px;color:var(--sub);margin-bottom:6px}
+  .slowrow{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:16px}
+  .slowrow span{background:#3c3e42;border-radius:4px;padding:2px 8px;font-size:11px;color:var(--text)}
   .panel .row{display:flex;gap:10px;justify-content:center}
   .panel button{background:var(--accent);color:#1e1e1e;border:none;border-radius:6px;padding:10px 22px;
                 font:inherit;font-size:14px;font-weight:700;cursor:pointer}
@@ -119,8 +122,10 @@
   <button data-m="telex">Việt Telex ✦</button>
   <button data-m="code">Code</button>
   <button data-m="hrm">HRM Drill</button>
+  <button data-m="morph">Shift !?</button>
   <button data-m="layer">Layer Drill</button>
   <button data-m="combo">Combo Drill</button>
+  <button data-m="navedit">Nav EDIT</button>
   <button data-m="real">Thực chiến Dev</button>
   <button data-m="lessons">📖 Học trình</button>
 </nav>
@@ -153,6 +158,8 @@
       <div><div class="v" id="rbest">—</div><div class="l">Kỷ lục mode</div></div>
     </div>
     <div class="hm" id="rhm"></div>
+    <div class="slowlabel" id="slowlabel">🐢 Phím chậm nhất của bạn</div>
+    <div class="slowrow" id="rslow"></div>
     <div class="row">
       <button id="again">Bài mới (Tab)</button>
       <button class="ghostb" id="close">Đóng (Esc)</button>
@@ -219,11 +226,11 @@ K.forEach(k=>{ if(k.b.length===1){ CMAP[k.b]={pos:k.p,layer:0}; CMAP[k.b.toUpper
 CMAP["!"]={pos:32,layer:0,shift:true};
 CMAP["?"]={pos:33,layer:0,shift:true};
 CMAP[" "]={pos:37,layer:0};
-/* combo pos pairs: Esc=J+K, Tab=C+V, CapsW=F+J, CtrlB=Q+W */
-const COMBO_KEYS = {Escape:[19,20,"Esc = J + K"],Tab:[27,28,"Tab = C + V"],CapsLock:[16,19,"CapsWord = F + J"]};
+/* combo pos pairs: Esc=J+K, Tab=C+V, CapsW=F+J, Bksp=K+L, CtrlB=Q+W */
+const COMBO_KEYS = {Escape:[19,20,"Esc = J + K"],Tab:[27,28,"Tab = C + V"],CapsLock:[16,19,"CapsWord = F + J"],Backspace:[20,21,"Bksp = K + L"]};
 
 /* ================= STATE ================= */
-const S = {mode:"en", cells:[], i:0, err:0, tot:0, t0:0, done:false, timer:null, perKey:{}, endless:false, lessonIdx:null};
+const S = {mode:"en", cells:[], i:0, err:0, tot:0, t0:0, done:false, timer:null, perKey:{}, endless:false, lessonIdx:null, speed:{}, lastT:0};
 const $ = id=>document.getElementById(id);
 const promptEl=$("prompt"), kbEl=$("kb");
 
@@ -234,6 +241,8 @@ const TIPS = {
   hrm:"Chữ HOA = giữ home-row mod + gõ. Chuỗi như Ctrl+s: giữ D + gõ s (trình duyệt sẽ chặn mặc định).",
   layer:"Chuỗi số & ký hiệu — giữ Del (thumb phải, L3) cho số, giữ Bksp (L2) cho ký hiệu.",
   telex:"Gõ TELEX trực tiếp (không cần EVKey): đề hiện 'và' → bạn gõ v-a-f. aa=â aw=ă ee=ê oo=ô ow=ơ uw=ư dd=đ · sắc=s hỏi=r huyền=f ngã=x nặng=j",
+  morph:"Mod-Morph: giữ F (hoặc J) + , = !  ·  giữ F/J + . = ? — không cần tầng Symbol, không với tay!",
+  navedit:"Cụm EDIT tầng NAV: giữ Space (thumb trái) rồi bấm phím gợi ý — M=Undo, ,=Sel←, .=Sel→. Gõ vài chữ rồi mới dùng EDIT cho tự nhiên!",
   combo:"Bấm 2 phím GẦN NHƯ CÙNG LÚC (≤50ms) để ra phím bên phải. Tập cảm giác physical combo!",
   real:"Lệnh thật trong công việc — kết hợp mọi kỹ năng: ký hiệu, số, chữ hoa, đường dẫn.",
 };
@@ -280,6 +289,12 @@ const LESSONS = [
   gen:genTelex},
  {name:"Bài 10 · Tổng kết: lệnh thật", story:"Cuối buổi — gõ trọn một lệnh thật như đang đi làm. Tất cả kỹ năng hôm nay hợp thành một.",
   gen:genReal},
+ {name:"Bài 11 · Combo K+L xóa chữ", story:"Chord editing đầu tiên: bấm K+L đồng thời = Backspace. Gõ vài chữ rồi xóa đi bằng chord — nhịp bấm là 'đè 2 phím', không phải gõ 2 chữ.",
+  gen:genComboKL},
+ {name:"Bài 12 · ! ? không với tay", story:"Custom Shift vừa bật: giữ F (hoặc J) + , = ! và giữ F/J + . = ?. Nhắn tin cả ngày không cần tầng Symbol cho ! ? nữa.",
+  gen:genMorph},
+ {name:"Bài 13 · Cụm EDIT tầng NAV", story:"Giữ Space (thumb trái) rồi bấm M = Undo, , = chọn từ trái, . = chọn từ phải. Gõ vài chữ rồi sửa như đang làm việc thật. (Alt+Tab tự luyện ngoài — browser sẽ mất focus!)",
+  gen:genNavEdit},
 ];
 const ldone=()=>+localStorage.getItem("corne_lessons")||0;
 function openLessons(){
@@ -332,6 +347,35 @@ function genLayer(){
 }
 function genTelex(){ return words(VN_DAU,22).split("") .concat(" "); }
 
+/* Mod-morph: chữ thường xen ! ? — luyện phản xạ giữ F/J + , . */
+function genMorph(){
+  const out=[];
+  for(let i=0;i<8;i++){ rnd(["hey!","ok?","stop!","why?","go!","me?","yes!","huh?","wow!","sure?","no!","really?"]).split("").forEach(c=>out.push(c)); out.push(" "); }
+  return out;
+}
+/* Cụm EDIT tầng NAV: vài chữ rồi hành động (Undo/Sel-word) — không luyện Alt+Tab vì browser mất focus */
+function genNavEdit(){
+  const acts=[
+    {special:{key:"z",ctrl:true,disp:"Undo"}},
+    {special:{key:"ArrowRight",ctrl:true,shift:true,disp:"Sel→"}},
+    {special:{key:"ArrowLeft",ctrl:true,shift:true,disp:"Sel←"}},
+    {special:{key:"a",ctrl:true,disp:"Sel all"}},
+  ];
+  const out=[];
+  for(let i=0;i<6;i++){ words(EN,3).split("").forEach(c=>out.push(c)); out.push(" "); out.push(rnd(acts)); out.push(" "); }
+  return out;
+}
+/* Combo K+L = Bksp xen Esc */
+function genComboKL(){
+  const targets=[
+    {special:{key:"Backspace",disp:"Bksp",hint:"K + L"}},
+    {special:{key:"Escape",disp:"Esc",hint:"J + K"}},
+  ];
+  const out=[];
+  for(let i=0;i<6;i++){ words(EN,2).split("").forEach(c=>out.push(c)); out.push(" "); out.push(rnd(targets)); out.push(" "); }
+  return out;
+}
+
 /* ================= TELEX ENGINE (nhúng) ================= */
 const VOWELS="aeiouyăâêôơư";
 const baseV=c=>c.normalize("NFD")[0]; // 'ò' -> 'o'
@@ -376,8 +420,9 @@ function telex(s){
 function genCombo(){
   const targets=[
     {special:{key:"Escape",disp:"Esc",hint:"J + K"}},
-    {special:{key:"Tab",disp:"Tab",hint:"D + F"}},
+    {special:{key:"Tab",disp:"Tab",hint:"C + V"}},
     {special:{key:"CapsLock",disp:"CapsWord",hint:"F + J"}},
+    {special:{key:"Backspace",disp:"Bksp",hint:"K + L"}},
   ];
   const out=[];
   for(let i=0;i<6;i++){ out.push(rnd(targets)); if(i%2)out.push(" "); }
@@ -392,11 +437,12 @@ function newTest(){
     $("storyText").textContent=LESSONS[S.lessonIdx].story;
     $("tip").textContent=S.endless?"Endless: gõ xong đoạn tự nối tiếp vô hạn. Esc = tổng kết & dừng.":"Gõ hết đoạn = hoàn thành bài. Chuột phải vào bài trong Học trình = ∞ Endless.";
   } else {
-    g={en:genEn,vi:genVi,telex:genTelex,code:genCode,hrm:genHrm,layer:genLayer,combo:genCombo,real:genReal}[S.mode];
+    g={en:genEn,vi:genVi,telex:genTelex,code:genCode,hrm:genHrm,morph:genMorph,layer:genLayer,combo:genCombo,navedit:genNavEdit,real:genReal}[S.mode];
     $("story").style.display="none";
     $("tip").textContent=TIPS[S.mode]||"";
   }
   S.cells=g(); S.i=0; S.err=0; S.tot=0; S.done=false; S.t0=0; S.perKey={};
+  S.speed={}; S.lastT=0;
   S.buf=""; S.wordStart=0;
   clearInterval(S.timer); $("lwpm").textContent=0; $("lacc").textContent=100; $("ltime").textContent=0;
   renderPrompt(); renderKb(); highlight(); updateProgress(); $("overlay").classList.remove("show");
@@ -519,7 +565,21 @@ const elapsedMin=()=>S.t0? (Date.now()-S.t0)/60000 : 0;
 const calcWpm=()=>Math.max(0,Math.round((S.tot/5)/Math.max(elapsedMin(),0.001)));
 const calcAcc=()=>S.tot? Math.round(100*(S.tot-S.err)/S.tot):100;
 
+/* Thống kê tốc độ từng phím: latency giữa 2 lần gõ đúng liên tiếp */
+function recordSpeed(ok, keyLabel){
+  const now=Date.now();
+  if(ok && S.lastT && keyLabel && keyLabel.length===1){
+    const lat=now-S.lastT;
+    if(lat>20 && lat<1500){
+      const k=keyLabel.toLowerCase();
+      const s=S.speed[k]||(S.speed[k]={n:0,sum:0});
+      s.n++; s.sum+=lat;
+    }
+  }
+  S.lastT=now;
+}
 function hit(ok, keyLabel){
+  recordSpeed(ok, keyLabel);
   startTimer(); S.tot++;
   const c=S.cells[S.i];
   if(!ok){ S.err++; if(keyLabel) S.perKey[keyLabel]=(S.perKey[keyLabel]||0)+1; }
@@ -535,6 +595,13 @@ document.addEventListener("keydown",e=>{
     if(e.key==="Escape"){ $("overlay").classList.remove("show"); }
     return;
   }
+  // ô hiện tại yêu cầu chính Tab/Esc/Bksp (từ combo K+L, C+V...) → match thay vì reset
+  const exp=S.cells[S.i];
+  if(exp&&exp.special){
+    if((e.key==="Tab"&&exp.special.key==="Tab")||(e.key==="Escape"&&exp.special.key==="Escape")||(e.key==="Backspace"&&exp.special.key==="Backspace")){
+      e.preventDefault(); hit(true,exp.special.disp); return;
+    }
+  }
   if(e.key==="Escape"){ e.preventDefault();
     if(S.endless){ S.done=true; finish(); } else { newTest(); }
     return; }
@@ -544,13 +611,16 @@ document.addEventListener("keydown",e=>{
     if(S.i>0){ S.i--; const el=promptEl.querySelector(`[data-i="${S.i}"]`);
       el?.classList.remove("done","bad"); markCur(); highlight(); updateProgress(); }
     return; }
-  if(e.ctrlKey && e.key.toLowerCase()==="r") { e.preventDefault(); return; } // không reload
+  if(e.ctrlKey && e.key.toLowerCase()==="r"){ // không reload — trừ khi đề đang yêu cầu đúng Ctrl+R
+    const c2=S.cells[S.i];
+    if(!(c2&&c2.special&&c2.special.key==="r")){ e.preventDefault(); return; }
+  }
 
   const c=S.cells[S.i]; if(!c) return;
   if(c.special){
     const sp=c.special;
     const ok = e.key===sp.key && !!e.ctrlKey===!!sp.ctrl && !!e.altKey===!!sp.alt && !!e.shiftKey===!!sp.shift;
-    if(ok || e.key.length===1){ e.preventDefault(); hit(ok, sp.disp); }
+    if(ok || e.key.length===1 || e.key.startsWith("Arrow")){ e.preventDefault(); hit(ok, sp.disp); }
     return;
   }
   // char
@@ -591,10 +661,23 @@ function finish(){
   else entries.forEach(([k,v])=>{ const d=document.createElement("div");
     d.style.background=`rgba(202,71,84,${Math.min(.25+v*.2,.9)})`; d.textContent=k; d.title=v+" lỗi";
     hm.appendChild(d); });
-  // lưu lịch sử
+  // lưu lịch sử + gộp tốc độ từng phím
   const hist=JSON.parse(localStorage.getItem("corne_hist")||"[]");
   hist.push({m:S.mode,wpm,acc,secs,t:Date.now()});
   localStorage.setItem("corne_hist",JSON.stringify(hist.slice(-200)));
+  const speeds=JSON.parse(localStorage.getItem("corne_speed")||"{}");
+  for(const [k,v] of Object.entries(S.speed)){
+    const t=speeds[k]||(speeds[k]={n:0,sum:0});
+    t.n+=v.n; t.sum+=v.sum;
+  }
+  localStorage.setItem("corne_speed",JSON.stringify(speeds));
+  // hiển thị "phím chậm nhất" (top 6, chỉ tính phím gõ ≥3 lần)
+  const slow=Object.entries(speeds).filter(([k,v])=>v.n>=3)
+    .map(([k,v])=>({k,avg:v.sum/v.n})).sort((a,b)=>b.avg-a.avg).slice(0,6);
+    const rs=$("rslow"); rs.innerHTML="";
+    slow.forEach(e=>{ const s=document.createElement("span");
+      s.textContent=e.k+" "+Math.round(e.avg)+"ms"; rs.appendChild(s); });
+    $("slowlabel").style.display = slow.length ? "block" : "none";
   $("overlay").classList.add("show");
 }
 $("again").onclick=newTest; $("close").onclick=()=>$("overlay").classList.remove("show");
