@@ -59,12 +59,12 @@ corne1/
 
 ### `corne.keymap`
 4 Layer, tối ưu cho dev Neovim/Tmux/Linux theo phong cách Urob (Timeless HRM) + Sunaku (symbol layout):
-1. **Layer 0 (QWERTY):** QWERTY + **Home Row Mods bilateral** (giữ A/S/D/F, J/K/L/; = GUI/Alt/Ctrl/Shift), `key_repeat`, `caps_word` ở cột ngoài, **Custom Shift**: giữ Shift + `,` = `!`, giữ Shift + `.` = `?` (mod-morph).
-2. **Layer 1 (NAV-WM):** Giữ `Space` — điều hướng vim-style (H J K L), phím tắt window manager (Super+QWERT), media, Tmux prefix, **cụm EDIT** (Undo / Select Word / Alt+Tab).
-3. **Layer 2 (SYMBOL):** Giữ `Bksp` — ký tự lập trình xếp theo luồng gõ: 3 cặp ngoặc `{}` `[]` `()` thẳng cột dọc, `_-|~+:=` hàng nghỉ, `"` và `;` tiện tay.
-4. **Layer 3 (NUM-FN):** Giữ `Tab` (thumb trái) hoặc `Del` (thumb phải) — Numpad bên PHẢI (7-8-9/4-5-6/1-2-3-0 + `+ - * / .`), F1–F12 + Bluetooth bên trái.
+1. **Layer 0 (QWERTY — chuẩn 34-key + 6 macro):** QWERTY + **Home Row Mods bilateral** (giữ A/S/D/F, J/K/L/; = GUI/Alt/Ctrl/Shift), **Custom Shift** (Shift+`,`=`!`, Shift+`.`=`?`). 2 thumb trong cùng `&none`; 6 phím cột ngoài = macro cố định mọi layer: Esc · Ctrl+⇧ (đổi EVKey) · Repeat · Del · ' · Win+V.
+2. **Layer 1 (NAV-WM):** Giữ `Space` — điều hướng vim-style (H J K L), window manager (Super+QWERT), media, Tmux prefix, **cụm EDIT** (Undo / Select Word / Alt+Tab).
+3. **Layer 2 (SYMBOL):** Giữ `Bksp` — ký tự code xếp theo luồng gõ: ngoặc `{}` `[]` `()` thẳng cột dọc, `_-|~+:=` hàng nghỉ, `'` `"` `;` tiện tay.
+4. **Layer 3 (NUM-FN):** Giữ `Tab` (trái) / `Enter` (phải) / hoặc **tri-layer Space+Bksp** — Numpad bên PHẢI, F1–F12 + Bluetooth bên trái.
 
-**Combos (chập 2 phím):** `J+K` → Esc · `K+L` → Backspace · `C+V` → Tab · `F+J` → Caps Word · `Q+W` → Ctrl+B (Tmux) · giữ Layer 3 + `Tab+Bksp` → Bootloader.
+**Combos (chập 2 phím):** `J+K` → Esc · `K+L` → Backspace · `L+;` → Del · `C+V` → Tab · `F+J` → Caps Word · `Q+W` → Ctrl+B (Tmux) · giữ Layer 3 + `Tab+Bksp` → Bootloader.
 
 ---
 

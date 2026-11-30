@@ -35,16 +35,18 @@
 * **Hàng nghỉ (Home Row):**
   * Tay trái: `A` (Super), `S` (Alt), `D` (Ctrl), `F` (Shift)
   * Tay phải: `J` (Shift), `K` (Ctrl), `L` (Alt), `;` (Super)
-* **Cụm 6 phím ngón cái (Thumbs):**
-  * **Trái 1 (`LCTRL`):** Phím Ctrl rời để dễ bấm các lệnh terminal một tay.
-  * **Trái 2 (`lt 1 SPACE`):** Bấm nhả là `Dấu cách (Space)`, giữ là chuyển sang **Layer 1 (NAV-WM)**.
-  * **Trái 3 (`lt 3 TAB`):** Bấm nhả là `Tab`, giữ là chuyển sang **Layer 3 (NUM-FN)** — cho phép giữ chéo tay: thumb trái giữ layer, tay phải gõ numpad.
-  * **Phải 1 (`ENTER`):** Phím Enter chính.
-  * **Phải 2 (`lt 2 BSPC`):** Bấm nhả là `Backspace`, giữ là chuyển sang **Layer 2 (SYMBOL)**.
-  * **Phải 3 (`lt 3 DEL`):** Bấm nhả là `Delete`, giữ là chuyển sang **Layer 3 (NUM-FN)**.
-* **Hai phím đặc biệt ở cột ngoài:**
-  * `REPEAT` (`&key_repeat`): Bấm để lặp lại phím vừa gõ trước đó (tránh đúp ngón mỏi tay khi gõ từ kép như `look`, `call`, hoặc lệnh Vim `dd`; cũng cực tiện cho các ký tự lặp `==`, `&&`, `||`, `//`).
-  * `CAPSWORD` (`&caps_word`): Bật chế độ tự động viết hoa (thích hợp viết hằng số như `API_SECRET_KEY`), tự ngắt khi bấm Space/Enter.
+* **Cụm 6 phím ngón cái (Thumbs) — chuẩn 34-key:**
+  * **Trong cùng trái & phải (`&none`):** Đã vô hiệu hóa — Ctrl/Del có Home Row Mods và combo lo hết, các nút này quá sâu khó với.
+  * **Trái 2 (`lt 1 SPACE`):** Bấm nhả = Space, giữ = **Layer 1 (NAV-WM)**.
+  * **Trái 3 (`lt 3 TAB`):** Bấm nhả = Tab, giữ = **Layer 3 (NUM-FN)**.
+  * **Phải 1 (`lt 3 ENTER`):** Bấm nhả = Enter, giữ = **Layer 3 (NUM-FN)**.
+  * **Phải 2 (`lt 2 BSPC`):** Bấm nhả = Backspace, giữ = **Layer 2 (SYMBOL)**.
+  * **Tri-layer:** Giữ Space (L1) + Bksp (L2) cùng lúc → tự động bật **Layer 3**.
+* **6 phím cột ngoài = macro cố định mọi layer (tinh thần 34-key + 6 bổ trợ):**
+  * Góc trên trái: **Esc** (J+K vẫn cho gõ liền tay) · Góc trên phải: **Del** (L+; chord cho gõ flow)
+  * Giữa ngoài trái: **Ctrl+Shift** (đổi bộ gõ EVKey Việt/Anh) · Giữa ngoài phải: **'** (nháy đơn khỏi vào Symbol)
+  * Góc dưới trái: **Repeat** (`&key_repeat` — lặp phím trước, tiện cho `==`, `&&`, `//`, `dd`) · Góc dưới phải: **Win+V** (clipboard Windows)
+* **`CAPSWORD`:** chỉ còn qua combo **F+J** (phím cột ngoài đã nhường cho Win+V).
 * **Custom Shift Keys (Mod-Morph):**
   * Giữ **Shift (F hoặc J) + `,` = `!`** và **Shift + `.` = `?`** — vì `!` `?` dùng nhiều trong văn bản/chat còn `<` `>` chỉ dành cho code (đã có ở tầng Symbol).
   * Đã cấu hình morph với **cả Shift trái lẫn phải** (`morphs = <LSHFT RSHFT>`) để Home Row Mod bên nào cũng ăn.
@@ -93,7 +95,7 @@
 ---
 
 ### Sơ đồ Layer 3: Functions & Bluetooth (TRÁI) + Numpad (PHẢI)
-*Kích hoạt: Giữ `TAB` (ngón cái trái) HOẶC `DELETE` (ngón cái phải ngoài cùng).*
+*Kích hoạt: Giữ `TAB` (thumb trái) HOẶC `ENTER` (thumb phải), HOẶC giữ `Space + Bksp` cùng lúc (tri-layer).*
 ```text
 ,--------------------------------------------------.  ,--------------------------------------------------.
 |  F12   |  F1    |  F2    |  F3   |  F4   |  F5    |  |   7   |   8   |   9   |   +   |   *   |  ESC   |
@@ -118,7 +120,7 @@
 | **`J` + `K`** | Hai ngón tay trỏ & giữa phải | **`Escape`** | Thoát Insert Mode trong Neovim cực nhanh |
 | **`K` + `L`** | Hai ngón giữa & áp út phải | **`Backspace`** | Xóa lùi tại chỗ — bigram "kl" ≈ 0, không bao giờ dính chữ |
 | **`C` + `V`** | Hai ngón áp út & giữa trái | **`Tab`** | Thụt lề/autocomplete — bigram "cv" hiếm nên không đụng gõ chữ |
-| **`F` + `J`** | Hai ngón trỏ của hai tay | **`Caps Word`** | Viết hoa chuỗi ký tự/hằng số biến |
+| **`L` + `;`** | Hai ngón áp út & út phải | **`Delete`** | Xóa tới — cụm chỉnh sửa K+L / L+; liền mạch |
 | **`Q` + `W`** | Ngón út & áp út trái | **`Ctrl + B`** | Tmux Prefix bằng một nhịp nhấn tay trái |
 | **`Tab` + `Bksp`** (giữ Layer 3) | 2 góc trên trái & phải | **`Bootloader`** | Nạp firmware — combo gắn theo vị trí vật lý, chỉ ăn ở Layer 3 |
 
