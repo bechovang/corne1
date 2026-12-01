@@ -101,6 +101,15 @@
   .slowlabel{font-size:11px;color:var(--sub);margin-bottom:6px}
   .slowrow{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:16px}
   .slowrow span{background:#3c3e42;border-radius:4px;padding:2px 8px;font-size:11px;color:var(--text)}
+  /* analytics */
+  #statsModal{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;z-index:45}
+  #statsModal.show{display:flex}
+  .stlabel{font-size:12px;color:var(--sub);margin-bottom:8px;text-align:left}
+  .fbar{display:flex;align-items:center;gap:8px;margin-bottom:5px;font-size:11px;text-align:left}
+  .fbar .fl{width:86px;color:var(--text)}
+  .fbar .fb{flex:1;height:12px;border-radius:4px;background:#3c3e42;overflow:hidden}
+  .fbar .fb>div{height:100%;background:var(--accent);transition:width .3s}
+  .fbar .fv{width:64px;color:var(--sub);text-align:right}
   .panel .row{display:flex;gap:10px;justify-content:center}
   .panel button{background:var(--accent);color:#1e1e1e;border:none;border-radius:6px;padding:10px 22px;
                 font:inherit;font-size:14px;font-weight:700;cursor:pointer}
@@ -140,6 +149,7 @@
   <button data-m="navedit">Nav EDIT</button>
   <button data-m="real">Thực chiến Dev</button>
   <button data-m="lessons">📖 Học trình</button>
+  <button data-m="stats">📊 Analytics</button>
 </nav>
 <div class="tip" id="tip"></div>
 <div id="story" style="display:none;width:100%;max-width:1050px;background:var(--card);border-left:4px solid var(--accent);
@@ -162,6 +172,17 @@
 
 <footer>💡 <b>Tab</b> = bài mới (hoặc bấm C+V combo cho đúng chất Corne) · sai không cần backspace cũng được, gõ tiếp ký tự đúng là qua · <b>Esc</b> = reset</footer>
 
+<div id="statsModal"><div class="panel" style="min-width:700px">
+  <h2>📊 Analytics — độ thông thạo</h2>
+  <div class="stlabel">Tiến độ WPM theo các bài đã luyện</div>
+  <canvas id="wpmChart" width="640" height="150" style="max-width:100%"></canvas>
+  <div class="stlabel" style="margin-top:14px">Thạo theo ngón tay (càng dài càng nhanh — tính từ tốc độ gõ trung bình)</div>
+  <div id="stFingers" style="width:100%"></div>
+  <div class="stlabel" style="margin-top:14px">Bảng thành thạo phím (≥3 lần gõ): <b style="color:var(--ok)">A</b> nhanh · <b style="color:var(--text)">B</b> ổn · <b style="color:var(--mod)">C</b> chậm · <b style="color:var(--err)">D</b> rất chậm</div>
+  <div class="hm" id="stKeys" style="grid-template-columns:repeat(12,40px)"></div>
+  <div class="row" style="margin-top:14px"><button class="ghostb" id="stClose">Đóng (Esc)</button></div>
+</div></div>
+
 <div id="lessons"><div class="panel" style="min-width:640px">
   <h2>📖 Học trình — 10 bài dẫn dắt</h2>
   <div class="lgrid" id="lgrid"></div>
@@ -180,6 +201,7 @@
     <div class="hm" id="rhm"></div>
     <div class="slowlabel" id="slowlabel">🐢 Phím chậm nhất của bạn</div>
     <div class="slowrow" id="rslow"></div>
+    <div id="lmsg" style="min-height:1.2rem;margin-bottom:12px;font-size:12px;font-weight:700"></div>
     <div class="row">
       <button id="again">Bài mới (Tab)</button>
       <button id="next" style="display:none"></button>
@@ -276,6 +298,14 @@ const TIPS = {
 };
 
 /* ================= HỌC TRÌNH ================= */
+const REPS_REQUIRED = 10; // số lần hoàn thành mỗi bài để qua bài tiếp (chỉnh số này nếu muốn)
+const repsAll = () => JSON.parse(localStorage.getItem("corne_reps")||"{}");
+const repGet = i => repsAll()[i]||0;
+function repAdd(i){ const r=repsAll(); r[i]=(r[i]||0)+1;
+  localStorage.setItem("corne_reps",JSON.stringify(r)); return r[i]; }
+const lessonDone = i => repGet(i)>=REPS_REQUIRED;
+const firstUndone = () => { for(let i=0;i<LESSONS.length;i++) if(!lessonDone(i)) return i; return -1; };
+
 function genRand(pool,n){ const w=[]; while(w.length<n) w.push(rnd(pool)); return w.join(" ").split(""); }
 function genCaps(){ return words(HRM_WORDS,3).split(""); }
 function genCtrl(){
@@ -327,10 +357,14 @@ const LESSONS = [
 const ldone=()=>+localStorage.getItem("corne_lessons")||0;
 function openLessons(){
   const g=$("lgrid"); g.innerHTML="";
+  const undone = firstUndone();
   LESSONS.forEach((L,i)=>{
     const d=document.createElement("div"); d.className="lsn";
-    const ok=i<ldone();
-    d.innerHTML=`<div class="t">${L.name}${ok?' <span class="ok">✓ hoàn thành</span>':(i===ldone()?'<span class="badge">tiếp theo</span>':"")}</div><div class="s">${L.story}</div>`;
+    const c=repGet(i), ok=c>=REPS_REQUIRED;
+    d.innerHTML=`<div class="t">${L.name}${ok?' <span class="ok">✓</span>':""}`+
+      `<span class="badge">${c}/${REPS_REQUIRED}</span>`+
+      (i===undone&&!ok?' <span class="ok" style="color:var(--accent)">◀ luyện tiếp</span>':"")+
+      `</div><div class="s">${L.story}</div>`;
     d.onclick=()=>{ $("lessons").classList.remove("show"); startLesson(i,false); };
     d.oncontextmenu=e=>{ e.preventDefault(); $("lessons").classList.remove("show"); startLesson(i,true); };
     g.appendChild(d);
@@ -698,10 +732,16 @@ function hit(ok, keyLabel){
   markCur(); highlight(); updateProgress();
 }
 document.addEventListener("keydown",e=>{
+  if($("statsModal").classList.contains("show")){
+    if(e.key==="Escape"){ $("statsModal").classList.remove("show"); }
+    return;
+  }
   if($("overlay").classList.contains("show")){
-    // vừa hoàn thành bài học: Tab/Enter = bài tiếp theo; Esc = đóng
-    if((e.key==="Tab"||e.key==="Enter") && S.mode==="lesson" && !S.endless && S.lessonIdx!=null && S.lessonIdx+1<LESSONS.length){
-      e.preventDefault(); startLesson(S.lessonIdx+1,false); return;
+    if((e.key==="Tab"||e.key==="Enter") && S.mode==="lesson" && !S.endless && S.lessonIdx!=null){
+      e.preventDefault();
+      if(lessonDone(S.lessonIdx) && S.lessonIdx+1<LESSONS.length) startLesson(S.lessonIdx+1,false);
+      else startLesson(S.lessonIdx,false); // chưa đủ reps → làm tiếp bài này
+      return;
     }
     if(e.key==="Tab"){ e.preventDefault(); newTest(); }
     if(e.key==="Escape"){ $("overlay").classList.remove("show"); }
@@ -757,8 +797,23 @@ function finish(){
     S.cells=S.cells.concat(g);
     return;
   }
-  if(S.mode==="lesson" && !S.endless && S.lessonIdx===ldone()){
-    localStorage.setItem("corne_lessons", S.lessonIdx+1); // hoàn thành → mở bài tiếp
+  if(S.mode==="lesson" && !S.endless && S.lessonIdx!=null){
+    const c = repAdd(S.lessonIdx);
+    $("next").style.display = "none";
+    if(c>=REPS_REQUIRED){
+      $("again").textContent = "Làm lại bài này (Tab)";
+      if(S.lessonIdx+1<LESSONS.length){
+        $("next").style.display = "";
+        const nm = LESSONS[S.lessonIdx+1].name.replace(/^Bài \d+ · /,"");
+        $("next").textContent = "Bài tiếp theo: " + nm + " (Enter)";
+      }
+      $("lmsg").textContent = `Đã đủ ${REPS_REQUIRED} lần — qua bài được!`;
+      $("lmsg").style.color = "var(--ok)";
+    } else {
+      $("again").textContent = `Làm tiếp lần ${c+1}/${REPS_REQUIRED} (Tab)`;
+      $("lmsg").textContent = `Lần ${c}/${REPS_REQUIRED} — đủ ${REPS_REQUIRED} lần hoàn thành mới qua bài. Tab = làm tiếp!`;
+      $("lmsg").style.color = "var(--accent)";
+    }
   }
   S.done=true; clearInterval(S.timer);
   const wpm=calcWpm(), acc=calcAcc(), secs=Math.floor((Date.now()-S.t0)/1000);
@@ -783,15 +838,9 @@ function finish(){
     t.n+=v.n; t.sum+=v.sum;
   }
   localStorage.setItem("corne_speed",JSON.stringify(speeds));
-  // overlay học trình: đề xuất bài tiếp theo
+  // overlay thường (không phải học trình): mặc định ẩn next
   const isLesson = S.mode==="lesson" && !S.endless && S.lessonIdx!=null;
-  const hasNext = isLesson && S.lessonIdx+1 < LESSONS.length;
-  $("next").style.display = hasNext ? "" : "none";
-  if(hasNext){
-    const nm = LESSONS[S.lessonIdx+1].name.replace(/^Bài \d+ · /,"");
-    $("next").textContent = "Bài tiếp theo: " + nm + " (Enter)";
-  }
-  $("again").textContent = isLesson ? "Làm lại bài này (Tab)" : "Bài mới (Tab)";
+  if(!isLesson){ $("next").style.display="none"; $("lmsg").textContent=""; $("again").textContent="Bài mới (Tab)"; }
   // hiển thị "phím chậm nhất" (top 6, chỉ tính phím gõ ≥3 lần)
   const slow=Object.entries(speeds).filter(([k,v])=>v.n>=3)
     .map(([k,v])=>({k,avg:v.sum/v.n})).sort((a,b)=>b.avg-a.avg).slice(0,6);
@@ -804,10 +853,86 @@ function finish(){
 $("again").onclick=()=>{ if(S.mode==="lesson"&&S.lessonIdx!=null&&!S.endless) startLesson(S.lessonIdx,false); else newTest(); };
 $("next").onclick=()=>startLesson(S.lessonIdx+1,false);
 $("close").onclick=()=>$("overlay").classList.remove("show");
+$("stClose").onclick=()=>$("statsModal").classList.remove("show");
+
+/* ================= ANALYTICS ================= */
+const FINGER_NAMES = {"L-f0":"Út trái","L-f1":"Áp út trái","L-f2":"Giữa trái","L-f3":"Trỏ trái","L-thumb":"Cái trái",
+                      "R-f3":"Trỏ phải","R-f2":"Giữa phải","R-f1":"Áp út phải","R-f0":"Út phải","R-thumb":"Cái phải"};
+function openStats(){
+  const hist = JSON.parse(localStorage.getItem("corne_hist")||"[]");
+  drawTrend(hist.slice(-60));
+  // thạo theo ngón
+  const speeds = JSON.parse(localStorage.getItem("corne_speed")||"{}");
+  const acc = {}; // finger -> {n,sum}
+  for(const [ch,v] of Object.entries(speeds)){
+    const m = CMAP[ch]; if(!m) continue;
+    const f = fingerOf(m.pos), a = acc[f]||(acc[f]={n:0,sum:0});
+    a.n+=v.n; a.sum+=v.sum;
+  }
+  const fg=$("stFingers"); fg.innerHTML="";
+  const ids = Object.keys(FINGER_NAMES);
+  let any=false;
+  ids.forEach(f=>{
+    const a=acc[f]; let prof=0, avg=0;
+    if(a&&a.n>=3){ avg=Math.round(a.sum/a.n); any=true;
+      prof=Math.max(5,Math.min(100,Math.round((450-avg)/(450-200)*100))); }
+    const row=document.createElement("div"); row.className="fbar";
+    row.innerHTML=`<span class="fl">${FINGER_NAMES[f]}</span>`+
+      `<span class="fb"><div style="width:${a&&a.n?Math.max(5,prof):0}%"></div></span>`+
+      `<span class="fv">${a&&a.n?avg+"ms · "+a.n+" lần":"chưa đủ dữ liệu"}</span>`;
+    fg.appendChild(row);
+  });
+  if(!any){ const d=document.createElement("div"); d.className="stlabel";
+    d.textContent="Gõ vài bài (mỗi phím ≥3 lần) để có số liệu."; fg.appendChild(d); }
+  // bảng phím A/B/C/D
+  const ks=$("stKeys"); ks.innerHTML="";
+  const entries=Object.entries(speeds).filter(([k,v])=>v.n>=3 && k.length===1)
+    .map(([k,v])=>({k,avg:v.sum/v.n})).sort((a,b)=>a.k.localeCompare(b.k));
+  if(!entries.length){ const d=document.createElement("div");
+    d.style.gridColumn="span 12"; d.className="stlabel";
+    d.textContent="Chưa có dữ liệu phím."; ks.appendChild(d); }
+  entries.forEach(e=>{
+    const g = e.avg<220?"A":e.avg<300?"B":e.avg<400?"C":"D";
+    const col = g==="A"?"var(--ok)":g==="B"?"var(--text)":g==="C"?"var(--mod)":"var(--err)";
+    const d=document.createElement("div");
+    d.style.border=`1.5px solid ${col}`; d.style.color=col;
+    d.title=`${Math.round(e.avg)}ms trên ${speeds[e.k].n} lần`;
+    d.textContent=e.k+" "+g;
+    ks.appendChild(d);
+  });
+  $("statsModal").classList.add("show");
+}
+function drawTrend(hist){
+  const cv=$("wpmChart"), ctx=cv.getContext("2d");
+  ctx.clearRect(0,0,cv.width,cv.height);
+  const note=$("wpmChart").previousElementSibling;
+  if(hist.length<2){ ctx.fillStyle="#646669"; ctx.font="12px monospace";
+    ctx.fillText("Chưa đủ dữ liệu — hoàn thành vài bài để thấy tiến độ.", 10, 75);
+    return; }
+  const wpms=hist.map(h=>h.wpm), max=Math.max(...wpms,10), min=Math.min(...wpms,0);
+  const W=cv.width-20, H=cv.height-24, X0=10, Y0=8;
+  const px=i=>X0+(W*i/(wpms.length-1));
+  const py=v=>Y0+(H*(1-(v-min)/(max-min||1)));
+  // lưới mảnh
+  ctx.strokeStyle="#3c3e42"; ctx.beginPath();
+  for(let g=0;g<=4;g++){ const y=Y0+H*g/4; ctx.moveTo(X0,y); ctx.lineTo(X0+W,y); }
+  ctx.stroke();
+  // đường WPM
+  ctx.strokeStyle="#e2b714"; ctx.lineWidth=2; ctx.beginPath();
+  wpms.forEach((v,i)=>{ const x=px(i), y=py(v); i?ctx.lineTo(x,y):ctx.moveTo(x,y); });
+  ctx.stroke();
+  ctx.fillStyle="#e2b714";
+  wpms.forEach((v,i)=>{ ctx.beginPath(); ctx.arc(px(i),py(v),2.5,0,7); ctx.fill(); });
+  ctx.fillStyle="#646669"; ctx.font="11px monospace";
+  ctx.fillText("max "+max, X0, Y0+10);
+  ctx.fillText("cuối "+wpms[wpms.length-1], X0+W-60, Y0+H+18);
+}
+
 document.querySelectorAll("#modes button").forEach(b=>b.onclick=()=>{
   document.querySelectorAll("#modes button").forEach(x=>x.classList.remove("on"));
   b.classList.add("on");
   if(b.dataset.m==="lessons"){ S.endless=false; S.lessonIdx=null; openLessons(); return; }
+  if(b.dataset.m==="stats"){ openStats(); return; }
   S.mode=b.dataset.m; newTest();
 });
 newTest();
