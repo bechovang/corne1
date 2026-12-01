@@ -122,6 +122,30 @@
             key-positions = <21 22>; // L, ;
             bindings = <&kp DEL>;
         };
+
+        /* U + O = Ctrl+Backspace (trỏ+áp út, bigram "uo" hiếm — xóa cả từ; LƯU Ý: tránh chord cùng ngón như I+K) */
+        combo_word_bksp {
+            timeout-ms = <45>;
+            layers = <0>;
+            key-positions = <7 9>; // U, O
+            bindings = <&kp LC(BSPC)>;
+        };
+
+        /* H + K = : (Neovim :w :q :%s — trỏ+giữa, bigram hk ≈ 0; H+J cùng ngón trỏ không chord được) */
+        combo_colon {
+            timeout-ms = <45>;
+            layers = <0>;
+            key-positions = <18 20>; // H, K
+            bindings = <&kp COLN>;
+        };
+
+        /* M + , = - (flag CLI git commit -m / ls -la ngay Layer 0) */
+        combo_dash {
+            timeout-ms = <45>;
+            layers = <0>;
+            key-positions = <31 32>; // M, ,
+            bindings = <&kp MINS>;
+        };
     };
 
     /* Tri-layer: giữ Space (L1) + Bksp (L2) cùng lúc -> tự mở Layer 3 (NUM-FN) */
@@ -169,11 +193,11 @@
             >;
         };
 
-        /* Layer 3: Num / Function / BLE (Numpad bên PHẢI — giữ L3 bằng thumb trái Tab hoặc phải Del) */
+        /* Layer 3: Num / Function / BLE (Numpad bên PHẢI — giữ L3: Tab/Enter thumb, Space+Bksp tri-layer, góc phải = khóa L3) */
         media_layer {
             display-name = "NUM-FN";
             bindings = <
-&kp F12         &kp F1       &kp F2       &kp F3        &kp F4        &kp F5         &kp N7       &kp N8        &kp N9        &kp PLUS     &kp ASTRK       &kp ESC
+&kp F12         &kp F1       &kp F2       &kp F3        &kp F4        &kp F5         &kp N7       &kp N8        &kp N9        &kp PLUS     &kp ASTRK       &tog 3
 &sys_reset      &kp F6       &kp F7       &kp F8        &kp F9        &kp F10        &kp N4       &kp N5        &kp N6        &kp MINUS    &kp FSLH        &sys_reset
 &bt BT_CLR      &bt BT_SEL 0 &bt BT_SEL 1 &bt BT_SEL 2  &bt BT_SEL 3  &kp F11        &kp N1       &kp N2        &kp N3        &kp N0       &kp DOT         &kp EQUAL
                                           &trans        &trans        &trans         &trans       &trans        &trans

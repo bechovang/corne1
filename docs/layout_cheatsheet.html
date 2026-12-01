@@ -98,10 +98,10 @@
 <div class="thumbs">
   <div class="k gap"></div><div class="k gap"></div><div class="k gap"></div>
   <div class="k trans"><b>⇱ trans</b></div><div class="k trans"><b>⇱ trans</b></div><div class="k trans"><b>⇱ trans</b></div>
-  <div class="k trans"><b>⇱ trans</b></div><div class="k trans"><b>⇱ trans</b></div><div class="k"><b>→ L3</b><small>mo 3 NUM-FN</small></div>
+  <div class="k trans"><b>⇱ trans</b></div><div class="k trans"><b>⇱ trans</b></div><div class="k trans"><b>· none</b></div>
   <div class="k gap"></div><div class="k gap"></div><div class="k gap"></div>
 </div>
-<div class="note">💡 Hàng số: Win+Q/W/E/R/T = phím tắt window manager (Sway/i3/Hyprland). Hàng giữa phải: con trỏ vim-style H J K L. <b>Cụm EDIT</b> (hàng dưới, theo tinh thần keymap Getreuer): Undo · Select Word ←/→ (Ctrl+Shift+←/→) · Alt+Tab / Alt+Shift+Tab đổi cửa sổ.</div>
+<div class="note">💡 Hàng số: Win+Q/W/E/R/T = phím tắt window manager (Sway/i3/Hyprland). Hàng giữa phải: con trỏ vim-style H J K L. <b>Cụm EDIT</b> (hàng dưới, theo tinh thần keymap Getreuer): Undo · Select Word ←/→ (Ctrl+Shift+←/→) · Alt+Tab / Alt+Shift+Tab đổi cửa sổ. Cột ngoài: macro cố định mọi layer (Esc · Ctrl+⇧ · Rep · Del · ' · Win+V).</div>
 </div>
 
 <!-- ================= LAYER 2 ================= -->
@@ -120,7 +120,7 @@
 <div class="thumbs">
   <div class="k gap"></div><div class="k gap"></div><div class="k gap"></div>
   <div class="k trans"><b>⇱ trans</b></div><div class="k"><b>→ L3</b><small>mo 3 NUM-FN</small></div><div class="k trans"><b>⇱ trans</b></div>
-  <div class="k trans"><b>⇱ trans</b></div><div class="k trans"><b>⇱ trans</b></div><div class="k trans"><b>⇱ trans</b></div>
+  <div class="k trans"><b>⇱ trans</b></div><div class="k trans"><b>⇱ trans</b></div><div class="k trans"><b>· none</b></div>
   <div class="k gap"></div><div class="k gap"></div><div class="k gap"></div>
 </div>
 </div>
@@ -130,7 +130,7 @@
 <h2>Layer 3 — NUM-FN (giữ <b>Tab</b> thumb trái <i>hoặc</i> <b>Enter</b> thumb phải, hoặc <b>Space+Bksp</b> cùng lúc) · F1-F12 / Numpad PHẢI / Bluetooth</h2>
 <div class="board">
   <div class="k"><b>F12</b></div><div class="k"><b>F1</b></div><div class="k"><b>F2</b></div><div class="k"><b>F3</b></div><div class="k"><b>F4</b></div><div class="k"><b>F5</b></div>
-  <div class="k"><b>7</b></div><div class="k"><b>8</b></div><div class="k"><b>9</b></div><div class="k"><b>+</b></div><div class="k"><b>*</b></div><div class="k"><b>Esc</b></div>
+  <div class="k"><b>7</b></div><div class="k"><b>8</b></div><div class="k"><b>9</b></div><div class="k"><b>+</b></div><div class="k"><b>*</b></div><div class="k fn"><b>🔒 L3</b><small>tog — khóa layer</small></div>
 
   <div class="k fn"><b>Sys Reset</b><small>khởi động lại mạch</small></div><div class="k"><b>F6</b></div><div class="k"><b>F7</b></div><div class="k"><b>F8</b></div><div class="k"><b>F9</b></div><div class="k"><b>F10</b></div>
   <div class="k"><b>4</b></div><div class="k"><b>5</b></div><div class="k"><b>6</b></div><div class="k"><b>−</b></div><div class="k"><b>/</b></div><div class="k fn"><b>Sys Reset</b><small>khởi động lại mạch</small></div>
@@ -144,7 +144,7 @@
   <div class="k trans"><b>⇱ trans</b></div><div class="k trans"><b>⇱ trans</b></div><div class="k trans"><b>⇱ trans</b></div>
   <div class="k gap"></div><div class="k gap"></div><div class="k gap"></div>
 </div>
-<div class="note">⚠️ <b>Bootloader</b> đã chuyển thành combo <b>Tab + Bksp</b> (chỉ ăn ở Layer 3) — không còn nút đơn dễ bấm nhầm. <b>Sys Reset</b> = khởi động lại mạch (không xóa bond; muốn xóa Bluetooth phải dùng <b>BT CLR</b>). Chỉ bấm khi chủ động reset/nạp firmware.</div>
+<div class="note">⚠️ <b>Bootloader</b> = combo <b>2 phím góc trên trái &amp; phải</b> (vị trí vật lý 0 + 11 — trên Layer 3 là F12/Esc), chỉ ăn ở Layer 3, không còn nút đơn dễ bấm nhầm. <b>🔒 L3</b> (góc phải) = khóa/tắt Layer 3 để gõ Numpad 2 tay rảnh. <b>Sys Reset</b> = khởi động lại mạch (không xóa bond; muốn xóa Bluetooth phải dùng <b>BT CLR</b>).</div>
 </div>
 
 <!-- ================= COMBOS ================= -->
@@ -155,6 +155,9 @@
   <tr><td><b>J + K</b></td><td><b>Esc</b></td><td>Thoát mode trong Neovim — không cần with tay lên góc</td></tr>
   <tr><td><b>K + L</b></td><td><b>Backspace</b></td><td>Xóa lùi tại chỗ — bigram "kl" ≈ 0 nên không bao giờ dính chữ</td></tr>
   <tr><td><b>L + ;</b></td><td><b>Delete</b></td><td>Xóa tới — nằm cạnh K+L tạo cụm chỉnh sửa hoàn chỉnh bên phải</td></tr>
+  <tr><td><b>U + O</b></td><td><b>Ctrl+Backspace</b></td><td>Xóa cả từ/tên biến — trỏ+áp út, bigram "uo" hiếm (đề xuất U+I bị loại vì "ui" phổ biến + I/K cùng ngón giữa)</td></tr>
+  <tr><td><b>H + K</b></td><td><b>:</b></td><td>Vào dòng lệnh Neovim (:w :q :%s) không cần giữ Shift — H+J cùng ngón trỏ nên phải dùng H+K</td></tr>
+  <tr><td><b>M + ,</b></td><td><b>-</b></td><td>Flag CLI (git commit -m, ls -la) ngay Layer 0</td></tr>
   <tr><td><b>C + V</b></td><td><b>Tab</b></td><td>Tab / autocomplete — bigram "cv" hiếm nên không đụng gõ chữ</td></tr>
   <tr><td><b>F + J</b></td><td><b>Caps Word</b></td><td>Viết hoa cả từ (CONSTANT_NAME) không cần giữ Shift</td></tr>
   <tr><td><b>Q + W</b></td><td><b>Ctrl+B</b></td><td>Tmux prefix bằng 1 tay trái</td></tr>
@@ -165,13 +168,13 @@
 <table>
   <tr><th></th><th colspan="6">Tay trái</th><th colspan="6">Tay phải</th></tr>
   <tr><td>key-positions</td><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td></tr>
-  <tr><td>Hàng 1</td><td>Tab</td><td>Q</td><td>W</td><td>E</td><td>R</td><td>T</td><td>Y</td><td>U</td><td>I</td><td>O</td><td>P</td><td>Bksp</td></tr>
+  <tr><td>Hàng 1</td><td>Esc</td><td>Q</td><td>W</td><td>E</td><td>R</td><td>T</td><td>Y</td><td>U</td><td>I</td><td>O</td><td>P</td><td>Del</td></tr>
   <tr><td>key-positions</td><td>12</td><td>13</td><td>14</td><td>15</td><td>16</td><td>17</td><td>18</td><td>19</td><td>20</td><td>21</td><td>22</td><td>23</td></tr>
-  <tr><td>Hàng 2</td><td>Esc</td><td>A</td><td>S</td><td>D</td><td>F</td><td>G</td><td>H</td><td>J</td><td>K</td><td>L</td><td>;</td><td>'</td></tr>
+  <tr><td>Hàng 2</td><td>Ctrl+⇧</td><td>A</td><td>S</td><td>D</td><td>F</td><td>G</td><td>H</td><td>J</td><td>K</td><td>L</td><td>;</td><td>'</td></tr>
   <tr><td>key-positions</td><td>24</td><td>25</td><td>26</td><td>27</td><td>28</td><td>29</td><td>30</td><td>31</td><td>32</td><td>33</td><td>34</td><td>35</td></tr>
-  <tr><td>Hàng 3</td><td>Rep</td><td>Z</td><td>X</td><td>C</td><td>V</td><td>B</td><td>N</td><td>M</td><td>,</td><td>.</td><td>/</td><td>CapsW</td></tr>
+  <tr><td>Hàng 3</td><td>Rep</td><td>Z</td><td>X</td><td>C</td><td>V</td><td>B</td><td>N</td><td>M</td><td>,</td><td>.</td><td>/</td><td>Win+V</td></tr>
   <tr><td>key-positions</td><td colspan="3"></td><td>36</td><td>37</td><td>38</td><td>39</td><td>40</td><td>41</td><td colspan="3"></td></tr>
-  <tr><td>Thumb</td><td colspan="3"></td><td>Ctrl</td><td>Sp→L1</td><td>Tab</td><td>Enter</td><td>Bksp→L2</td><td>Del→L3</td><td colspan="3"></td></tr>
+  <tr><td>Thumb</td><td colspan="3"></td><td>none</td><td>Sp→L1</td><td>Tab→L3</td><td>Enter→L3</td><td>Bksp→L2</td><td>none</td><td colspan="3"></td></tr>
 </table>
 
 <h2>⚙️ Tham số HRM (nếu muốn tinh chỉnh)</h2>

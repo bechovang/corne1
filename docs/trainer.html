@@ -248,7 +248,14 @@ CMAP["!"]={pos:32,layer:0,shift:true};
 CMAP["?"]={pos:33,layer:0,shift:true};
 CMAP[" "]={pos:37,layer:0};
 /* combo pos pairs: Esc=J+K, Tab=C+V, CapsW=F+J, Bksp=K+L, CtrlB=Q+W */
-const COMBO_KEYS = {Escape:[19,20,"Esc = J + K"],Tab:[27,28,"Tab = C + V"],CapsLock:[16,19,"CapsWord = F + J"],Backspace:[20,21,"Bksp = K + L"],Delete:[21,22,"Del = L + ;"]};
+const COMBOS = [
+  {key:"Escape",  pos:[19,20], hint:"Esc = J + K"},
+  {key:"Tab",     pos:[27,28], hint:"Tab = C + V"},
+  {key:"CapsLock",pos:[16,19], hint:"CapsWord = F + J"},
+  {key:"Backspace",pos:[20,21],hint:"Bksp = K + L"},
+  {key:"Delete",  pos:[21,22], hint:"Del = L + ;"},
+  {key:"Backspace",ctrl:true, pos:[7,9], hint:"Ctrl+Backspace = U + O"},
+];
 
 /* ================= STATE ================= */
 const S = {mode:"en", cells:[], i:0, err:0, tot:0, t0:0, done:false, timer:null, perKey:{}, endless:false, lessonIdx:null, speed:{}, lastT:0};
@@ -381,6 +388,8 @@ function genNavEdit(){
     {special:{key:"ArrowRight",ctrl:true,shift:true,disp:"Sel→"}},
     {special:{key:"ArrowLeft",ctrl:true,shift:true,disp:"Sel←"}},
     {special:{key:"a",ctrl:true,disp:"Sel all"}},
+    {special:{key:"Delete",disp:"Del (L+;)"}},
+    {special:{key:"Backspace",ctrl:true,disp:"Xóa từ (U+O)"}},
   ];
   const out=[];
   for(let i=0;i<6;i++){ words(EN,3).split("").forEach(c=>out.push(c)); out.push(" "); out.push(rnd(acts)); out.push(" "); }
@@ -445,6 +454,7 @@ function genCombo(){
     {special:{key:"CapsLock",disp:"CapsWord",hint:"F + J"}},
     {special:{key:"Backspace",disp:"Bksp",hint:"K + L"}},
     {special:{key:"Delete",disp:"Del",hint:"L + ;"}},
+    {special:{key:"Backspace",ctrl:true,disp:"Ctrl+⌫",hint:"U + O"}},
   ];
   const out=[];
   for(let i=0;i<6;i++){ out.push(rnd(targets)); if(i%2)out.push(" "); }
@@ -535,6 +545,13 @@ function updateBarHands(c){
   document.querySelectorAll(".lyrpill,.modpill").forEach(e=>e.classList.remove("on"));
   document.querySelectorAll(".finger").forEach(e=>e.classList.remove("hint","mod"));
   const hh=$("handHint"); hh.textContent="";
+  if(c===":"){ // chord H+K
+    document.querySelector('.lyrpill[data-l="0"]')?.classList.add("on");
+    document.getElementById("R-f3")?.classList.add("hint");
+    document.getElementById("R-f2")?.classList.add("hint");
+    hh.textContent=": = H + K (2 ngón đè cùng lúc)";
+    return;
+  }
   if(!c) { document.querySelector('.lyrpill[data-l="0"]')?.classList.add("on"); return; }
   const tgt = c.special ? null : CMAP[c];
   const sp = c.special;
@@ -547,11 +564,14 @@ function updateBarHands(c){
   if(needAlt) $("mpAlt").classList.add("on");
   if(needGui) $("mpGui").classList.add("on");
   // ngón trên bàn tay
-  if(sp && sp.hint){ // combo 2 phím
-    const pair=Object.entries(COMBO_KEYS).find(([k])=>k===sp.key);
-    if(pair){ pair[1].slice(0,2).forEach(p=>{
-      document.getElementById(fingerOf(p))?.classList.add("hint"); }); }
-    hh.textContent = sp.hint;
+  if(sp){ // combo / tổ hợp: highlight ngón theo chord
+    const p = COMBOS.find(x=>x.key===sp.key && (!!x.ctrl)===(!!sp.ctrl) && (!!x.alt)===(!!sp.alt));
+    if(p){
+      p.pos.forEach(pos=>document.getElementById(fingerOf(pos))?.classList.add("hint"));
+      hh.textContent = sp.hint || p.hint;
+      return;
+    }
+    hh.textContent = sp.hint || sp.disp || "";
     return;
   }
   if(!tgt) return;
@@ -571,13 +591,18 @@ function highlight(){
   if(!c||S.done) return;
   const tgt = c.special ? null : CMAP[c];
   if(c.special){
-    if(c.special.hint){ // combo: hiện 2 phím
-      const pair=Object.entries(COMBO_KEYS).find(([k])=>k===c.special.key);
-      if(pair){ pair[1].slice(0,2).forEach(p=>kbEl.querySelector(`[data-pos="${p}"]`)?.classList.add("next")); }
+    const p = COMBOS.find(x=>x.key===c.special.key && (!!x.ctrl)===(!!c.special.ctrl) && (!!x.alt)===(!!c.special.alt));
+    if(p){ // combo: hiện 2 phím chord
+      p.pos.forEach(pos=>kbEl.querySelector(`[data-pos="${pos}"]`)?.classList.add("next"));
     } else { // ctrl/alt drill: highlight chính
       const key=c.special.key.toLowerCase();
       const kk=K.find(k=>k.b===key); if(kk) kbEl.querySelector(`[data-pos="${kk.p}"]`)?.classList.add("next");
     }
+    return;
+  }
+  if(c===":"){ // chord H+K = ":" — highlight cả 2 phím
+    kbEl.querySelector('[data-pos="18"]')?.classList.add("next");
+    kbEl.querySelector('[data-pos="20"]')?.classList.add("next");
     return;
   }
   if(!tgt) return;
