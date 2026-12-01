@@ -182,6 +182,7 @@
     <div class="slowrow" id="rslow"></div>
     <div class="row">
       <button id="again">Bài mới (Tab)</button>
+      <button id="next" style="display:none"></button>
       <button class="ghostb" id="close">Đóng (Esc)</button>
     </div>
   </div>
@@ -673,6 +674,10 @@ function hit(ok, keyLabel){
 }
 document.addEventListener("keydown",e=>{
   if($("overlay").classList.contains("show")){
+    // vừa hoàn thành bài học: Tab/Enter = bài tiếp theo; Esc = đóng
+    if((e.key==="Tab"||e.key==="Enter") && S.mode==="lesson" && !S.endless && S.lessonIdx!=null && S.lessonIdx+1<LESSONS.length){
+      e.preventDefault(); startLesson(S.lessonIdx+1,false); return;
+    }
     if(e.key==="Tab"){ e.preventDefault(); newTest(); }
     if(e.key==="Escape"){ $("overlay").classList.remove("show"); }
     return;
@@ -753,6 +758,15 @@ function finish(){
     t.n+=v.n; t.sum+=v.sum;
   }
   localStorage.setItem("corne_speed",JSON.stringify(speeds));
+  // overlay học trình: đề xuất bài tiếp theo
+  const isLesson = S.mode==="lesson" && !S.endless && S.lessonIdx!=null;
+  const hasNext = isLesson && S.lessonIdx+1 < LESSONS.length;
+  $("next").style.display = hasNext ? "" : "none";
+  if(hasNext){
+    const nm = LESSONS[S.lessonIdx+1].name.replace(/^Bài \d+ · /,"");
+    $("next").textContent = "Bài tiếp theo: " + nm + " (Enter)";
+  }
+  $("again").textContent = isLesson ? "Làm lại bài này (Tab)" : "Bài mới (Tab)";
   // hiển thị "phím chậm nhất" (top 6, chỉ tính phím gõ ≥3 lần)
   const slow=Object.entries(speeds).filter(([k,v])=>v.n>=3)
     .map(([k,v])=>({k,avg:v.sum/v.n})).sort((a,b)=>b.avg-a.avg).slice(0,6);
@@ -762,7 +776,9 @@ function finish(){
     $("slowlabel").style.display = slow.length ? "block" : "none";
   $("overlay").classList.add("show");
 }
-$("again").onclick=newTest; $("close").onclick=()=>$("overlay").classList.remove("show");
+$("again").onclick=()=>{ if(S.mode==="lesson"&&S.lessonIdx!=null&&!S.endless) startLesson(S.lessonIdx,false); else newTest(); };
+$("next").onclick=()=>startLesson(S.lessonIdx+1,false);
+$("close").onclick=()=>$("overlay").classList.remove("show");
 document.querySelectorAll("#modes button").forEach(b=>b.onclick=()=>{
   document.querySelectorAll("#modes button").forEach(x=>x.classList.remove("on"));
   b.classList.add("on");
