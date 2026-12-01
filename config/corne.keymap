@@ -136,7 +136,7 @@
             timeout-ms = <45>;
             layers = <0>;
             key-positions = <18 20>; // H, K
-            bindings = <&kp COLN>;
+            bindings = <&kp COLON>;
         };
 
         /* M + , = - (flag CLI git commit -m / ls -la ngay Layer 0) */
@@ -144,7 +144,7 @@
             timeout-ms = <45>;
             layers = <0>;
             key-positions = <31 32>; // M, ,
-            bindings = <&kp MINS>;
+            bindings = <&kp MINUS>;
         };
     };
 
