@@ -342,6 +342,34 @@ function genMagicCapsRepeat(){
   const toks=["MAX_RETRY","API_KEY","NODE_ENV","HTTP_OK","USER_ID","book","cool","good","sleep","commit","error","add","all"];
   return Array.from({length:10},()=>rnd(toks)).join(" ").split("");
 }
+function genCpp(){
+  const lines=[
+    "std::vector<int> nums = {1, 2, 3};",
+    "for (const auto& x : arr) { sum += x; }",
+    "if (ptr != nullptr) return ptr->val;",
+    "auto it = mp.find(key);",
+    "std::cout << ans << \"\\n\";",
+  ];
+  return Array.from({length:3},()=>rnd(lines)).join(" ").split("");
+}
+function genJava(){
+  const lines=[
+    "List<String> ids = users.stream().map(User::getId).toList();",
+    "Map<String, Integer> cnt = new HashMap<>();",
+    "if (res == null) throw new IllegalStateException(\"ERR\");",
+    "public static final int MAX_SIZE = 100;",
+  ];
+  return Array.from({length:3},()=>rnd(lines)).join(" ").split("");
+}
+function genCppJavaMix(){
+  const lines=[
+    "for (int i = 0; i < n; i++) { dp[i] = Math.max(dp[i], cur); }",
+    "std::sort(v.begin(), v.end());",
+    "Optional<User> u = repo.findById(42);",
+    "while (l <= r) { int mid = l + (r - l) / 2; }",
+  ];
+  return Array.from({length:3},()=>rnd(lines)).join(" ").split("");
+}
 const LESSONS = [
  {name:"Bài 1 · Ngón tay về nhà", story:"Buổi sáng đầu tiên với Corne. Đặt 8 ngón tay lên hàng giữa: A S D F — J K L ;. Gõ chậm, nhìn màn hình, đừng nhìn tay.",
   gen:()=>genRand(["asdf","jkl","fj","dk","fl","sad","lad","flask","adds","kasl","falls","salad"],24)},
@@ -371,6 +399,12 @@ const LESSONS = [
   gen:genNavEdit},
  {name:"Bài 14 · Magic Caps & Repeat", story:"Thumb trái trong cùng = Magic Caps (1× CapsWord cho hằng số MAX_RETRY, 2× Caps Lock, giữ = Shift). Thumb phải trong cùng = ↻ Repeat cho chữ lặp (book, commit, error).",
   gen:genMagicCapsRepeat},
+ {name:"Bài 15 · C++ STL & Pointers", story:"Code C++ thực chiến: luyện ::, ->, <>, &, +=, != và {} liên tục qua tầng Symbol (giữ Bksp).",
+  gen:genCpp},
+ {name:"Bài 16 · Java Streams & Generics", story:"Code Java thực chiến: luyện <>, ::, (), ==, \"\" và Magic Caps cho hằng số MAX_SIZE / ERR.",
+  gen:genJava},
+ {name:"Bài 17 · C++ / Java Thuật toán", story:"Vòng lặp, mảng dp[i], binary search, sort — kết hợp Symbol (L2), Số (L3) và Repeat.",
+  gen:genCppJavaMix},
 ];
 const ldone=()=>+localStorage.getItem("corne_lessons")||0;
 function openLessons(){
