@@ -137,13 +137,16 @@
 
 ### Cách 2: Nạp Firmware vào bàn phím
 1. Vào tab **Actions** trên repo GitHub của bạn: `https://github.com/bechovang/corne1/actions`.
-2. Bấm vào lần build mới nhất và cuộn xuống mục **Artifacts** tải `firmware.zip`.
-3. Giải nén được 2 file:
-   * `corne_left_studio.uf2`
-   * `corne_right_studio.uf2`
-4. Cắm cáp USB vào nửa cần nạp của bàn phím.
-5. Vào bootloader bằng **một trong 2 cách**:
-   * **Bấm đúp nhanh nút RST vật lý** trên nice!nano (đèn xanh dương nhấp nháy mờ dần) — cách chuẩn, luôn hoạt động.
-   * Hoặc giữ Layer 3 (`Del` thumb phải) rồi bấm **2 phím góc trên trái & phải** đồng thời (combo Bootloader).
-6. Ổ đĩa ảo `NICENANO` xuất hiện trên máy tính -> Kéo thả file `corne_left_studio.uf2` vào ổ đĩa. Sau khi nạp xong ổ đĩa sẽ tự ngắt.
-7. Lặp lại bước 4-6 cho nửa **bên phải** với file `corne_right_studio.uf2`.
+2. Bấm vào lần build mới nhất và cuộn xuống mục **Artifacts** tải 2 file ZIP (trái/phải), giải nén.
+3. Cắm cáp USB vào **nửa cần nạp** (mỗi nửa là mạch độc lập — nạp riêng từng bên).
+4. Vào bootloader bằng **một trong 2 cách**:
+   * **Bấm đúp nhanh nút RST vật lý** trên nice!nano (đèn xanh dương nhấp nháy mờ dần) — chuẩn, luôn hoạt động.
+   * Hoặc giữ Layer 3 rồi bấm **2 phím góc trên trái & phải** đồng thời (combo Bootloader, vị trí vật lý 0+11).
+5. Ổ đĩa ảo `NICENANO` hiện ra → copy file `.uf2` bằng PowerShell (workflow đã kiểm chứng):
+   ```powershell
+   # Bên trái (E: = ký tự ổ NICENANO, đổi theo máy):
+   Copy-Item "C:\Users\Admin\Downloads\firmware\corne_left_studio.uf2"  "E:\" -Force
+   # Đổi cáp sang bên phải, vào bootloader lại rồi:
+   Copy-Item "C:\Users\Admin\Downloads\firmware\corne_right_studio.uf2" "E:\" -Force
+   ```
+6. Ổ tự ngắt = nạp xong. Chi tiết ergonomics đặt tay/tư thế xem thêm **[ERGONOMICS.md](ERGONOMICS.md)**.

@@ -34,6 +34,7 @@ corne1/
 │   └── icons/
 ├── docs/
 │   ├── KEYMAP_GUIDE.md             # Hướng dẫn chi tiết keymap (4 layer, HRM, combos)
+│   ├── ERGONOMICS.md               # Ergonomics: đặt tay, tư thế, xử lý mỏi út/cái, đệm kê tay + workflow nạp firmware
 │   ├── layout_cheatsheet.html      # Cheat sheet in A4: sơ đồ 4 layer + combos + tham số HRM
 │   └── trainer.html                # Web luyện gõ Corne: 10 chế độ + Học trình 13 bài (gate 10 lần) + ∞ Endless + 📊 Analytics
 ├── make_corne_data.py              # Script ánh xạ ma trận 8x6 của Corne vào format dữ liệu Extension
