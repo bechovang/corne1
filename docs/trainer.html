@@ -139,7 +139,8 @@
 <header>
   <h1>corne<span>.trainer</span></h1>
   <div class="live">wpm <b id="lwpm">0</b> &nbsp;·&nbsp; acc <b id="lacc">100</b>% &nbsp;·&nbsp; <b id="ltime">0</b>s</div>
-  <button id="resetBtn" title="Nạp đề mới (giống phím Esc)">🔄 Đề mới</button>
+  <button id="endlessStopBtn" style="display:none" title="Tổng kết & dừng chế độ Endless">⏹ Dừng & Tổng kết</button>
+  <button id="resetBtn" title="Nạp đề mới">🔄 Đề mới</button>
 </header>
 
 <nav id="modes">
@@ -309,7 +310,7 @@ const TIPS = {
 };
 
 /* ================= HỌC TRÌNH ================= */
-const REPS_REQUIRED = 10; // số lần hoàn thành mỗi bài để qua bài tiếp (chỉnh số này nếu muốn)
+const REPS_REQUIRED = 5; // số lần hoàn thành mỗi bài để qua bài tiếp (chỉnh số này nếu muốn)
 const repsAll = () => JSON.parse(localStorage.getItem("corne_reps")||"{}");
 const repGet = i => repsAll()[i]||0;
 function repAdd(i){ const r=repsAll(); r[i]=(r[i]||0)+1;
@@ -508,11 +509,12 @@ function genCombo(){
 
 function newTest(){
   let g;
+  $("endlessStopBtn").style.display=S.endless?"":"none";
   if(S.mode==="lesson" && S.lessonIdx!=null){ g=()=>LESSONS[S.lessonIdx].gen();
     $("story").style.display="block";
     $("storyName").textContent=LESSONS[S.lessonIdx].name+(S.endless?"  ·  ∞ Endless":"");
     $("storyText").textContent=LESSONS[S.lessonIdx].story;
-    $("tip").textContent=S.endless?"Endless: gõ xong đoạn tự nối tiếp vô hạn. Esc = tổng kết & dừng.":"Gõ hết đoạn = hoàn thành bài. Chuột phải vào bài trong Học trình = ∞ Endless.";
+    $("tip").textContent=S.endless?"Endless: gõ xong đoạn tự nối tiếp vô hạn. Bấm ⏹ Dừng & Tổng kết ở góc trên để kết thúc.":"Gõ hết đoạn = hoàn thành bài. Chuột phải vào bài trong Học trình = ∞ Endless.";
   } else {
     g={en:genEn,vi:genVi,telex:genTelex,code:genCode,hrm:genHrm,morph:genMorph,layer:genLayer,combo:genCombo,navedit:genNavEdit,real:genReal}[S.mode];
     $("story").style.display="none";
@@ -757,13 +759,12 @@ document.addEventListener("keydown",e=>{
     return;
   }
   if($("overlay").classList.contains("show")){
-    if((e.key==="Tab"||e.key==="Enter") && S.mode==="lesson" && !S.endless && S.lessonIdx!=null){
+    if(e.key==="Enter" && S.mode==="lesson" && !S.endless && S.lessonIdx!=null){
       e.preventDefault();
       if(lessonDone(S.lessonIdx) && S.lessonIdx+1<LESSONS.length) startLesson(S.lessonIdx+1,false);
       else startLesson(S.lessonIdx,false); // chưa đủ reps → làm tiếp bài này
       return;
     }
-    if(e.key==="Tab"){ e.preventDefault(); newTest(); }
     if(e.key==="Escape"){ $("overlay").classList.remove("show"); }
     return;
   }
@@ -775,14 +776,17 @@ document.addEventListener("keydown",e=>{
     }
   }
   if(e.key==="Escape"){ e.preventDefault();
-    if(S.endless){ S.done=true; finish(); return; }
-    // Esc KHÔNG còn reset đề — reset chỉ qua nút 🔄 Đề mới (tránh ấn nhầm mất bài)
-    $("tip").textContent="ℹ️ Esc không đổi đề nữa — bấm nút 🔄 Đề mới ở góc trên để nạp đề.";
-    setTimeout(()=>{ $("tip").textContent = S.mode==="lesson"&&S.lessonIdx!=null
-      ? "Gõ hết đoạn = hoàn thành. Chuột phải vào bài trong Học trình = ∞ Endless."
-      : TIPS[S.mode]||""; },1500);
+    // Esc KHÔNG reset/dừng đề — chỉ thao tác qua nút bấm chuột (tránh ấn nhầm mất bài)
+    $("tip").textContent=S.endless
+      ? "ℹ️ Esc không dừng Endless nữa — bấm nút ⏹ Dừng & Tổng kết ở góc trên."
+      : "ℹ️ Esc không đổi đề nữa — bấm nút 🔄 Đề mới ở góc trên để nạp đề.";
+    setTimeout(()=>{ $("tip").textContent = S.endless
+      ? "Endless: gõ xong đoạn tự nối tiếp vô hạn. Bấm ⏹ Dừng & Tổng kết ở góc trên để kết thúc."
+      : (S.mode==="lesson"&&S.lessonIdx!=null
+        ? "Gõ hết đoạn = hoàn thành. Chuột phải vào bài trong Học trình = ∞ Endless."
+        : TIPS[S.mode]||""); },1500);
     return; }
-  if(e.key==="Tab"){ e.preventDefault(); newTest(); return; }
+  if(e.key==="Tab"){ e.preventDefault(); return; }
   if(S.mode==="telex"){ telexKey(e); return; }
   if(e.key==="Backspace"){ e.preventDefault();
     if(S.i>0){ S.i--; const el=promptEl.querySelector(`[data-i="${S.i}"]`);
@@ -881,6 +885,7 @@ function finish(){
     $("slowlabel").style.display = slow.length ? "block" : "none";
   $("overlay").classList.add("show");
 }
+$("endlessStopBtn").onclick=()=>{ if(S.endless){ S.done=true; finish(); } };
 $("again").onclick=()=>{ if(S.mode==="lesson"&&S.lessonIdx!=null&&!S.endless) startLesson(S.lessonIdx,false); else newTest(); };
 $("next").onclick=()=>startLesson(S.lessonIdx+1,false);
 $("close").onclick=()=>$("overlay").classList.remove("show");
