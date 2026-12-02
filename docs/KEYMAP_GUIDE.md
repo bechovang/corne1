@@ -20,6 +20,7 @@
      * `quick-tap-ms = <175>`: Bấm đúp phím hàng nghỉ để lặp ký tự (ví dụ gõ nhanh `dd`, `ff`, `jj`, `kk`).
      * `flavor = "balanced"` + `hold-trigger-on-release`.
    * **📐 Chỉnh tham số theo số liệu thật:** Mở `docs/trainer.html` → tab **📊 Analytics** — đồ thị độ trễ trung vị (so với vạch 280ms), gợi ý tapping-term/quick-tap từ tốc độ gõ của bạn, và gợi ý giá trị RPIM cho combo K+L/L+; từ khoảng nghỉ trước chord đo được trong Combo Drill. Combo RPIM hiện tại: `require-prior-idle-ms = <100>`.
+   * **⏳ ĐANG CHỜ DỮ LIỆU — Per-finger tapping-term:** Nếu Analytics (sau 3–5 ngày gõ thật) cho thấy ngón út/áp út (A, S, L, ;) chậm hơn hẳn ngón trỏ/giữa (D, F, J, K) và hay ra chữ hoa khi cuộn → tách `hml`/`hmr` thành 2 behavior: trỏ+giữa giữ `280`, út+áp út tăng `330`. Trước mắt: tránh luyện cuộn `jkl;` lặp (trainer Bài 1 đã bỏ `;` khỏi pool).
 
 ---
 
