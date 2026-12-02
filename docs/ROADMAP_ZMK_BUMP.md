@@ -54,6 +54,14 @@ Bước 5: gõ 1-2 ngày xác nhận BLE/pin/OLED -> merge master, nạp bên c�
 - [ ] **Tri-layer native**: thay node `conditional_layers` thủ công bằng `&tri_layer` (nếu muốn giải phóng 2 ô thumb L1/L2)
 - [ ] **Extension**: nâng hiển thị HRM/mods (hiện là keycode tĩnh — phải đụng renderer bundle `key.labels`, không phải sửa DEMO_DATA)
 
+## 📚 Tài liệu tham khảo bắt buộc
+
+- **[getreuer/qmk-keymap](https://github.com/getreuer/qmk-keymap)** — keymap tham khảo chính của Pascal Getreuer (tác giả hầu hết các tính năng nâng cao: Custom Shift Keys, Repeat Key, Select Word, Sentence Case, Autocorrect, Layer Lock, Super Leader). *Đã clone local tại `C:\Users\Admin\Desktop\GIT CLONE\qmk-keymap-ref`.*
+  - **Đã port sang keymap này:** Custom Shift (mod-morph `,`→`!` `.`→`?`), Repeat (`&key_repeat`), Caps Word (F+J), cụm EDIT (Undo/Select Word/Alt+Tab)
+  - **Còn lại — tham khảo khi bump:** Sentence Case, Autocorrect, Layer Lock, Super Leader (leader key), Cyclotab, Magic Key
+  - Khi bump ZMK main, đối chiếu cách module của Getreuer xử lý từng tính năng để port logic sang ZMK module tương ứng
+- **Blog ZMK Zephyr 4.1:** [zmk.dev/blog/2025/12/09/zephyr-4-1](https://zmk.dev/blog/2025/12/09/zephyr-4-1) — nguồn chính thức cho cú pháp board variant `nice_nano//zmk`
+
 ## Trạng thái
 
 - [x] Viết blueprint (file này) — kèm cú pháp board mới đã verify từ blog chính thức
