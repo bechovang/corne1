@@ -100,7 +100,7 @@ Mở thẳng file `docs/trainer.html` bằng trình duyệt — không cần ser
 
 - **10 chế độ:** Từ tiếng Anh · Tiếng Việt · **Việt Telex** (engine telex nhúng, không cần EVKey) · Code · HRM Drill · **Shift !?** (mod-morph) · Layer Drill · Combo Drill · **Nav EDIT** · Thực chiến Dev
 - **📖 Học trình 13 bài:** mỗi bài 1 tình huống thực tế, hoàn thành đủ **10 lần** mới mở bài tiếp (Tab/Enter tự quay lại bài cho đến khi đủ); chuột phải vào bài = ∞ Endless
-- **📊 Analytics:** đồ thị WPM, thạo theo 10 ngón tay, bảng xếp hạng phím A/B/C/D theo tốc độ
+- **📊 Analytics:** đồ thị WPM + độ trễ trung vị theo thời gian, thạo theo 10 ngón tay, bảng xếp hạng phím A/B/C/D, so sánh giai đoạn, và **gợi ý tinh chỉnh timing tự động** (tapping-term / quick-tap từ tốc độ gõ; RPIM từ khoảng nghỉ trước chord đo được trong Combo Drill) — mỗi phiên hoàn thành lưu 1 snapshot độ trễ, đủ dữ liệu để chỉnh `corne.keymap` theo số liệu thật
 - Bàn phím ảo vật lý + bàn tay SVG highlight ngón gõ; combo `Esc/Tab/Bksp/Del/CapsWord` đều có drill riêng
 
 ---

@@ -19,6 +19,7 @@
      * `tapping-term-ms = <280>`: Ngưỡng thời gian an toàn.
      * `quick-tap-ms = <175>`: Bấm đúp phím hàng nghỉ để lặp ký tự (ví dụ gõ nhanh `dd`, `ff`, `jj`, `kk`).
      * `flavor = "balanced"` + `hold-trigger-on-release`.
+   * **📐 Chỉnh tham số theo số liệu thật:** Mở `docs/trainer.html` → tab **📊 Analytics** — đồ thị độ trễ trung vị (so với vạch 280ms), gợi ý tapping-term/quick-tap từ tốc độ gõ của bạn, và gợi ý giá trị RPIM cho combo K+L/L+; từ khoảng nghỉ trước chord đo được trong Combo Drill. Combo RPIM hiện tại: `require-prior-idle-ms = <100>`.
 
 ---
 
