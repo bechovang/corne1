@@ -289,7 +289,7 @@ const COMBOS = [
 ];
 
 /* ================= STATE ================= */
-const S = {mode:"en", cells:[], i:0, err:0, tot:0, t0:0, done:false, timer:null, perKey:{}, endless:false, lessonIdx:null, speed:{}, lastT:0};
+const S = {mode:"en", cells:[], i:0, err:0, tot:0, t0:0, done:false, timer:null, perKey:{}, endless:false, lessonIdx:null, speed:{}, lastT:0, chordGaps:[]};
 const $ = id=>document.getElementById(id);
 const promptEl=$("prompt"), kbEl=$("kb");
 let escArm = 0; // chống ấn nhầm Esc: phải bấm 2 lần trong 0.7s khi đang có tiến độ
@@ -519,7 +519,7 @@ function newTest(){
     $("tip").textContent=TIPS[S.mode]||"";
   }
   S.cells=g(); S.i=0; S.err=0; S.tot=0; S.done=false; S.t0=0; S.perKey={};
-  S.speed={}; S.lastT=0;
+  S.speed={}; S.lastT=0; S.chordGaps=[];
   S.buf=""; S.wordStart=0;
   clearInterval(S.timer); $("lwpm").textContent=0; $("lacc").textContent=100; $("ltime").textContent=0;
   renderPrompt(); renderKb(); buildHands(); highlight(); updateProgress(); $("overlay").classList.remove("show");
@@ -732,6 +732,15 @@ function recordSpeed(ok, keyLabel){
   S.lastT=now;
 }
 function hit(ok, keyLabel){
+  // đo khoảng nghỉ TRƯỚC CHORD (proxy cho require-prior-idle): từ keystroke trước -> keydown chord
+  const c0=S.cells[S.i];
+  if(ok && c0 && c0.special && c0.special.hint && S.lastT){
+    const gap=Date.now()-S.lastT;
+    if(gap>30 && gap<3000){
+      S.chordGaps.push(gap);
+      $("handHint").textContent = `${c0.special.hint} ✓ — nghỉ trước chord: ${gap}ms`;
+    }
+  }
   recordSpeed(ok, keyLabel);
   startTimer(); S.tot++;
   const c=S.cells[S.i];
@@ -855,7 +864,7 @@ function finish(){
   }
   localStorage.setItem("corne_speed",JSON.stringify(speeds));
   // nhật ký độ trễ per-key có dấu thời gian — dùng để so sánh theo tuần & tinh chỉnh timing
-  const snap = {t:Date.now(), wpm, acc, lat:{}};
+  const snap = {t:Date.now(), wpm, acc, lat:{}, gap: median(S.chordGaps)||null};
   for(const [k,v] of Object.entries(S.speed)) if(v.n) snap.lat[k]=Math.round(v.sum/v.n);
   const log=JSON.parse(localStorage.getItem("corne_speedlog")||"[]");
   log.push(snap);
@@ -974,6 +983,15 @@ function drawLatencyAndCompare(){
     if(medNew<200) html+=`<div style="color:var(--ok)">💡 Trung vị ${medNew}ms &lt; 200ms và ổn định → <b>cân nhắc giảm tapping-term HRM 280 → 200–220</b> cho phản hồi nhanh hơn. quick-tap 175 → 120.</div>`;
     else if(medNew<280) html+=`<div>💡 Trung vị ${medNew}ms — tapping-term 280 hợp lý, giữ nguyên.</div>`;
     else html+=`<div style="color:var(--mod)">💡 Trung vị ${medNew}ms > 280ms → chưa nên chỉnh timing; tập tốc độ trước, hoặc tăng tapping-term lên 300 nếu hay bị nuốt chữ khi giữ.</div>`;
+  }
+  // gợi ý RPIM từ khoảng nghỉ trước chord (Combo Drill)
+  const gaps = log.map(e=>e.gap).filter(Boolean);
+  if(gaps.length){
+    const medGap = median(gaps);
+    const rec = Math.max(40, Math.round(medGap*0.65));
+    html+=`<div>⏱ <b>RPIM (require-prior-idle) cho K+L / L+;:</b> khoảng nghỉ tự nhiên trước chord của bạn = <b>${medGap}ms</b> (trung vị ${gaps.length} chord) → đề xuất <b>~${rec}ms</b>. Hiện tại 100ms: `+
+      (medGap<110 ? `<span style="color:var(--err)">CÓ THỂ CHẶN legit chord — giảm xuống ${rec}</span>`
+                  : `<span style="color:var(--ok)">an toàn</span>`)+`.</div>`;
   }
   cmp.innerHTML=html;
 }
