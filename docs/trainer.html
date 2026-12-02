@@ -763,14 +763,12 @@ document.addEventListener("keydown",e=>{
   }
   if(e.key==="Escape"){ e.preventDefault();
     if(S.endless){ S.done=true; finish(); return; }
-    if(S.i>0 && Date.now()-escArm>700){ // có tiến độ: bấm Esc 2 lần mới reset
-      escArm=Date.now();
-      const prev=$("tip").textContent;
-      $("tip").textContent="⚠️ Bấm Esc LẦN NỮA trong 0.7s để nạp đề mới — hoặc bấm nút 🔄 Đề mới ở góc trên";
-      setTimeout(()=>{ if(Date.now()-escArm>=690) $("tip").textContent=prev; },720);
-      return;
-    }
-    escArm=0; newTest(); return; }
+    // Esc KHÔNG còn reset đề — reset chỉ qua nút 🔄 Đề mới (tránh ấn nhầm mất bài)
+    $("tip").textContent="ℹ️ Esc không đổi đề nữa — bấm nút 🔄 Đề mới ở góc trên để nạp đề.";
+    setTimeout(()=>{ $("tip").textContent = S.mode==="lesson"&&S.lessonIdx!=null
+      ? "Gõ hết đoạn = hoàn thành. Chuột phải vào bài trong Học trình = ∞ Endless."
+      : TIPS[S.mode]||""; },1500);
+    return; }
   if(e.key==="Tab"){ e.preventDefault(); newTest(); return; }
   if(S.mode==="telex"){ telexKey(e); return; }
   if(e.key==="Backspace"){ e.preventDefault();
