@@ -118,7 +118,7 @@
 | Phím bấm đồng thời | Vị trí phím | Chức năng | Ứng dụng thực tế |
 | :--- | :--- | :--- | :--- |
 | **`J` + `K`** | Hai ngón tay trỏ & giữa phải | **`Escape`** | Thoát Insert Mode trong Neovim cực nhanh |
-| **`K` + `L`** | Hai ngón giữa & áp út phải | **`Backspace`** | Xóa lùi tại chỗ — bigram "kl" ≈ 0, không bao giờ dính chữ |
+| **`K` + `L`** | Hai ngón giữa & áp út phải | **`Backspace`** | Xóa lùi tại chỗ — RPIM 100ms chống nhầm khi cuộn Vim jkl; |
 | **`C` + `V`** | Hai ngón áp út & giữa trái | **`Tab`** | Thụt lề/autocomplete — bigram "cv" hiếm nên không đụng gõ chữ |
 | **`L` + `;`** | Hai ngón áp út & út phải | **`Delete`** | Xóa tới — cụm chỉnh sửa K+L / L+; liền mạch |
 | **`Q` + `W`** | Ngón út & áp út trái | **`Ctrl + B`** | Tmux Prefix bằng một nhịp nhấn tay trái |

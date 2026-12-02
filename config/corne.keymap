@@ -79,9 +79,11 @@
             bindings = <&kp ESC>;
         };
 
-        /* K + L = Backspace (bigram "kl" ~0, giải phóng ngón cái phải) */
+        /* K + L = Backspace (bigram "kl" ~0, giải phóng ngón cái phải)
+           RPIM 100ms: chặn kích hoạt nhầm khi cuộn Vim jkl; / tập gõ nhanh */
         combo_bksp {
             timeout-ms = <50>;
+            require-prior-idle-ms = <100>;
             key-positions = <20 21>; // K, L
             bindings = <&kp BSPC>;
         };
@@ -115,9 +117,10 @@
             bindings = <&bootloader>;
         };
 
-        /* L + ; = Delete (chord editing phía phải — bù cho nút Del thumb trong đã vô hiệu) */
+        /* L + ; = Delete (chord editing phía phải — RPIM 100ms chống cuộn nhầm như K+L) */
         combo_del {
             timeout-ms = <50>;
+            require-prior-idle-ms = <100>;
             layers = <0>;
             key-positions = <21 22>; // L, ;
             bindings = <&kp DEL>;
