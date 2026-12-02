@@ -37,8 +37,9 @@
 * **Hàng nghỉ (Home Row):**
   * Tay trái: `A` (Super), `S` (Alt), `D` (Ctrl), `F` (Shift)
   * Tay phải: `J` (Shift), `K` (Ctrl), `L` (Alt), `;` (Super)
-* **Cụm 6 phím ngón cái (Thumbs) — chuẩn 34-key:**
-  * **Trong cùng trái & phải (`&none`):** Đã vô hiệu hóa — Ctrl/Del có Home Row Mods và combo lo hết, các nút này quá sâu khó với.
+* **Cụm 6 phím ngón cái (Thumbs) — chuẩn 36-key:**
+  * **Trong cùng trái (`Magic Caps` — `&ht_caps LSHFT 0`):** Tap 1 lần = `CapsWord`, Tap 2 lần = `Caps Lock`, Giữ = `Shift` cứng.
+  * **Trong cùng phải (`&key_repeat`):** Lặp lại phím vừa bấm (tiện khi gõ ký tự lặp hoặc điều hướng).
   * **Trái 2 (`lt 1 SPACE`):** Bấm nhả = Space, giữ = **Layer 1 (NAV-WM)**.
   * **Trái 3 (`lt 3 TAB`):** Bấm nhả = Tab, giữ = **Layer 3 (NUM-FN)**.
   * **Phải 1 (`lt 3 ENTER`):** Bấm nhả = Enter, giữ = **Layer 3 (NUM-FN)**.

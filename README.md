@@ -60,7 +60,7 @@ corne1/
 
 ### `corne.keymap`
 4 Layer, tối ưu cho dev Neovim/Tmux/Linux theo phong cách Urob (Timeless HRM) + Sunaku (symbol layout):
-1. **Layer 0 (QWERTY — chuẩn 34-key + 6 macro):** QWERTY + **Home Row Mods bilateral** (giữ A/S/D/F, J/K/L/; = GUI/Alt/Ctrl/Shift), **Custom Shift** (Shift+`,`=`!`, Shift+`.`=`?`). 2 thumb trong cùng `&none`; 6 phím cột ngoài = macro cố định mọi layer: Esc · Ctrl+⇧ (đổi EVKey) · Repeat · Del · ' · Win+V.
+1. **Layer 0 (QWERTY — chuẩn 36-key + 6 macro):** QWERTY + **Home Row Mods bilateral** (giữ A/S/D/F, J/K/L/; = GUI/Alt/Ctrl/Shift), **Custom Shift** (Shift+`,`=`!`, Shift+`.`=`?`). 2 thumb trong cùng = **Magic Caps** (1× CapsWord · 2× Caps Lock · giữ Shift) & **Repeat**; 6 phím cột ngoài = macro cố định mọi layer: Esc · Ctrl+⇧ (đổi EVKey) · Repeat · Del · ' · Win+V.
 2. **Layer 1 (NAV-WM):** Giữ `Space` — điều hướng vim-style (H J K L), window manager (Super+QWERT), media, Tmux prefix, **cụm EDIT** (Undo / Select Word / Alt+Tab).
 3. **Layer 2 (SYMBOL):** Giữ `Bksp` — ký tự code xếp theo luồng gõ: ngoặc `{}` `[]` `()` thẳng cột dọc, `_-|~+:=` hàng nghỉ, `'` `"` `;` tiện tay.
 4. **Layer 3 (NUM-FN):** Giữ `Tab` (trái) / `Enter` (phải) / hoặc **tri-layer Space+Bksp** — Numpad bên PHẢI, F1–F12 + Bluetooth bên trái.
