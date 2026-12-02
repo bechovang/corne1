@@ -36,7 +36,7 @@ corne1/
 │   ├── KEYMAP_GUIDE.md             # Hướng dẫn chi tiết keymap (4 layer, HRM, combos)
 │   ├── ERGONOMICS.md               # Ergonomics: đặt tay, tư thế, xử lý mỏi út/cái, đệm kê tay + workflow nạp firmware
 │   ├── layout_cheatsheet.html      # Cheat sheet in A4: sơ đồ 4 layer + combos + tham số HRM
-│   └── trainer.html                # Web luyện gõ Corne: 10 chế độ + Học trình 13 bài (gate 10 lần) + ∞ Endless + 📊 Analytics
+│   └── trainer.html                # Web luyện gõ Corne: 10 chế độ + Học trình 13 bài (gate 5 lần) + ∞ Endless + 📊 Analytics
 ├── make_corne_data.py              # Script ánh xạ ma trận 8x6 của Corne vào format dữ liệu Extension
 └── patch_extension.py              # Script cập nhật layout vào extension
 ```
@@ -99,7 +99,7 @@ Extension **Split Keyboard for Monkeytype** (được tùy biến từ repo [Gor
 Mở thẳng file `docs/trainer.html` bằng trình duyệt — không cần server.
 
 - **10 chế độ:** Từ tiếng Anh · Tiếng Việt · **Việt Telex** (engine telex nhúng, không cần EVKey) · Code · HRM Drill · **Shift !?** (mod-morph) · Layer Drill · Combo Drill · **Nav EDIT** · Thực chiến Dev
-- **📖 Học trình 13 bài:** mỗi bài 1 tình huống thực tế, hoàn thành đủ **10 lần** mới mở bài tiếp (Tab/Enter tự quay lại bài cho đến khi đủ); chuột phải vào bài = ∞ Endless
+- **📖 Học trình 13 bài:** mỗi bài 1 tình huống thực tế, hoàn thành đủ **5 lần** mới mở bài tiếp (Enter tự quay lại bài cho đến khi đủ); chuột phải vào bài = ∞ Endless
 - **📊 Analytics:** đồ thị WPM + độ trễ trung vị theo thời gian, thạo theo 10 ngón tay, bảng xếp hạng phím A/B/C/D, so sánh giai đoạn, và **gợi ý tinh chỉnh timing tự động** (tapping-term / quick-tap từ tốc độ gõ; RPIM từ khoảng nghỉ trước chord đo được trong Combo Drill) — mỗi phiên hoàn thành lưu 1 snapshot độ trễ, đủ dữ liệu để chỉnh `corne.keymap` theo số liệu thật
 - Bàn phím ảo vật lý + bàn tay SVG highlight ngón gõ; combo `Esc/Tab/Bksp/Del/CapsWord` đều có drill riêng
 

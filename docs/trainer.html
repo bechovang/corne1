@@ -305,7 +305,7 @@ const TIPS = {
   telex:"Gõ TELEX trực tiếp (không cần EVKey): đề hiện 'và' → bạn gõ v-a-f. aa=â aw=ă ee=ê oo=ô ow=ơ uw=ư dd=đ · sắc=s hỏi=r huyền=f ngã=x nặng=j",
   morph:"Mod-Morph: giữ F (hoặc J) + , = !  ·  giữ F/J + . = ? — không cần tầng Symbol, không với tay!",
   navedit:"Cụm EDIT tầng NAV: giữ Space (thumb trái) rồi bấm phím gợi ý — M=Undo, ,=Sel←, .=Sel→. Gõ vài chữ rồi mới dùng EDIT cho tự nhiên!",
-  combo:"Bấm 2 phím GẦN NHƯ CÙNG LÚC (≤50ms) để ra phím bên phải. Tập cảm giác physical combo!",
+  combo:"Bấm 2 phím GẦN NHƯ CÙNG LÚC (≤35–50ms) để ra phím bên phải. Tập cảm giác physical combo!",
   real:"Lệnh thật trong công việc — kết hợp mọi kỹ năng: ký hiệu, số, chữ hoa, đường dẫn.",
 };
 
@@ -839,8 +839,8 @@ function finish(){
       $("lmsg").textContent = `Đã đủ ${REPS_REQUIRED} lần — qua bài được!`;
       $("lmsg").style.color = "var(--ok)";
     } else {
-      $("again").textContent = `Làm tiếp lần ${c+1}/${REPS_REQUIRED} (Tab)`;
-      $("lmsg").textContent = `Lần ${c}/${REPS_REQUIRED} — đủ ${REPS_REQUIRED} lần hoàn thành mới qua bài. Tab = làm tiếp!`;
+      $("again").textContent = `Làm tiếp lần ${c+1}/${REPS_REQUIRED} (Enter)`;
+      $("lmsg").textContent = `Lần ${c}/${REPS_REQUIRED} — đủ ${REPS_REQUIRED} lần hoàn thành mới qua bài. Enter = làm tiếp!`;
       $("lmsg").style.color = "var(--accent)";
     }
   }
