@@ -338,6 +338,10 @@ function genDigits(){
   }
   return out;
 }
+function genMagicCapsRepeat(){
+  const toks=["MAX_RETRY","API_KEY","NODE_ENV","HTTP_OK","USER_ID","book","cool","good","sleep","commit","error","add","all"];
+  return Array.from({length:10},()=>rnd(toks)).join(" ").split("");
+}
 const LESSONS = [
  {name:"Bài 1 · Ngón tay về nhà", story:"Buổi sáng đầu tiên với Corne. Đặt 8 ngón tay lên hàng giữa: A S D F — J K L ;. Gõ chậm, nhìn màn hình, đừng nhìn tay.",
   gen:()=>genRand(["asdf","jkl","fj","dk","fl","sad","lad","flask","adds","kasl","falls","salad"],24)},
@@ -365,6 +369,8 @@ const LESSONS = [
   gen:genMorph},
  {name:"Bài 13 · Cụm EDIT tầng NAV", story:"Giữ Space (thumb trái) rồi bấm M = Undo, , = chọn từ trái, . = chọn từ phải. Gõ vài chữ rồi sửa như đang làm việc thật. (Alt+Tab tự luyện ngoài — browser sẽ mất focus!)",
   gen:genNavEdit},
+ {name:"Bài 14 · Magic Caps & Repeat", story:"Thumb trái trong cùng = Magic Caps (1× CapsWord cho hằng số MAX_RETRY, 2× Caps Lock, giữ = Shift). Thumb phải trong cùng = ↻ Repeat cho chữ lặp (book, commit, error).",
+  gen:genMagicCapsRepeat},
 ];
 const ldone=()=>+localStorage.getItem("corne_lessons")||0;
 function openLessons(){
