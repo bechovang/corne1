@@ -176,7 +176,7 @@
 <div id="hands"></div>
 <div id="handHint"></div>
 
-<footer>💡 <b>Tab</b> = bài mới (hoặc bấm C+V combo cho đúng chất Corne) · sai không cần backspace cũng được, gõ tiếp ký tự đúng là qua · <b>Esc</b> = reset</footer>
+<footer>💡 Dùng nút <b>🔄 Đề mới</b> để nạp bài mới · sai không cần backspace cũng được, gõ tiếp ký tự đúng là qua · ở chế độ Endless dùng nút <b>⏹ Dừng &amp; Tổng kết</b></footer>
 
 <div id="statsModal"><div class="panel" style="min-width:700px">
   <h2>📊 Analytics — độ thông thạo</h2>
@@ -267,8 +267,8 @@ const K = [
   {p:30,b:"n",L3:"1"}, {p:31,b:"m",L3:"2"}, {p:32,b:",",L2:"(",L3:"3"}, {p:33,b:".",L2:")",L3:"0"}, {p:34,b:"/",L3:"."}, {p:35,b:"WinV",w:1},
 ];
 const THUMBS = [
-  {p:36,b:"·",w:1,dead:1}, {p:37,b:"Space",w:1,lyr:1}, {p:38,b:"Tab",w:1,lyr:3,L3:"L3"},
-  {p:39,b:"Enter",w:1,lyr:3,L3:"L3"}, {p:40,b:"Bksp",w:1,lyr:2}, {p:41,b:"·",w:1,dead:1},
+  {p:36,b:"Caps",h:"⇧",w:1}, {p:37,b:"Space",w:1,lyr:1}, {p:38,b:"Tab",w:1,lyr:3,L3:"L3"},
+  {p:39,b:"Enter",w:1,lyr:3,L3:"L3"}, {p:40,b:"Bksp",w:1,lyr:2}, {p:41,b:"↻",w:1},
 ];
 /* char -> {pos, layer, shift, modKey} */
 const CMAP = {};
@@ -875,7 +875,7 @@ function finish(){
   localStorage.setItem("corne_speedlog",JSON.stringify(log.slice(-250)));
   // overlay thường (không phải học trình): mặc định ẩn next
   const isLesson = S.mode==="lesson" && !S.endless && S.lessonIdx!=null;
-  if(!isLesson){ $("next").style.display="none"; $("lmsg").textContent=""; $("again").textContent="Bài mới (Tab)"; }
+  if(!isLesson){ $("next").style.display="none"; $("lmsg").textContent=""; $("again").textContent="Bài mới"; }
   // hiển thị "phím chậm nhất" (top 6, chỉ tính phím gõ ≥3 lần)
   const slow=Object.entries(speeds).filter(([k,v])=>v.n>=3)
     .map(([k,v])=>({k,avg:v.sum/v.n})).sort((a,b)=>b.avg-a.avg).slice(0,6);
