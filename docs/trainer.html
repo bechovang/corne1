@@ -181,6 +181,10 @@
   <h2>📊 Analytics — độ thông thạo</h2>
   <div class="stlabel">Tiến độ WPM theo các bài đã luyện</div>
   <canvas id="wpmChart" width="640" height="150" style="max-width:100%"></canvas>
+  <div class="stlabel" style="margin-top:14px">Độ trễ trung vị theo thời gian (ms — càng thấp càng nhanh, dùng làm cơ sở chỉnh timing HRM)</div>
+  <canvas id="latChart" width="640" height="110" style="max-width:100%"></canvas>
+  <div class="stlabel" style="margin-top:14px">So sánh giai đoạn đầu vs gần đây & gợi ý tinh chỉnh timing</div>
+  <div id="stCompare" style="text-align:left;font-size:12px;width:100%"></div>
   <div class="stlabel" style="margin-top:14px">Thạo theo ngón tay (càng dài càng nhanh — tính từ tốc độ gõ trung bình)</div>
   <div id="stFingers" style="width:100%"></div>
   <div class="stlabel" style="margin-top:14px">Bảng thành thạo phím (≥3 lần gõ): <b style="color:var(--ok)">A</b> nhanh · <b style="color:var(--text)">B</b> ổn · <b style="color:var(--mod)">C</b> chậm · <b style="color:var(--err)">D</b> rất chậm</div>
@@ -850,6 +854,12 @@ function finish(){
     t.n+=v.n; t.sum+=v.sum;
   }
   localStorage.setItem("corne_speed",JSON.stringify(speeds));
+  // nhật ký độ trễ per-key có dấu thời gian — dùng để so sánh theo tuần & tinh chỉnh timing
+  const snap = {t:Date.now(), wpm, acc, lat:{}};
+  for(const [k,v] of Object.entries(S.speed)) if(v.n) snap.lat[k]=Math.round(v.sum/v.n);
+  const log=JSON.parse(localStorage.getItem("corne_speedlog")||"[]");
+  log.push(snap);
+  localStorage.setItem("corne_speedlog",JSON.stringify(log.slice(-250)));
   // overlay thường (không phải học trình): mặc định ẩn next
   const isLesson = S.mode==="lesson" && !S.endless && S.lessonIdx!=null;
   if(!isLesson){ $("next").style.display="none"; $("lmsg").textContent=""; $("again").textContent="Bài mới (Tab)"; }
@@ -870,9 +880,13 @@ $("stClose").onclick=()=>$("statsModal").classList.remove("show");
 /* ================= ANALYTICS ================= */
 const FINGER_NAMES = {"L-f0":"Út trái","L-f1":"Áp út trái","L-f2":"Giữa trái","L-f3":"Trỏ trái","L-thumb":"Cái trái",
                       "R-f3":"Trỏ phải","R-f2":"Giữa phải","R-f1":"Áp út phải","R-f0":"Út phải","R-thumb":"Cái phải"};
+function median(arr){ if(!arr.length) return null; const s=[...arr].sort((a,b)=>a-b);
+  const m=Math.floor(s.length/2); return s.length%2?s[m]:Math.round((s[m-1]+s[m])/2); }
+
 function openStats(){
   const hist = JSON.parse(localStorage.getItem("corne_hist")||"[]");
   drawTrend(hist.slice(-60));
+  drawLatencyAndCompare();
   // thạo theo ngón
   const speeds = JSON.parse(localStorage.getItem("corne_speed")||"{}");
   const acc = {}; // finger -> {n,sum}
@@ -914,6 +928,56 @@ function openStats(){
   });
   $("statsModal").classList.add("show");
 }
+function drawLatencyAndCompare(){
+  const log = JSON.parse(localStorage.getItem("corne_speedlog")||"[]");
+  const cv=$("latChart"), ctx=cv.getContext("2d");
+  ctx.clearRect(0,0,cv.width,cv.height);
+  const cmp=$("stCompare");
+  if(log.length<2){ ctx.fillStyle="#646669"; ctx.font="12px monospace";
+    ctx.fillText("Chưa đủ dữ liệu — hoàn thành vài bài (mỗi bài lưu 1 snapshot).", 10, 55);
+    cmp.innerHTML=""; return; }
+  const meds = log.map(e=>median(Object.values(e.lat))).map(v=>v||0);
+  const valid = meds.filter(v=>v>0);
+  const max=Math.max(...valid,300), min=Math.min(...valid,100);
+  const W=cv.width-20, H=cv.height-20, X0=10, Y0=8;
+  const px=i=>X0+(W*i/(meds.length-1));
+  const py=v=>Y0+(H*(1-(v-min)/(max-min||1)));
+  // vùng tham chiếu: HRM tapping-term hiện tại 280ms
+  ctx.strokeStyle="#646669"; ctx.setLineDash([4,4]); ctx.beginPath();
+  ctx.moveTo(X0,py(280)); ctx.lineTo(X0+W,py(280)); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle="#646669"; ctx.font="11px monospace";
+  ctx.fillText("HRM tapping-term 280ms", X0+W-140, py(280)-5);
+  ctx.strokeStyle="#e2b714"; ctx.lineWidth=2; ctx.beginPath();
+  meds.forEach((v,i)=>{ const x=px(i), y=py(Math.max(v,min)); i?ctx.lineTo(x,y):ctx.moveTo(x,y); });
+  ctx.stroke();
+  ctx.fillStyle="#e2b714";
+  meds.forEach((v,i)=>{ if(v){ ctx.beginPath(); ctx.arc(px(i),py(Math.max(v,min)),2.5,0,7); ctx.fill(); } });
+
+  // so sánh 2 giai đoạn: nửa đầu vs nửa cuối log
+  const half=Math.floor(log.length/2);
+  const perKey=(seg)=>{ const a={};
+    for(const e of seg) for(const [k,v] of Object.entries(e.lat||{})){ (a[k]=a[k]||[]).push(v); }
+    const r={}; for(const [k,arr] of Object.entries(a)) r[k]=median(arr); return r; };
+  const oldP=perKey(log.slice(0,half)), newP=perKey(log.slice(half));
+  const deltas=Object.keys(newP).filter(k=>oldP[k])
+    .map(k=>({k, d:newP[k]-oldP[k], o:oldP[k], n:newP[k]}))
+    .sort((a,b)=>a.d-b.d);
+  const medOld=median(Object.values(oldP)), medNew=median(Object.values(newP));
+  let html=`<div>Trung vị tổng: đầu <b>${medOld||"—"}ms</b> → gần đây <b>${medNew||"—"}ms</b> `+
+    (medOld&&medNew? (medNew<medOld?`<span style="color:var(--ok)">↓ cải thiện ${medOld-medNew}ms</span>`
+                                  :`<span style="color:var(--err)">↑ chậm đi ${medNew-medOld}ms</span>`):"")+`</div>`;
+  const improved=deltas.filter(x=>x.d<-15).slice(0,3), worse=deltas.filter(x=>x.d>15).slice(-3).reverse();
+  if(improved.length) html+=`<div style="color:var(--ok)">Tiến bộ: ${improved.map(x=>`${x.k} ${x.o}→${x.n}ms`).join(" · ")}</div>`;
+  if(worse.length) html+=`<div style="color:var(--mod)">Chậm đi (drill thêm): ${worse.map(x=>`${x.k} ${x.o}→${x.n}ms`).join(" · ")}</div>`;
+  // gợi ý timing HRM dựa trên trung vị gần đây
+  if(medNew){
+    if(medNew<200) html+=`<div style="color:var(--ok)">💡 Trung vị ${medNew}ms &lt; 200ms và ổn định → <b>cân nhắc giảm tapping-term HRM 280 → 200–220</b> cho phản hồi nhanh hơn. quick-tap 175 → 120.</div>`;
+    else if(medNew<280) html+=`<div>💡 Trung vị ${medNew}ms — tapping-term 280 hợp lý, giữ nguyên.</div>`;
+    else html+=`<div style="color:var(--mod)">💡 Trung vị ${medNew}ms > 280ms → chưa nên chỉnh timing; tập tốc độ trước, hoặc tăng tapping-term lên 300 nếu hay bị nuốt chữ khi giữ.</div>`;
+  }
+  cmp.innerHTML=html;
+}
+
 function drawTrend(hist){
   const cv=$("wpmChart"), ctx=cv.getContext("2d");
   ctx.clearRect(0,0,cv.width,cv.height);
