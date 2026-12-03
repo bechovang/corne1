@@ -187,7 +187,7 @@
             bindings = <
 &kp ESC         &kp Q        &kp W        &kp E         &kp R         &kp T          &kp Y        &kp U         &kp I         &kp O        &kp P           &kp DEL
 &kp LC(LSHIFT)   &hml LGUI A  &hml LALT S  &hml LCTRL D  &hml LSHFT F  &kp G          &kp H        &hmr RSHFT J  &hmr RCTRL K  &hmr RALT L  &hmr RGUI SEMI  &kp SQT
-&key_repeat     &kp Z        &kp X        &kp C         &kp V         &kp B          &kp N        &kp M         &mm_bang      &mm_question &kp FSLH        &kp LG(V)
+&kp LC(Z)       &kp Z        &kp X        &kp C         &kp V         &kp B          &kp N        &kp M         &mm_bang      &mm_question &kp FSLH        &kp LG(V)
                                           &ht_caps LSHFT 0 &lt 1 SPACE   &lt 3 TAB      &lt 3 ENTER  &lt 2 BSPC    &key_repeat
             >;
         };
@@ -198,7 +198,7 @@
             bindings = <
 &kp ESC         &kp LG(Q)    &kp LG(W)    &kp LG(E)     &kp LG(R)     &kp LG(T)      &kp HOME     &kp PG_DN     &kp PG_UP     &kp END      &kp PRINTSCREEN &kp DEL
 &kp LC(LSHIFT)   &kp LGUI     &kp LALT     &kp LCTRL     &kp LSHFT     &kp LC(B)      &kp LEFT     &kp DOWN      &kp UP        &kp RIGHT    &kp INS         &kp SQT
-&key_repeat     &kp C_PREV   &kp C_PP     &kp C_NEXT    &kp C_VOL_DN  &kp C_VOL_UP   &kp C_MUTE   &kp LC(Z)     &kp LC(RS(LEFT)) &kp LC(RS(RIGHT)) &kp LA(TAB) &kp LG(V)
+&kp LC(Z)       &kp LC(Z)    &kp LC(X)    &kp LC(C)     &kp LC(V)     &kp C_VOL_UP   &kp C_MUTE   &kp LC(Z)     &kp LC(RS(LEFT)) &kp LC(RS(RIGHT)) &kp LA(TAB) &kp LG(V)
                                           &none         &trans        &trans         &trans       &mo 3         &none
             >;
         };
@@ -209,7 +209,7 @@
             bindings = <
 &kp ESC         &kp EXCL     &kp AT       &kp HASH      &kp DLLR      &kp PRCNT      &kp CARET    &kp AMPS      &kp LBRC      &kp RBRC     &kp ASTRK       &kp DEL
 &kp LC(LSHIFT)   &kp UNDER    &kp TILDE    &kp BSLH      &kp PIPE      &kp PLUS       &kp MINUS    &kp EQUAL     &kp LBKT      &kp RBKT     &kp COLON       &kp SQT
-&key_repeat     &kp GRAVE    &kp SEMI     &kp LT        &kp GT        &kp DQT        &trans       &trans        &kp LPAR      &kp RPAR     &kp LG(V)       &trans
+&kp LC(Z)       &kp GRAVE    &kp SEMI     &kp LT        &kp GT        &kp DQT        &trans       &trans        &kp LPAR      &kp RPAR     &kp QMARK       &trans
                                           &none         &mo 3         &trans         &trans       &trans        &none
             >;
         };

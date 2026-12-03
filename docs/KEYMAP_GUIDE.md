@@ -48,7 +48,7 @@
 * **6 phím cột ngoài = macro cố định mọi layer (tinh thần 34-key + 6 bổ trợ):**
   * Góc trên trái: **Esc** (J+K vẫn cho gõ liền tay) · Góc trên phải: **Del** (L+; chord cho gõ flow)
   * Giữa ngoài trái: **Ctrl+Shift** (đổi bộ gõ EVKey Việt/Anh) · Giữa ngoài phải: **'** (nháy đơn khỏi vào Symbol)
-  * Góc dưới trái: **Repeat** (`&key_repeat` — lặp phím trước, tiện cho `==`, `&&`, `//`, `dd`) · Góc dưới phải: **Win+V** (clipboard Windows)
+  * Góc dưới trái: **Ctrl+Z** (Undo) · Góc dưới phải: **Win+V** (clipboard Windows)
 * **`CAPSWORD`:** chỉ còn qua combo **F+J** (phím cột ngoài đã nhường cho Win+V).
 * **Custom Shift Keys (Mod-Morph):**
   * Giữ **Shift (F hoặc J) + `,` = `!`** và **Shift + `.` = `?`** — vì `!` `?` dùng nhiều trong văn bản/chat còn `<` `>` chỉ dành cho code (đã có ở tầng Symbol).
@@ -62,7 +62,7 @@
 ,--------------------------------------------------.  ,--------------------------------------------------.
 |  ---   | Super+Q| Super+W| Super+E| Super+R| Super+T|  | HOME  | PG_DN | PG_UP |  END  | PRTSCR|  ---   |
 |  ---   |  LGUI  |  LALT  | LCTRL | LSHFT | Ctrl+B |  | LEFT  | DOWN  |  UP   | RIGHT |  INS  |  ---   |
-|  ---   |  Prev  | Play/Pa| Next  | Vol-  |  Vol+  |  | MUTE  |  ---  |  ---  |  ---  |  ---  |  ---   |
+| Ctrl+Z | Ctrl+Z | Ctrl+X | Ctrl+C | Ctrl+V |  Vol+  |  | MUTE  |  ---  |  ---  |  ---  |  ---  |  ---   |
 `------------------------|  ---  | (HOLD)|  ---    |  |  ---  |  Mo 3 |  ---  |------------------------'
 ```
 * **Tay phải (Navigation chuẩn Vim):**
@@ -71,7 +71,7 @@
 * **Tay trái (Điều khiển Window Manager & Terminal):**
   * Hàng trên: Phím tắt quản lý cửa sổ Sway/i3 (`Super + Q` đóng cửa sổ, `Super + E/R/W/T` đổi layout hoặc workspace).
   * Hàng giữa: Các phím modifier thuần túy một chạm và macro `Ctrl + B` (Tmux Prefix).
-  * Hàng dưới: Cụm đa phương tiện (Lùi bài, Play/Pause, Qua bài, Giảm âm, Tăng âm, Tắt tiếng).
+  * Hàng dưới: Cụm chỉnh sửa nhanh (`Ctrl+Z / X / C / V` — Undo, Cut, Copy, Paste) và âm lượng (`Vol+`, `Mute`).
 * **Cụm EDIT (hàng dưới tay phải — lấy cảm hứng từ keymap Getreuer):**
   * `M` = **Undo** (`Ctrl+Z`).
   * `,` / `.` = **Select Word trái/phải** (`Ctrl+Shift+←/→` — chọn cả từ để copy/replace).
