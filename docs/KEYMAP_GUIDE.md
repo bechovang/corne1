@@ -39,7 +39,7 @@
   * Tay phải: `J` (Shift), `K` (Ctrl), `L` (Alt), `;` (Super)
 * **Cụm 6 phím ngón cái (Thumbs) — chuẩn 36-key:**
   * **Magic Caps (`&ht_cw 2 0`):** Tap = `CapsWord`, Giữ = `Layer 2 (SYMBOL)`.
-  * **Bksp / Space:** `Bksp` (trái, giữ = L2) · `Space` (phải, giữ = L1).
+  * **Space / Bksp:** `Space` (trái, giữ = L1) · `Bksp` (phải, giữ = L2).
   * **Repeat (`&ht_rep 1 0`):** Tap = `Repeat`, Giữ = `Layer 1 (NAV-WM)`.
   * **Trong cùng phải (`&key_repeat`):** Lặp lại phím vừa bấm (tiện khi gõ ký tự lặp hoặc điều hướng).
   * **Trái 2 (`lt 1 SPACE`):** Bấm nhả = Space, giữ = **Layer 1 (NAV-WM)**.
