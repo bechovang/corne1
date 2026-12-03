@@ -170,11 +170,6 @@
         };
     };
 
-    /* Quick-tap 150ms cho &lt (bấm đúp giữ Bksp/Space để lặp phím) */
-    &lt {
-        quick-tap-ms = <150>;
-    };
-
     keymap {
         compatible = "zmk,keymap";
 
@@ -222,4 +217,9 @@
             >;
         };
     };
+};
+
+/* Quick-tap 150ms cho &lt (bấm đúp giữ Bksp/Space để lặp phím) */
+&lt {
+    quick-tap-ms = <150>;
 };
