@@ -39,7 +39,7 @@
   * Tay trái: `A` (Super), `S` (Alt), `D` (Ctrl), `F` (Shift)
   * Tay phải: `J` (Shift), `K` (Ctrl), `L` (Alt), `;` (Super)
 * **Cụm 6 phím ngón cái (Thumbs) — Triết lý Callum / Seniply (Layer bên trái, tay phải 0ms trễ):**
-  * **Tay trái:** `[36 Ngoài]` `Tab` (giữ = L1 NAV-WM) · `[37 Giữa]` `&mo 2` (L2 SYMBOL thuần, 0ms) · `[38 Trong]` `&sk LSHFT` (One-Shot Shift).
+  * **Tay trái:** `[36 Ngoài]` `CapsWord` (giữ = L1 NAV-WM) · `[37 Giữa]` `&mo 2` (L2 SYMBOL thuần, 0ms) · `[38 Trong]` `Tab`.
   * **Tri-Layer L3 (NUM-FN):** Đè ngang `[36 + 37]` cùng lúc (L1 + L2) → tự động bật L3 NUM-FN.
   * **Tay phải (100% phím thuần, 0ms trễ):** `[39 Trong]` `&key_repeat` (Repeat) · `[40 Giữa]` `Space` thuần · `[41 Ngoài]` `Enter` thuần.
   * **Mẹo dùng `&key_repeat` (39) cho hữu ích:**

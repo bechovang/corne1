@@ -216,7 +216,7 @@
 &kp ESC         &kp Q        &kp W        &kp E         &kp R         &kp T          &kp Y        &kp U         &kp I         &kp O        &kp P           &kp DEL
 &kp LC(LSHIFT)   &hml LGUI A  &hml LALT S  &hml_f LCTRL D  &hml_f LSHFT F  &kp G          &kp H        &hmr_f RSHFT J  &hmr_f RCTRL K  &hmr RALT L  &hmr RGUI SEMI  &kp SQT
 &kp LC(Z)       &kp Z        &kp X        &kp C         &kp V         &kp B          &kp N        &kp M         &mm_bang      &mm_question &kp FSLH        &kp LG(V)
-                                          &lt 1 TAB       &mo 2             &sk LSHFT      &key_repeat  &kp SPACE     &kp ENTER
+                                          &ht_cw 1 0     &mo 2             &kp TAB        &key_repeat  &kp SPACE     &kp ENTER
             >;
         };
 

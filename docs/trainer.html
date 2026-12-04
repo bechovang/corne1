@@ -270,8 +270,8 @@ const K = [
   {p:30,b:"n",L3:"1"}, {p:31,b:"m",L3:"2"}, {p:32,b:",",L2:"(",L3:"3"}, {p:33,b:".",L2:")",L3:"0"}, {p:34,b:"/",L3:"."}, {p:35,b:"WinV",w:1},
 ];
 const THUMBS = [
-  {p:36,b:"Caps",h:"⇧",w:1}, {p:37,b:"Space",w:1,lyr:1}, {p:38,b:"Tab",w:1,lyr:3,L3:"L3"},
-  {p:39,b:"Enter",w:1,lyr:3,L3:"L3"}, {p:40,b:"Bksp",w:1,lyr:2}, {p:41,b:"↻",w:1},
+  {p:36,b:"Caps",L2:"L1",w:1,lyr:1}, {p:37,b:"L2",w:1,lyr:2}, {p:38,b:"Tab",w:1},
+  {p:39,b:"↻",w:1}, {p:40,b:"Space",w:1}, {p:41,b:"Enter",w:1},
 ];
 /* char -> {pos, layer, shift, modKey} */
 const CMAP = {};
@@ -281,7 +281,7 @@ K.forEach(k=>{ if(k.b.length===1){ CMAP[k.b]={pos:k.p,layer:0}; CMAP[k.b.toUpper
 /* Custom Shift Keys: Shift+, = ! và Shift+. = ? (mod-morph) — dẫn về base + giữ F/J */
 CMAP["!"]={pos:32,layer:0,shift:true};
 CMAP["?"]={pos:33,layer:0,shift:true};
-CMAP[" "]={pos:37,layer:0};
+CMAP[" "]={pos:40,layer:0};
 /* combo pos pairs: Esc=J+K, Tab=C+V, CapsW=F+J, Bksp=K+L, CtrlB=Q+W */
 const COMBOS = [
   {key:"Escape",  pos:[19,20], hint:"Esc = J + K"},
@@ -302,12 +302,12 @@ $("resetBtn").onclick = ()=>{ $("overlay").classList.remove("show"); newTest(); 
 const TIPS = {
   en:"Gõ từ tiếng Anh — chữ HOA: giữ F (trái) hoặc J (phải) + gõ chữ, đừng with tay lên Shift!",
   vi:"Tiếng Việt không dấu — luyện phản xạ ngón tay trên hàng base.",
-  code:"Token lập trình — luyện ký hiệu &!,{}[]| ở Layer 2 (giữ Bksp thumb phải).",
+  code:"Token lập trình — luyện ký hiệu &!,{}[]| ở Layer 2 (giữ L2 thumb trái giữa).",
   hrm:"Chữ HOA = giữ home-row mod + gõ. Chuỗi như Ctrl+s: giữ D + gõ s (trình duyệt sẽ chặn mặc định).",
-  layer:"Chuỗi số & ký hiệu — giữ Del (thumb phải, L3) cho số, giữ Bksp (L2) cho ký hiệu.",
+  layer:"Chuỗi số & ký hiệu — giữ L2 (thumb trái giữa) cho ký hiệu, đè ngang Caps+L2 (36+37) mở Tri-Layer L3 cho số.",
   telex:"Gõ TELEX trực tiếp (không cần EVKey): đề hiện 'và' → bạn gõ v-a-f. aa=â aw=ă ee=ê oo=ô ow=ơ uw=ư dd=đ · sắc=s hỏi=r huyền=f ngã=x nặng=j",
   morph:"Mod-Morph: giữ F (hoặc J) + , = !  ·  giữ F/J + . = ? — không cần tầng Symbol, không với tay!",
-  navedit:"Cụm EDIT tầng NAV: giữ Space (thumb trái) rồi bấm phím gợi ý — M=Undo, ,=Sel←, .=Sel→. Gõ vài chữ rồi mới dùng EDIT cho tự nhiên!",
+  navedit:"Cụm EDIT tầng NAV: giữ Caps (thumb trái ngoài, L1) rồi bấm phím gợi ý — M=Undo, ,=Sel←, .=Sel→. Gõ vài chữ rồi mới dùng EDIT cho tự nhiên!",
   combo:"Bấm 2 phím GẦN NHƯ CÙNG LÚC (≤35–50ms) để ra phím bên phải. Tập cảm giác physical combo!",
   real:"Lệnh thật trong công việc — kết hợp mọi kỹ năng: ký hiệu, số, chữ hoa, đường dẫn.",
 };
@@ -684,8 +684,8 @@ function updateBarHands(c){
   if(fEl) fEl.classList.add("hint");
   if(tgt.shift){ document.getElementById(tgt.pos<17?"L-f3":"R-f3")?.classList.add("mod");
     hh.textContent="giữ F/J + phím"; }
-  if(tgt.layer===2){ document.getElementById("R-thumb")?.classList.add("mod"); hh.textContent="giữ Bksp (thumb phải) + phím"; }
-  if(tgt.layer===3){ document.getElementById("R-thumb")?.classList.add("mod");
+  if(tgt.layer===2){ document.getElementById("L-thumb")?.classList.add("mod"); hh.textContent="giữ L2 (thumb trái giữa) + phím"; }
+  if(tgt.layer===3){ document.getElementById("L-thumb")?.classList.add("mod");
     document.getElementById("L-thumb")?.classList.add("mod"); hh.textContent="giữ Tab (trái) hoặc Enter (phải) + phím"; }
 }
 /* highlight expected — ngôn ngữ UI extension: next = outline vàng, layer = nét đứt vàng, mod = nét đứt trắng */
@@ -716,8 +716,8 @@ function highlight(){
     const modPos = tgt.pos<17 ? 16 : 19;
     kbEl.querySelector(`[data-pos="${modPos}"]`)?.classList.add("hintMod");
   }
-  if(tgt.layer===2) kbEl.querySelector(`[data-pos="40"]`)?.classList.add("hintLayer");
-  if(tgt.layer===3){ kbEl.querySelector(`[data-pos="38"]`)?.classList.add("hintLayer"); kbEl.querySelector(`[data-pos="39"]`)?.classList.add("hintLayer"); }
+  if(tgt.layer===2) kbEl.querySelector(`[data-pos="37"]`)?.classList.add("hintLayer");
+  if(tgt.layer===3){ kbEl.querySelector(`[data-pos="36"]`)?.classList.add("hintLayer"); kbEl.querySelector(`[data-pos="37"]`)?.classList.add("hintLayer"); }
 }
 
 /* ================= TYPING ENGINE ================= */
