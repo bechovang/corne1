@@ -16,11 +16,12 @@
    * **Bilateral (phân bổ chéo tay):** Khi bấm giữ phím modifier ở tay trái, nó chỉ kích hoạt thành mod khi bạn gõ phím bên tay phải hoặc cụm ngón cái. Điều này loại bỏ hoàn toàn hiện tượng "nuốt chữ" khi gõ lướt nhanh cùng một bên tay.
    * **Chống bấm nhầm (False positives):**
      * `require-prior-idle-ms = <150>`: Bàn phím phải nghỉ ít nhất 150ms trước khi bấm thì mới kích hoạt Mod. Khi đang gõ văn bản nhanh liên tục, mọi phím hàng nghỉ 100% luôn là chữ thường.
-     * `tapping-term-ms = <280>`: Ngưỡng thời gian an toàn.
+     * `tapping-term-ms`: Chia theo độ khỏe từng ngón — `215ms` cho ngón trỏ & giữa (`D, F, J, K` qua `&hml_f`/`&hmr_f`), `280ms` cho ngón áp út & út (`A, S, L, ;` qua `&hml`/`&hmr`).
+     * Thumb Layer-Tap: Space dùng `&lt_spc` (`tap-preferred`, `185ms`, `quick-tap-ms = <150>`, `require-prior-idle-ms = <100>`) để chống dính Layer khi gõ nhanh; `Tab, Enter, Bksp` dùng `&lt` (`balanced`, `190ms`, `quick-tap-ms = <150>`).
      * `quick-tap-ms = <175>`: Bấm đúp phím hàng nghỉ để lặp ký tự (ví dụ gõ nhanh `dd`, `ff`, `jj`, `kk`).
      * `flavor = "balanced"` + `hold-trigger-on-release`.
    * **📐 Chỉnh tham số theo số liệu thật:** Mở `docs/trainer.html` → tab **📊 Analytics** — đồ thị độ trễ trung vị (so với vạch 280ms), gợi ý tapping-term/quick-tap từ tốc độ gõ của bạn, và gợi ý giá trị RPIM cho combo K+L/L+; từ khoảng nghỉ trước chord đo được trong Combo Drill. Combo RPIM hiện tại: `require-prior-idle-ms = <100>`.
-   * **⏳ ĐANG CHỜ DỮ LIỆU — Per-finger tapping-term:** Nếu Analytics (sau 3–5 ngày gõ thật) cho thấy ngón út/áp út (A, S, L, ;) chậm hơn hẳn ngón trỏ/giữa (D, F, J, K) và hay ra chữ hoa khi cuộn → tách `hml`/`hmr` thành 2 behavior: trỏ+giữa giữ `280`, út+áp út tăng `330`. Trước mắt: tránh luyện cuộn `jkl;` lặp (trainer Bài 1 đã bỏ `;` khỏi pool).
+   * **✅ Đã áp dụng Per-finger tapping-term:** Đã tách `hml_f`/`hmr_f` (`215ms`) cho trỏ+giữa (`D, F, J, K`) và giữ `hml`/`hmr` (`280ms`) cho út+áp út (`A, S, L, ;`), kèm tách riêng `&lt_spc` cho Space. Nếu Analytics cho thấy vẫn bị dính hoặc chậm, có thể tinh chỉnh tiếp từng nhóm.
 
 ---
 

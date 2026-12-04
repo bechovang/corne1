@@ -79,6 +79,9 @@
   .key.hintMod{outline:2px dashed var(--text);outline-offset:-2px;color:var(--text)}
   .key.knone{opacity:.3}
   .key.knone b{visibility:hidden}
+  .combo-tag{position:absolute;transform:translate(-50%,-50%);z-index:2;pointer-events:none;white-space:nowrap;
+    font-size:9px;font-weight:700;padding:1px 5px;border-radius:4px;
+    background:var(--bg);border:1px solid var(--accent);color:var(--accent);opacity:.85}
   /* bàn tay */
   #hands{display:flex;justify-content:center;gap:60px;margin-top:4px}
   #hands svg{width:130px;height:auto;display:block}
@@ -259,7 +262,7 @@ const K = [
   {p:0, b:"Esc", w:1}, {p:1,b:"q",L2:"!"}, {p:2,b:"w",L2:"@"}, {p:3,b:"e",L2:"#"}, {p:4,b:"r",L2:"$"}, {p:5,b:"t",L2:"%"},
   {p:6,b:"y",L2:"^",L3:"7"}, {p:7,b:"u",L2:"&",L3:"8"}, {p:8,b:"i",L2:"{",L3:"9"}, {p:9,b:"o",L2:"}",L3:"+"}, {p:10,b:"p",L2:"*",L3:"*"}, {p:11,b:"Del",w:1},
 
-  {p:12,b:"C+⇧",w:1}, {p:13,b:"a",hrm:"GUI",L2:"_"}, {p:14,b:"s",hrm:"Alt"}, {p:15,b:"d",hrm:"Ctrl"}, {p:16,b:"f",hrm:"Shift"},
+  {p:12,b:"C+⇧",w:1}, {p:13,b:"a",hrm:"GUI",L2:"_"}, {p:14,b:"s",hrm:"Alt"}, {p:15,b:"d",hrm:"Ctrl"}, {p:16,b:"f",hrm:"Shift",L2:"|"},
   {p:17,b:"g",L2:"+"}, {p:18,b:"h",L2:"-",L3:"4"}, {p:19,b:"j",hrm:"Shift",L2:"=",L3:"5"}, {p:20,b:"k",hrm:"Ctrl",L2:"[",L3:"6"},
   {p:21,b:"l",hrm:"Alt",L2:"]",L3:"-"}, {p:22,b:";",hrm:"GUI",L2:":",L3:"/"}, {p:23,b:"'",w:1},
 
@@ -593,7 +596,7 @@ function renderKb(){
     d.className="key"+(homeSet.includes(k.p)?" home":"")+(k.dead?" knone":"");
     d.dataset.pos=k.p; d.style.left=x+"px"; d.style.top=y+"px";
     if(rot) d.style.transform=`rotate(${rot}deg)`;
-    d.innerHTML=`<small>${k.hrm? "⇧"+k.hrm : (k.L2||"")+(k.L3?" ·"+k.L3:"")}</small>`+
+    d.innerHTML=`<small>${(k.L2||"")+(k.L3?" ·"+k.L3:"")}</small>`+
       `<b>${k.b}</b>`+(k.hrm?`<span class="sub2">giữ=${k.hrm}</span>`:"");
     kbEl.appendChild(d);
   };
@@ -606,6 +609,21 @@ function renderKb(){
   // cụm thumb cong 2 bên
   [[150,300,-8],[208,330,-22],[268,362,-36]].forEach((t,i)=>place(THUMBS[i],t[0],t[1],t[2]));
   [[780,300,8],[722,330,22],[662,362,36]].forEach((t,i)=>place(THUMBS[3+i],t[0],t[1],t[2]));
+  // combo badges
+  const posXY = p=>{
+    const r=Math.floor(p/12), c=p%12, left=c<6;
+    return [ (left ? c*GPX : HX+(c-6)*GPX) + 35, (left?dyL[c]:dyR[c-6])+r*RPY+8 + 35 ];
+  };
+  COMBOS.forEach(cb=>{
+    const [x1,y1]=posXY(cb.pos[0]), [x2,y2]=posXY(cb.pos[1]);
+    const label = cb.hint.split("=")[0].trim();
+    const tag=document.createElement("div");
+    tag.className="combo-tag";
+    tag.textContent=label;
+    tag.style.left=((x1+x2)/2)+"px";
+    tag.style.top=(((y1+y2)/2) + (cb.pos[0]===7&&cb.pos[1]===9 ? -38 : 0))+"px";
+    kbEl.appendChild(tag);
+  });
 }
 /* ================= BÀN TAY SVG ================= */
 function buildHands(){

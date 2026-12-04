@@ -51,6 +51,42 @@
             hold-trigger-on-release;
         };
 
+        /* HRM nhanh cho ngón trỏ & giữa (D, F, J, K) */
+        hml_f: homerow_mods_left_fast {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "balanced";
+            tapping-term-ms = <215>;
+            quick-tap-ms = <175>;
+            require-prior-idle-ms = <150>;
+            bindings = <&kp>, <&kp>;
+            hold-trigger-key-positions = <KEYS_R THUMBS>;
+            hold-trigger-on-release;
+        };
+
+        hmr_f: homerow_mods_right_fast {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "balanced";
+            tapping-term-ms = <215>;
+            quick-tap-ms = <175>;
+            require-prior-idle-ms = <150>;
+            bindings = <&kp>, <&kp>;
+            hold-trigger-key-positions = <KEYS_L THUMBS>;
+            hold-trigger-on-release;
+        };
+
+        /* Layer-Tap riêng cho Space: chống dính Layer khi gõ nhanh */
+        lt_spc: layer_tap_space {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "tap-preferred";
+            tapping-term-ms = <185>;
+            quick-tap-ms = <150>;
+            require-prior-idle-ms = <100>;
+            bindings = <&mo>, <&kp>;
+        };
+
         /* Custom Shift Keys: Shift + , = ! (morph cả Shift trái lẫn phải của HRM) */
         mm_bang: mm_bang {
             compatible = "zmk,behavior-mod-morph";
@@ -178,9 +214,9 @@
             display-name = "QWERTY";
             bindings = <
 &kp ESC         &kp Q        &kp W        &kp E         &kp R         &kp T          &kp Y        &kp U         &kp I         &kp O        &kp P           &kp DEL
-&kp LC(LSHIFT)   &hml LGUI A  &hml LALT S  &hml LCTRL D  &hml LSHFT F  &kp G          &kp H        &hmr RSHFT J  &hmr RCTRL K  &hmr RALT L  &hmr RGUI SEMI  &kp SQT
+&kp LC(LSHIFT)   &hml LGUI A  &hml LALT S  &hml_f LCTRL D  &hml_f LSHFT F  &kp G          &kp H        &hmr_f RSHFT J  &hmr_f RCTRL K  &hmr RALT L  &hmr RGUI SEMI  &kp SQT
 &kp LC(Z)       &kp Z        &kp X        &kp C         &kp V         &kp B          &kp N        &kp M         &mm_bang      &mm_question &kp FSLH        &kp LG(V)
-                                          &ht_cw 2 0      &lt 1 SPACE   &lt 3 TAB      &lt 3 ENTER  &lt 2 BSPC    &ht_rep 1 0
+                                          &ht_cw 2 0      &lt_spc 1 SPACE   &lt 3 TAB      &lt 3 ENTER  &lt 2 BSPC    &ht_rep 1 0
             >;
         };
 
@@ -219,7 +255,9 @@
     };
 };
 
-/* Quick-tap 150ms cho &lt (bấm đúp giữ Bksp/Space để lặp phím) */
+/* Thumb Layer-Tap (Tab, Enter, Bksp): 190ms balanced + quick-tap 150ms */
 &lt {
+    flavor = "balanced";
+    tapping-term-ms = <190>;
     quick-tap-ms = <150>;
 };
