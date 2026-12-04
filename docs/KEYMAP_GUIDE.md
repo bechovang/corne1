@@ -38,11 +38,13 @@
 * **Hàng nghỉ (Home Row):**
   * Tay trái: `A` (Super), `S` (Alt), `D` (Ctrl), `F` (Shift)
   * Tay phải: `J` (Shift), `K` (Ctrl), `L` (Alt), `;` (Super)
-* **Cụm 6 phím ngón cái (Thumbs) — chuẩn 36-key:**
-  * **Magic Caps (`&ht_cw 2 0`):** Tap = `CapsWord`, Giữ = `Layer 2 (SYMBOL)`.
-  * **Space / Bksp:** `Space` (trái, giữ = L1) · `Bksp` (phải, giữ = L2).
-  * **Repeat (`&ht_rep 1 0`):** Tap = `Repeat`, Giữ = `Layer 1 (NAV-WM)`.
-  * **Trong cùng phải (`&key_repeat`):** Lặp lại phím vừa bấm (tiện khi gõ ký tự lặp hoặc điều hướng).
+* **Cụm 6 phím ngón cái (Thumbs) — Triết lý Callum / Seniply (Layer bên trái, tay phải 0ms trễ):**
+  * **Tay trái:** `[36 Ngoài]` `Tab` (giữ = L1 NAV-WM) · `[37 Giữa]` `&mo 2` (L2 SYMBOL thuần, 0ms) · `[38 Trong]` `&sk LSHFT` (One-Shot Shift).
+  * **Tri-Layer L3 (NUM-FN):** Đè ngang `[36 + 37]` cùng lúc (L1 + L2) → tự động bật L3 NUM-FN.
+  * **Tay phải (100% phím thuần, 0ms trễ):** `[39 Trong]` `&key_repeat` (Repeat) · `[40 Giữa]` `Space` thuần · `[41 Ngoài]` `Enter` thuần.
+  * **Mẹo dùng `&key_repeat` (39) cho hữu ích:**
+    * *Lặp thao tác/combo dài:* Sau khi bấm `U+O` (Ctrl+Bksp xóa 1 từ), `Ctrl+Z` (Undo), hoặc `Sel→`, chỉ cần nhấp nút Repeat bằng 1 ngón cái thay vì chập combo nhiều lần.
+    * *Tránh Same-Finger Bigram (SFB):* Khi gõ ký tự kép (`ll`, `ss`, `ee`, `==`, `--`), gõ 1 lần rồi nhấp Repeat để hai tay luân phiên nhịp nhàng.
   * **Trái 2 (`lt 1 SPACE`):** Bấm nhả = Space, giữ = **Layer 1 (NAV-WM)**.
   * **Trái 3 (`lt 3 TAB`):** Bấm nhả = Tab, giữ = **Layer 3 (NUM-FN)**.
   * **Phải 1 (`lt 3 ENTER`):** Bấm nhả = Enter, giữ = **Layer 3 (NUM-FN)**.

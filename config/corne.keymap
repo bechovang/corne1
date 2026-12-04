@@ -216,7 +216,7 @@
 &kp ESC         &kp Q        &kp W        &kp E         &kp R         &kp T          &kp Y        &kp U         &kp I         &kp O        &kp P           &kp DEL
 &kp LC(LSHIFT)   &hml LGUI A  &hml LALT S  &hml_f LCTRL D  &hml_f LSHFT F  &kp G          &kp H        &hmr_f RSHFT J  &hmr_f RCTRL K  &hmr RALT L  &hmr RGUI SEMI  &kp SQT
 &kp LC(Z)       &kp Z        &kp X        &kp C         &kp V         &kp B          &kp N        &kp M         &mm_bang      &mm_question &kp FSLH        &kp LG(V)
-                                          &ht_cw 2 0      &lt_spc 1 SPACE   &lt 3 TAB      &lt 3 ENTER  &lt 2 BSPC    &ht_rep 1 0
+                                          &lt 1 TAB       &mo 2             &sk LSHFT      &key_repeat  &kp SPACE     &kp ENTER
             >;
         };
 
@@ -251,6 +251,15 @@
 &bt BT_CLR      &bt BT_SEL 0 &bt BT_SEL 1 &bt BT_SEL 2  &bt BT_SEL 3  &kp F11        &kp N1       &kp N2        &kp N3        &kp N0       &kp DOT         &kp EQUAL
                                           &trans        &trans        &trans         &trans       &trans        &trans
             >;
+        };
+    };
+
+    /* Tri-Layer: Giữ đồng thời L1 (36) + L2 (37) -> tự động bật L3 (NUM-FN) */
+    conditional_layers {
+        compatible = "zmk,conditional-layers";
+        tri_layer {
+            if-layers = <1 2>;
+            then-layer = <3>;
         };
     };
 };
