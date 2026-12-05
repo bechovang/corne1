@@ -28,7 +28,7 @@
  EVKey  A/G  S/Alt D/Ctl F/Sft  G   |   H    J/Sft K/Ctl L/Alt ;/G    '
  Ditto  Z     X     C     V     B   |   N     M     ,!    .?    /   Menu
 
-                  L1    L2    Tab  | Repeat Space Enter
+                  L1    L2    Tab  | Enter Space Repeat
 ```
 
 * **HRM:** giữ = modifier, gõ nhanh = chữ. Custom Shift `Shift+,`=`!`, `Shift+.`=`?` qua `&mm_bang`/`&mm_question` (morph cả MOD_LSFT|MOD_RSFT nên HRM hai tay đều ăn).
@@ -63,7 +63,7 @@ Sau khi flash, HID descriptor đổi → nếu BLE không nhận chuột phải 
 * **Screenshot** (10): custom hold-tap `ht_screenshot` (`hold-preferred`, `tapping-term-ms = 220` — giá trị khởi tạo để kiểm thử): **tap** = Print Screen, **hold** = GUI+Shift+S. Timing HRM không bị ảnh hưởng.
 * **Hàng giữa trái = modifier thuần** để bấm kèm điều hướng không chờ tapping-term.
 * **AltTab** (34): giữ Shift thuần (16) rồi bấm 34 = Alt+Shift+Tab. Không Smart Alt+Tab. **RClick** (35) = `&mkp RCLK`.
-* **Thumb 39 = Backspace** trên L1 (khác Repeat của L0/L2).
+* **Thumb 39 = Backspace** trên L1 (L0/L2: 39 = Enter, Repeat đã dời ra 41).
 * Undo (Ctrl+Z) tại 25, Redo (Ctrl+Y) tại 24, Select All tại 29, Select Word ←/→ tại 32/33.
 
 ### Layer 2 — SYMBOL (giữ 37)
@@ -73,7 +73,7 @@ Sau khi flash, HID descriptor đổi → nếu BLE không nhận chuột phải 
  EVKey  _     ~     \     |     +   |   -     =     [     ]     :   L3Lock
  1shot  `     ;     <     >     "   |  <=    >=     (     )     ?     '
 
-                  ▽     ▽    Tab   | Repeat Space Enter
+                  ▽     ▽    Tab   | Enter Space Repeat
 ```
 
 * **L3Lock (23)** = `&tog 3`; **One-shot L3 (24)** = `&sl 3` (thay Undo cũ — Undo vẫn ở L1; release-after-ms mặc định ZMK v0.3 ~1000ms).
@@ -106,9 +106,9 @@ Sau khi flash, HID descriptor đổi → nếu BLE không nhận chuột phải 
 
 | Layer | 36 | 37 | 38 | 39 | 40 | 41 |
 |---|---|---|---|---|---|---|
-| L0 | L1 (mo) | L2 (mo) | Tab | Repeat | Space | Enter |
+| L0 | L1 (mo) | L2 (mo) | Tab | Enter | Space | Repeat |
 | L1 | trans | trans | Tab | Backspace | Space | Enter |
-| L2 | trans | trans | Tab | Repeat | Space | Enter |
+| L2 | trans | trans | Tab | Enter | Space | Repeat |
 | L3 | Cancel | 0 | Tab | Backspace | Space+Exit | Enter |
 
 Giữ đồng thời 36+37 chỉ chồng layer theo thứ tự ZMK thông thường — **không** tự kích hoạt L3 (conditional tri-layer cũ đã bị xóa).

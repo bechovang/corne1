@@ -55,7 +55,7 @@ corne1/
  EVKey  A    S     D     F     G   |   H     J     K     L     ;     '
  Ditto  Z     X     C     V     B   |   N     M     ,     .     /   Menu
 
-                  L1    L2   Tab   | Repeat Space Enter
+                  L1    L2   Tab   | Enter Space Repeat
 ```
 
 - **Home Row Mods** (giữ = modifier, gõ nhanh = chữ): `A`=GUI `S`=Alt `D`=Ctrl `F`=Shift · `J`=Shift `K`=Ctrl `L`=Alt `;`=GUI.
@@ -87,7 +87,7 @@ corne1/
  EVKey  _     ~     \     |     +   |   -     =     [     ]     :   L3Lock
  1shot  `     ;     <     >     "   |  <=    >=     (     )     ?     '
 
-                  ▽     ▽    Tab   | Repeat Space Enter
+                  ▽     ▽    Tab   | Enter Space Repeat
 ```
 
 - **L3Lock** (23): `&tog 3` — khóa L3 để nhập số liên tục.
@@ -115,14 +115,14 @@ corne1/
 
 | Layer | 36 | 37 | 38 | 39 | 40 | 41 |
 |---|---|---|---|---|---|---|
-| L0 | **L1** (mo) | **L2** (mo) | Tab | Repeat | Space | Enter |
+| L0 | **L1** (mo) | **L2** (mo) | Tab | Enter | Space | Repeat |
 | L1 | trans | trans | Tab | Backspace | Space | Enter |
-| L2 | trans | trans | Tab | Repeat | Space | Enter |
+| L2 | trans | trans | Tab | Enter | Space | Repeat |
 | L3 | **Cancel** (→L0) | **0** | Tab | Backspace | **Space+Exit** | Enter |
 
 - 36/37 = momentary thuần, không Tap Dance/Hold-Tap/Magic Caps.
 - Khi giữ cả 36+37: chỉ chồng layer thông thường ZMK, **không** tự bật L3 (tri-layer cũ đã xóa).
-- `Repeat` (`&key_repeat`) lặp phím/kết hợp vừa bấm — hữu dụng cho `ll`, `==`, chuỗi edit.
+- `Repeat` (`&key_repeat`, thumb 41) lặp phím/kết hợp vừa bấm — hữu dụng cho `ll`, `==`, chuỗi edit.
 
 ---
 

@@ -40,7 +40,7 @@ status: complete
 Trên bàn phím thông thường, ngón út có lực bấm yếu nhất nhưng phải gánh `Shift`, `Ctrl`, `Alt`, `Enter`, `Backspace`, `Tab`, `Escape` và toàn bộ ký tự đặc biệt, đồng thời bị bẻ lệch ra ngoài (Ulnar deviation) bởi row-stagger.
 
 ### 1.2. Ba nguyên tắc vàng của cộng đồng r/ErgoMechKeyboards
-1. **Chuyển gánh nặng sang 2 ngón cái:** cụm 6 phím cái Corne phụ trách `L1`, `L2`, `Tab`, `Repeat`, `Space`, `Enter` + số `0` trên L3.
+1. **Chuyển gánh nặng sang 2 ngón cái:** cụm 6 phím cái Corne phụ trách `L1`, `L2`, `Tab`, `Enter`, `Space`, `Repeat`(41) + số `0` trên L3.
 2. **Home Row Mods (Urob Timeless, GACS):** `A S D F` / `J K L ;` = GUI/Alt/Ctrl/Shift — hai nhóm tapping-term **250ms GUI/Alt (A S L ;)** và **200ms Ctrl/Shift (D F J K)**, bilateral + `require-prior-idle-ms = 150` → gõ lướt cùng bên không bao giờ ra mod.
 3. **Combos thay phím góc xa:** `J+K` = Esc · `K+L` = Bksp · `C+V` = Tab · `F+J` = CapsWord · `Q+W` = Ctrl+B · `L+;` = Del · `H+K` = `:` · `M+,` = `-` — timeout aggressive 18–35ms, chỉ Layer 0 (V5).
 

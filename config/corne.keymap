@@ -225,7 +225,7 @@
 &kp ESC         &kp Q        &kp W        &kp E         &kp R         &kp T          &kp Y        &kp U         &kp I         &kp O        &kp P           &kp DEL
 &kp LC(LSHIFT)  &hml LGUI A  &hml LALT S  &hml_f LCTRL D  &hml_f LSHFT F  &kp G          &kp H        &hmr_f RSHFT J  &hmr_f RCTRL K  &hmr RALT L  &hmr RGUI SEMI  &kp SQT
 &kp LC(SQT)     &kp Z        &kp X        &kp C         &kp V         &kp B          &kp N        &kp M         &mm_bang      &mm_question &kp FSLH        &kp K_APP
-                                          &mo 1         &mo 2         &kp TAB        &key_repeat  &kp SPACE     &kp ENTER
+                                          &mo 1         &mo 2         &kp TAB        &kp ENTER    &kp SPACE     &key_repeat
             >;
         };
 
@@ -247,7 +247,7 @@
 &kp ESC         &kp EXCL     &kp AT       &kp HASH      &kp DLLR      &kp PRCNT      &kp CARET    &kp AMPS      &kp LBRC      &kp RBRC     &kp ASTRK       &kp DEL
 &kp LC(LSHIFT)  &kp UNDER    &kp TILDE    &kp BSLH      &kp PIPE      &kp PLUS       &kp MINUS    &kp EQUAL     &kp LBKT      &kp RBKT     &kp COLON       &tog 3
 &sl 3           &kp GRAVE    &kp SEMI     &kp LT        &kp GT        &kp DQT        &macro_lte   &macro_gte    &kp LPAR      &kp RPAR     &kp QMARK       &kp SQT
-                                          &trans        &trans        &kp TAB        &key_repeat  &kp SPACE     &kp ENTER
+                                          &trans        &trans        &kp TAB        &kp ENTER    &kp SPACE     &key_repeat
             >;
         };
 

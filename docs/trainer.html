@@ -307,7 +307,7 @@ const K = [
 ];
 const THUMBS = [
   {p:36,b:"L1",w:1,lyr:1}, {p:37,b:"L2",w:1,lyr:2}, {p:38,b:"Tab",w:1},
-  {p:39,b:"↻",w:1}, {p:40,b:"Space",w:1}, {p:41,b:"Enter",w:1},
+  {p:39,b:"Enter",w:1}, {p:40,b:"Space",w:1}, {p:41,b:"↻",w:1},
 ];
 /* char -> {pos, layer, shift, modKey} */
 const CMAP = {};
@@ -451,7 +451,7 @@ const LESSONS = [
   gen:genMorph},
  {name:"Bài 13 · Cụm EDIT tầng NAV", story:"Giữ L1 (thumb trái ngoài, 36) rồi bấm: Z = Undo, J/K giữ Ctrl + ←/→ = chọn từ, A = Sel all, D giữ Ctrl + Bksp = xóa từ. Shortcut trình duyệt (×Tab/+Tab/Prev/Next/ScrShot) hiện ở chế độ MÔ PHỎNG — bấm phím bất kỳ để qua.",
   gen:genNavEdit},
- {name:"Bài 14 · CapsWord Combo & Repeat", story:"Chập F+J (timeout 35ms) rồi gõ max_retry → MAX_RETRY tự viết hoa tới khi gặp Space. Trainer chỉ kiểm đầu ra chữ hoa (output-based) — hãy tự phản xạ F+J! ↻ Repeat (thumb phải giữa, L0/L2) lặp phím vừa bấm — b-o-↻-k cho nhịp 2 tay.",
+ {name:"Bài 14 · CapsWord Combo & Repeat", story:"Chập F+J (timeout 35ms) rồi gõ max_retry → MAX_RETRY tự viết hoa tới khi gặp Space. Trainer chỉ kiểm đầu ra chữ hoa (output-based) — hãy tự phản xạ F+J! ↻ Repeat (thumb phải NGOÀI, 41 — L0/L2) lặp phím vừa bấm — b-o-↻-k cho nhịp 2 tay.",
   gen:genMagicCapsRepeat},
  {name:"Bài 15 · C++ STL & Pointers", story:"Code C++ thực chiến: luyện ::, ->, <>, &, +=, != và {} liên tục qua tầng Symbol (giữ Bksp).",
   gen:genCpp},

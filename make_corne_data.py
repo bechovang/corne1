@@ -72,7 +72,7 @@ L0 = [
     LC(KC_LSHIFT), MT(MOD_LGUI, KC_A), MT(MOD_LALT, KC_S), MT(MOD_LCTL, KC_D), MT(MOD_LSFT, KC_F), KC_G,
                                                       KC_H, MT(MOD_LSFT, KC_J), MT(MOD_LCTL, KC_K), MT(MOD_LALT, KC_L), MT(MOD_LGUI, KC_SCLN), KC_QUOT,
     LC(KC_QUOT), KC_Z, KC_X, KC_C, KC_V, KC_B,        KC_N, KC_M, KC_EXLM, 0x0237, KC_SLSH, KC_APP,
-    MO(1), MO(2), KC_TAB, QK_REPEAT, KC_SPC, KC_ENT,
+    MO(1), MO(2), KC_TAB, KC_ENT, KC_SPC, QK_REPEAT,
 ]
 # (32: mod-morph ,->! => EXLM; 33: .->? => QMARK 0x0237)
 L0[32] = KC_EXLM
@@ -94,7 +94,7 @@ L2 = [
     LC(KC_LSHIFT), KC_UNDS, KC_TILD, KC_BSLS, KC_PIPE, KC_PLUS,
                                                       KC_MINS, KC_EQL, KC_LBKT, KC_RBKT, KC_COLN, TG(3),
     OSL(3), KC_GRV, KC_SCLN, KC_LABK, KC_RABK, KC_DQT, KC_LABK, KC_RABK, KC_LPRN, KC_RPRN, 0x0237, KC_QUOT,
-    KC_TRNS, KC_TRNS, KC_TAB, QK_REPEAT, KC_SPC, KC_ENT,
+    KC_TRNS, KC_TRNS, KC_TAB, KC_ENT, KC_SPC, QK_REPEAT,
 ]
 # 30/31 là macro <= / >= — hiển thị ký tự đầu (macro gửi 2 ký tự)
 L2[30] = KC_LABK
