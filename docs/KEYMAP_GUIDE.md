@@ -1,160 +1,171 @@
-# Hướng Dẫn Chi Tiết Bản Keymap Corne 42-Key (ZMK)
-> **Tối ưu hóa chuyên sâu cho:** Neovim + Tmux + Sway/i3/Hyprland + Lập trình  
-> **Tác giả cấu hình:** ZMK Community Best Practices (Urob's Timeless Home Row Mods)  
-> **Tương thích:** Nick Coutsos Keymap Editor & ZMK Studio  
+# Hướng Dẫn Chi Tiết Bản Keymap Corne 42-Key (ZMK v0.3)
+> **Tối ưu hóa cho:** Neovim + Tmux + Sway/Linux + Lập trình  
+> **Kiến trúc:** 4 layer · Momentary L1/L2 thuần · L3 Lock + One-shot · Urob Timeless HRM  
+> **Tương thích:** Nick Coutsos Keymap Editor & ZMK Studio
 
 ---
 
-## 1. Triết lý Thiết kế Keymap (Design Philosophy)
+## 1. Triết Lý Thiết Kế
 
-1. **Quy tắc 36-phím trung tâm (36-key mindset):**
-   * Giữ 100% thao tác gõ chữ, điều hướng Vim, tổ hợp phím tắt Window Manager và gõ ký tự lập trình trong phạm vi ngón tay di chuyển tối đa **1 ô** tính từ hàng nghỉ (Home Row).
-   * 6 phím ở 2 cột ngoài cùng (cột ngón út mở rộng) chỉ dành cho các tính năng tiện ích hỗ trợ (`Repeat`, `Caps Word`, `Escape`, `Tab`, `Media`, v.v.), không dùng cho việc gõ liên tục.
-
+1. **Keyboard-centric, CLI-first, minimalism:** firmware đơn giản; shortcut riêng theo hệ điều hành xử lý qua dotfiles khi phù hợp.
 2. **Urob's Timeless Home Row Mods (GACS bilateral):**
-   * Thứ tự ngón: **Super (GUI) - Alt - Ctrl - Shift** (tính từ ngón út vào ngón trỏ ở cả hai tay).
-   * **Bilateral (phân bổ chéo tay):** Khi bấm giữ phím modifier ở tay trái, nó chỉ kích hoạt thành mod khi bạn gõ phím bên tay phải hoặc cụm ngón cái. Điều này loại bỏ hoàn toàn hiện tượng "nuốt chữ" khi gõ lướt nhanh cùng một bên tay.
-   * **Chống bấm nhầm (False positives):**
-     * `require-prior-idle-ms = <150>`: Bàn phím phải nghỉ ít nhất 150ms trước khi bấm thì mới kích hoạt Mod. Khi đang gõ văn bản nhanh liên tục, mọi phím hàng nghỉ 100% luôn là chữ thường.
-     * `tapping-term-ms`: Chia theo độ khỏe từng ngón — `215ms` cho ngón trỏ & giữa (`D, F, J, K` qua `&hml_f`/`&hmr_f`), `280ms` cho ngón áp út & út (`A, S, L, ;` qua `&hml`/`&hmr`).
-     * Thumb Layer-Tap: Space dùng `&lt_spc` (`tap-preferred`, `185ms`, `quick-tap-ms = <150>`, `require-prior-idle-ms = <100>`) để chống dính Layer khi gõ nhanh; `Tab, Enter, Bksp` dùng `&lt` (`balanced`, `190ms`, `quick-tap-ms = <150>`).
-     * `quick-tap-ms = <175>`: Bấm đúp phím hàng nghỉ để lặp ký tự (ví dụ gõ nhanh `dd`, `ff`, `jj`, `kk`).
-     * `flavor = "balanced"` + `hold-trigger-on-release`.
-   * **📐 Chỉnh tham số theo số liệu thật:** Mở `docs/trainer.html` → tab **📊 Analytics** — đồ thị độ trễ trung vị (so với vạch 280ms), gợi ý tapping-term/quick-tap từ tốc độ gõ của bạn, và gợi ý giá trị RPIM cho combo K+L/L+; từ khoảng nghỉ trước chord đo được trong Combo Drill. Combo RPIM hiện tại: `require-prior-idle-ms = <100>`.
-   * **✅ Đã áp dụng Per-finger tapping-term:** Đã tách `hml_f`/`hmr_f` (`215ms`) cho trỏ+giữa (`D, F, J, K`) và giữ `hml`/`hmr` (`280ms`) cho út+áp út (`A, S, L, ;`), kèm tách riêng `&lt_spc` cho Space. Nếu Analytics cho thấy vẫn bị dính hoặc chậm, có thể tinh chỉnh tiếp từng nhóm.
+   * Thứ tự ngón: **GUI - Alt - Ctrl - Shift** từ út vào trỏ ở cả hai tay.
+   * `require-prior-idle-ms = 150` + bilateral `hold-trigger-key-positions` + `hold-trigger-on-release` → gõ lướt cùng bên không bao giờ ra mod.
+   * **Hai nhóm timing (V5 — phương án C):** **250ms GUI/Alt** cho A/S/L/; (`&hml`/`&hmr`) và **200ms Ctrl/Shift** cho D/F/J/K (`&hml_f`/`&hmr_f`). `quick-tap-ms = 175` cho gõ đúp ký tự.
+   * Lưu ý: `balanced` có thể phân giải Hold sớm hơn khi bấm phím thứ hai; tapping-term thấp hơn tăng nguy cơ misfire — không cam kết 100% không nhận nhầm. Đo thực tế qua Timing Lab trong trainer.
+   * 📐 Mở `docs/trainer.html` → 📊 Analytics để chỉnh theo số liệu gõ thật (đồ thị so với vạch 280ms, gợi ý RPIM cho combo K+L/L+;). Không tự tối ưu khi chưa có dữ liệu.
+3. **Dedicated Momentary Layers:** thumb 36/37 là `&mo` thuần — 0ms trễ, không Tap Dance, không Hold-Tap, không Magic Caps.
+4. **Chỉ 4 layer,** không external module, ZMK revision v0.3.
 
 ---
 
-## 2. Chi Tiết Các Tầng Phím (Layers)
+## 2. Chi Tiết Các Layer
 
-### Sơ đồ Layer 0: Base Layer (QWERTY + GACS Timeless HRM)
+### Layer 0 — QWERTY (Base)
+
 ```text
-,--------------------------------------------------.  ,--------------------------------------------------.
-| TAB    |   Q   |   W   |   E   |   R   |   T     |  |   Y   |   U   |   I   |   O   |   P   |  BSPC  |
-| ESC    | A(GUI)| S(ALT)| D(CTL)| F(SFT)|   G     |  |   H   | J(SFT)| K(CTL)| L(ALT)| ;(GUI)|   '    |
-| REPEAT |   Z   |   X   |   C   |   V   |   B     |  |   N   |   M   |   ,   |   .   |   /   |CAPSWORD|
-`------------------------| LCTRL |SP(Nav)|  TAB    |  | ENTER |BSP(Sym)|DEL(Num)|------------------------'
+ Esc    Q     W     E     R     T   |   Y     U     I     O     P    Del
+ EVKey  A/G  S/Alt D/Ctl F/Sft  G   |   H    J/Sft K/Ctl L/Alt ;/G    '
+ Ditto  Z     X     C     V     B   |   N     M     ,!    .?    /   Menu
+
+                  L1    L2    Tab  | Repeat Space Enter
 ```
-* **Hàng nghỉ (Home Row):**
-  * Tay trái: `A` (Super), `S` (Alt), `D` (Ctrl), `F` (Shift)
-  * Tay phải: `J` (Shift), `K` (Ctrl), `L` (Alt), `;` (Super)
-* **Cụm 6 phím ngón cái (Thumbs) — Triết lý Callum / Seniply (Layer bên trái, tay phải 0ms trễ):**
-  * **Tay trái:** `[36 Ngoài]` `CapsWord` (giữ = L1 NAV-WM) · `[37 Giữa]` `&mo 2` (L2 SYMBOL thuần, 0ms) · `[38 Trong]` `Tab`.
-  * **Tri-Layer L3 (NUM-FN):** Đè ngang `[36 + 37]` cùng lúc (L1 + L2) → tự động bật L3 NUM-FN.
-  * **Tay phải (100% phím thuần, 0ms trễ):** `[39 Trong]` `&key_repeat` (Repeat) · `[40 Giữa]` `Space` thuần · `[41 Ngoài]` `Enter` thuần.
-  * **Mẹo dùng `&key_repeat` (39) cho hữu ích:**
-    * *Lặp thao tác/combo dài:* Sau khi bấm `U+O` (Ctrl+Bksp xóa 1 từ), `Ctrl+Z` (Undo), hoặc `Sel→`, chỉ cần nhấp nút Repeat bằng 1 ngón cái thay vì chập combo nhiều lần.
-    * *Tránh Same-Finger Bigram (SFB):* Khi gõ ký tự kép (`ll`, `ss`, `ee`, `==`, `--`), gõ 1 lần rồi nhấp Repeat để hai tay luân phiên nhịp nhàng.
-  * **Trái 2 (`lt 1 SPACE`):** Bấm nhả = Space, giữ = **Layer 1 (NAV-WM)**.
-  * **Trái 3 (`lt 3 TAB`):** Bấm nhả = Tab, giữ = **Layer 3 (NUM-FN)**.
-  * **Phải 1 (`lt 3 ENTER`):** Bấm nhả = Enter, giữ = **Layer 3 (NUM-FN)**.
-  * **Phải 2 (`lt 2 BSPC`):** Bấm nhả = Backspace, giữ = **Layer 2 (SYMBOL)**.
-  * **Tri-layer:** Giữ Space (L1) + Bksp (L2) cùng lúc → tự động bật **Layer 3**.
-* **6 phím cột ngoài = macro cố định mọi layer (tinh thần 34-key + 6 bổ trợ):**
-  * Góc trên trái: **Esc** (J+K vẫn cho gõ liền tay) · Góc trên phải: **Del** (L+; chord cho gõ flow)
-  * Giữa ngoài trái: **Ctrl+Shift** (đổi bộ gõ EVKey Việt/Anh) · Giữa ngoài phải: **'** (nháy đơn khỏi vào Symbol)
-  * Góc dưới trái: **Ctrl+Z** (Undo) · Góc dưới phải: **Win+V** (clipboard Windows)
-* **`CAPSWORD`:** chỉ còn qua combo **F+J** (phím cột ngoài đã nhường cho Win+V).
-* **Custom Shift Keys (Mod-Morph):**
-  * Giữ **Shift (F hoặc J) + `,` = `!`** và **Shift + `.` = `?`** — vì `!` `?` dùng nhiều trong văn bản/chat còn `<` `>` chỉ dành cho code (đã có ở tầng Symbol).
-  * Đã cấu hình morph với **cả Shift trái lẫn phải** (`morphs = <LSHFT RSHFT>`) để Home Row Mod bên nào cũng ăn.
 
----
+* **HRM:** giữ = modifier, gõ nhanh = chữ. Custom Shift `Shift+,`=`!`, `Shift+.`=`?` qua `&mm_bang`/`&mm_question` (morph cả MOD_LSFT|MOD_RSFT nên HRM hai tay đều ăn).
+* **Ditto** (24) = `Ctrl+'` (clipboard manager Windows). **EVKey** (12) = `Ctrl+Shift` đổi bộ gõ.
+* **Menu** (35) = `&kp K_APP` — Application/Context Menu *keyboard* cho đối tượng đang focus/chọn (tùy ứng dụng; không phải mọi app Linux đều hỗ trợ).
+* **Phân biệt Context Menu vs Right Click:**
 
-### Sơ đồ Layer 1: Navigation, Sway WM & Media (NAV-WM)
-*Kích hoạt: Giữ phím `SPACE` (ngón cái trái).*
+| Chức năng | Context Menu | Right Click |
+|---|---|---|
+| Layer | L0 | L1 |
+| Position | 35 | 35 |
+| Loại HID | Keyboard | Mouse |
+| Binding | `&kp K_APP` | `&mkp RCLK` |
+| Đối tượng | Đối tượng đang focus/chọn | Vị trí con trỏ |
+| Cần pointing support | Không | Có |
+
+Sau khi flash, HID descriptor đổi → nếu BLE không nhận chuột phải thì remove & pair lại thiết bị trên host.
+* **CapsWord** chỉ qua combo **F+J**.
+
+### Layer 1 — NAV-EDIT-WM (giữ 36)
+
 ```text
-,--------------------------------------------------.  ,--------------------------------------------------.
-|  ---   | Super+Q| Super+W| Super+E| Super+R| Super+T|  | HOME  | PG_DN | PG_UP |  END  | PRTSCR|  ---   |
-|  ---   |  LGUI  |  LALT  | LCTRL | LSHFT | Ctrl+B |  | LEFT  | DOWN  |  UP   | RIGHT |  INS  |  ---   |
-| Ctrl+Z | Ctrl+Z | Ctrl+X | Ctrl+C | Ctrl+V |  Vol+  |  | MUTE  |  ---  |  ---  |  ---  |  ---  |  ---   |
-`------------------------|  ---  | (HOLD)|  ---    |  |  ---  |  Mo 3 |  ---  |------------------------'
+ Esc   WinQ  WinW  WinE  WinR  WinT | Home  PgDn  PgUp  End   ScrT  Del
+ EVKey GUI   Alt   Ctrl  Shift Tmux |  ←     ↓     ↑     →    ×Tab  +Tab
+ Redo  Undo  Cut   Copy  Paste All  | Prev  Next  Sel←  Sel→ AltTab RClick
+
+                  ▽     ▽    Tab   | Bksp  Space Enter
 ```
-* **Tay phải (Navigation chuẩn Vim):**
-  * Cụm mũi tên: `H` (Trái), `J` (Xuống), `K` (Lên), `L` (Phải).
-  * Hàng trên: `Home`, `Page Down`, `Page Up`, `End`, `PrintScreen`.
-* **Tay trái (Điều khiển Window Manager & Terminal):**
-  * Hàng trên: Phím tắt quản lý cửa sổ Sway/i3 (`Super + Q` đóng cửa sổ, `Super + E/R/W/T` đổi layout hoặc workspace).
-  * Hàng giữa: Các phím modifier thuần túy một chạm và macro `Ctrl + B` (Tmux Prefix).
-  * Hàng dưới: Cụm chỉnh sửa nhanh (`Ctrl+Z / X / C / V` — Undo, Cut, Copy, Paste) và âm lượng (`Vol+`, `Mute`).
-* **Cụm EDIT (hàng dưới tay phải — lấy cảm hứng từ keymap Getreuer):**
-  * `M` = **Undo** (`Ctrl+Z`).
-  * `,` / `.` = **Select Word trái/phải** (`Ctrl+Shift+←/→` — chọn cả từ để copy/replace).
-  * `/` = **Alt+Tab**, `Caps Word` = **Alt+Shift+Tab** — đổi cửa sổ ngay trên layer (lưu ý: bản binding đơn chỉ "nhảy" 1 cửa sổ mỗi lần bấm, không giữ-alt-cuộc như swapper QMK).
 
----
+* **Super+Q/W/E/R/T** giữ nguyên (đã thảo luận Sway workspace numbering nhưng chưa quyết định — không tự đổi thành Super+1..5).
+* **Tab management:** ×Tab = `Ctrl+W` (close), +Tab = `Ctrl+Shift+T` (reopen), Prev/Next = `Ctrl+PageUp/PageDown` (tốt cho cả browser lẫn Excel worksheet — không đổi thành Ctrl+Tab).
+* **Screenshot** (10): custom hold-tap `ht_screenshot` (`hold-preferred`, `tapping-term-ms = 220` — giá trị khởi tạo để kiểm thử): **tap** = Print Screen, **hold** = GUI+Shift+S. Timing HRM không bị ảnh hưởng.
+* **Hàng giữa trái = modifier thuần** để bấm kèm điều hướng không chờ tapping-term.
+* **AltTab** (34): giữ Shift thuần (16) rồi bấm 34 = Alt+Shift+Tab. Không Smart Alt+Tab. **RClick** (35) = `&mkp RCLK`.
+* **Thumb 39 = Backspace** trên L1 (khác Repeat của L0/L2).
+* Undo (Ctrl+Z) tại 25, Redo (Ctrl+Y) tại 24, Select All tại 29, Select Word ←/→ tại 32/33.
 
-### Sơ đồ Layer 2: Symbol & Coding (SYMBOL)
-*Kích hoạt: Giữ phím `BACKSPACE` (ngón cái phải).*
+### Layer 2 — SYMBOL (giữ 37)
+
 ```text
-,--------------------------------------------------.  ,--------------------------------------------------.
-|  ---   |   !    |   @    |   #   |   $   |   %    |  |   ^   |   &   |   {   |   }   |   *   |  ---   |
-|  ---   |   _    |   ~    |   \   |   |   |   +    |  |   -   |   =   |   [   |   ]   |   :   |   "    |
-|  ---   |   `    |   ;    |   <   |   >   |   ?    |  |  ---  |  ---  |   (   |   )   |  ---  |  ---   |
-`------------------------|  ---  |  Mo 3 |  ---    |  |  ---  | (HOLD)|  ---  |------------------------'
+ Esc    !     @     #     $     %   |   ^     &     {     }     *    Del
+ EVKey  _     ~     \     |     +   |   -     =     [     ]     :   L3Lock
+ 1shot  `     ;     <     >     "   |  <=    >=     (     )     ?     '
+
+                  ▽     ▽    Tab   | Repeat Space Enter
 ```
-* **Thiết kế thân thiện với Bigram lập trình:**
-  * **3 cặp ngoặc thẳng cột dọc** trên 2 cột ngón giữa & áp út tay phải: `{` `}` (I, O — hàng trên), `[` `]` (K, L — hàng nghỉ), `(` `)` (`,` `.` — hàng dưới). Mở/đóng ngoặc theo phản xạ cơ học cùng ngón.
-  * `-` cạnh `=` tạo nhanh `->`, `=>`; `<` cạnh `>` cho HTML/Generics; `:` cạnh `=` cho `:=` (Go/Python).
-  * `_` (snake_case, biến môi trường) ở **hàng nghỉ** phím A — tần suất cao, không đẩy xuống ngón út.
-  * `"` nháy kép ở tầng Symbol (phím `'`) — gõ chuỗi chỉ 1 nhịp thumb + ngón út phải.
-  * `;` ở tầng Symbol (phím X) — kết thúc lệnh không phải với tay. (Phím X ở Layer 0 vẫn là chữ X bình thường.)
 
----
+* **L3Lock (23)** = `&tog 3`; **One-shot L3 (24)** = `&sl 3` (thay Undo cũ — Undo vẫn ở L1; release-after-ms mặc định ZMK v0.3 ~1000ms).
+* **Macro `<=` (30) / `>=` (31):** `zmk,behavior-macro` `&macro_tap &kp LT &kp EQUAL` — 2 ký tự HID tuần tự, KHÔNG dùng Unicode ≤ ≥, không thêm macro `!=`/`==` hay cặp ngoặc tự đóng.
+* Ngoặc `{}` `[]` `()` thẳng 3 cột dọc; `'` thuần tại 35 (không trans kế thừa RClick).
+* **Quy trình L3Lock:** giữ 37 → tap 23 → nhả 37 → nhập số/toán tử liên tục → thoát bằng 23/36/40.
+* **Quy trình One-shot:** giữ 37 → tap 24 → nhả → bấm 1 phím L3 → tự về Base.
 
-### Sơ đồ Layer 3: Functions & Bluetooth (TRÁI) + Numpad (PHẢI)
-*Kích hoạt: Giữ `TAB` (thumb trái) HOẶC `ENTER` (thumb phải), HOẶC giữ `Space + Bksp` cùng lúc (tri-layer).*
+### Layer 3 — NUM-FN-BT (NUM Lock hoặc One-shot)
+
 ```text
-,--------------------------------------------------.  ,--------------------------------------------------.
-|  F12   |  F1    |  F2    |  F3   |  F4   |  F5    |  |   7   |   8   |   9   |   +   |   *   |  ESC   |
-| SYS_RST|  F6    |  F7    |  F8   |  F9   |  F10   |  |   4   |   5   |   6   |   -   |   /   |SYS_RST |
-| BT_CLR | BT_0   | BT_1   | BT_2  | BT_3  |  F11   |  |   1   |   2   |   3   |   0   |   .   |   =    |
-`------------------------|  ---  |  ---  | (HOLD)  |  |  ---  |  ---  | (HOLD)|------------------------'
+ F12    F1    F2    F3    F4    F5  |   +     7     8     9     *    Del
+ Esc    F6    F7    F8    F9    F10 |   -     4     5     6     /   Unlock
+ BTCLR  BT0   BT1   BT2   BT3   F11 |   %     1     2     3     =     .
+
+                Cancel   0    Tab  | Bksp  Space* Enter
 ```
-* **Tay phải (Numpad chuẩn):** Số `7-8-9 / 4-5-6 / 1-2-3-0` xếp đúng như numpad máy tính kèm `+ - * / . =` — giữ layer bằng **thumb trái (Tab)** thì tay phải gõ số như bàn phím thật; giữ bằng thumb phải (Del) thì dùng cho F-keys/Bluetooth.
-* **Tay trái:** Hàng phím chức năng `F1`–`F12`.
-* **Cài đặt & Kết nối Bluetooth:**
-  * `BT_0` đến `BT_3`: Chuyển giữa các profile thiết bị Bluetooth 0–3.
-  * `BT_CLR`: Xóa kết nối Bluetooth hiện tại để ghép đôi lại.
-  * **Bootloader:** KHÔNG còn nút đơn — là **combo Tab + Bksp** (2 phím góc trên ngoài cùng, gắn theo vị trí vật lý), chỉ kích hoạt khi đang giữ Layer 3. Mở ổ `NICENANO` không cần bấm đúp nút reset vật lý.
-  * `SYS_RST`: Chỉ **khởi động lại mạch** (KHÔNG xóa bond Bluetooth — muốn re-pair phải dùng `BT_CLR` hoặc Forget thiết bị trên máy tính).
+
+* **Numpad dịch phải 1 cột** (ergonomics: trỏ = 7/4/1, giữa = 8/5/2, áp út = 9/6/3, **0 = thumb trái 37**). Dùng `N0–N9` (number row) — không phụ thuộc NumLock host.
+* **Ba đường thoát L3 (đúng thiết kế):**
+  1. **23 Unlock** = `&tog_off 3` (behavior `zmk,behavior-toggle-layer` + `toggle-mode = "off"` — chỉ tắt layer, không bao giờ khóa lại; an toàn cả khi L3 đang Lock lẫn One-shot vì tránh race quick-release của `&sl`).
+  2. **36 Cancel** = `&to 0` — về Base, không gửi ký tự.
+  3. **40 Space+Exit** = macro gửi đúng 1 Space rồi `&to 0`.
+* Trong NUM Lock: Tab/Enter/Bksp/Del/Esc/F-key **không** tự thoát. One-shot NUM tự thoát theo semantics sticky layer ZMK.
+* **Bluetooth:** BT_CLR + BT_SEL 0–3 ở hàng dưới trái. **Bootloader = combo F12 + Del** (vị trí 0+11, chỉ Layer 3).
 
 ---
 
-## 3. Danh Sách Phím Tắt Combo (Chập 2 phím)
+## 3. Cụm 6 phím ngón cái
 
-| Phím bấm đồng thời | Vị trí phím | Chức năng | Ứng dụng thực tế |
-| :--- | :--- | :--- | :--- |
-| **`J` + `K`** | Hai ngón tay trỏ & giữa phải | **`Escape`** | Thoát Insert Mode trong Neovim cực nhanh |
-| **`K` + `L`** | Hai ngón giữa & áp út phải | **`Backspace`** | Xóa lùi tại chỗ — RPIM 100ms chống nhầm khi cuộn Vim jkl; |
-| **`C` + `V`** | Hai ngón áp út & giữa trái | **`Tab`** | Thụt lề/autocomplete — bigram "cv" hiếm nên không đụng gõ chữ |
-| **`L` + `;`** | Hai ngón áp út & út phải | **`Delete`** | Xóa tới — cụm chỉnh sửa K+L / L+; liền mạch |
-| **`Q` + `W`** | Ngón út & áp út trái | **`Ctrl + B`** | Tmux Prefix bằng một nhịp nhấn tay trái |
-| **`Tab` + `Bksp`** (giữ Layer 3) | 2 góc trên trái & phải | **`Bootloader`** | Nạp firmware — combo gắn theo vị trí vật lý, chỉ ăn ở Layer 3 |
+| Layer | 36 | 37 | 38 | 39 | 40 | 41 |
+|---|---|---|---|---|---|---|
+| L0 | L1 (mo) | L2 (mo) | Tab | Repeat | Space | Enter |
+| L1 | trans | trans | Tab | Backspace | Space | Enter |
+| L2 | trans | trans | Tab | Repeat | Space | Enter |
+| L3 | Cancel | 0 | Tab | Backspace | Space+Exit | Enter |
+
+Giữ đồng thời 36+37 chỉ chồng layer theo thứ tự ZMK thông thường — **không** tự kích hoạt L3 (conditional tri-layer cũ đã bị xóa).
 
 ---
 
-## 4. Hướng Dẫn Tùy Biến Qua Web & Nạp Firmware
+## 4. Combos
 
-### Cách 1: Chỉnh sửa đồ họa qua Nick Coutsos Keymap Editor (Khuyên dùng)
-1. Truy cập [nickcoutsos.github.io/keymap-editor](https://nickcoutsos.github.io/keymap-editor).
-2. Đăng nhập bằng GitHub và chọn repository **`bechovang/corne1`** (nhánh `master`).
-3. Giao diện trực quan của toàn bộ 4 Layer sẽ hiển thị.
-4. Bạn có thể bấm chọn phím để thay đổi hành vi hoặc thêm combo mới.
-5. Khi bấm **Save**, công cụ sẽ commit thẳng vào repo GitHub và tự động chạy GitHub Actions để build file `.uf2`.
+| Combo | Positions | Kết quả | Timeout | Prior idle | Scope |
+|---|---|---|---|---|---|
+| J+K | 19,20 | Esc | 18ms | 100ms | L0 |
+| K+L | 20,21 | Backspace | 18ms | 100ms | L0 |
+| L+; | 21,22 | Delete | 25ms | 100ms | L0 |
+| H+K | 18,20 | `:` | 25ms | — | L0 |
+| M+, | 31,32 | `-` | 18ms | — | L0 |
+| C+V | 27,28 | Tab | 18ms | — | L0 |
+| F+J | 16,19 | CapsWord | 35ms | — | L0 |
+| Q+W | 1,2 | Ctrl+B | 25ms | — | L0 |
+| 0+11 | 0,11 | Bootloader | 150ms | — | L3 |
 
-### Cách 2: Nạp Firmware vào bàn phím
-1. Vào tab **Actions** trên repo GitHub của bạn: `https://github.com/bechovang/corne1/actions`.
-2. Bấm vào lần build mới nhất và cuộn xuống mục **Artifacts** tải 2 file ZIP (trái/phải), giải nén.
-3. Cắm cáp USB vào **nửa cần nạp** (mỗi nửa là mạch độc lập — nạp riêng từng bên).
-4. Vào bootloader bằng **một trong 2 cách**:
-   * **Bấm đúp nhanh nút RST vật lý** trên nice!nano (đèn xanh dương nhấp nháy mờ dần) — chuẩn, luôn hoạt động.
-   * Hoặc giữ Layer 3 rồi bấm **2 phím góc trên trái & phải** đồng thời (combo Bootloader, vị trí vật lý 0+11).
-5. Ổ đĩa ảo `NICENANO` hiện ra → copy file `.uf2` bằng PowerShell (workflow đã kiểm chứng):
-   ```powershell
-   # Bên trái (E: = ký tự ổ NICENANO, đổi theo máy):
-   Copy-Item "C:\Users\Admin\Downloads\firmware\corne_left_studio.uf2"  "E:\" -Force
-   # Đổi cáp sang bên phải, vào bootloader lại rồi:
-   Copy-Item "C:\Users\Admin\Downloads\firmware\corne_right_studio.uf2" "E:\" -Force
-   ```
-6. Ổ tự ngắt = nạp xong. Chi tiết ergonomics đặt tay/tư thế xem thêm **[ERGONOMICS.md](ERGONOMICS.md)**.
+**V5 Aggressive + layer isolation:** toàn bộ 8 combo thường có `layers = <0>` — các xung đột cũ (J+K/K+L chặn số 45/56 trên NUM, C+V chặn Copy/Paste trên L1, F+J = Shift+Down trên L1, Q+W đè Super+Q/W) **đã được xử lý bằng scope L0**. **U+O (Ctrl+Backspace) đã xóa khỏi firmware** — thay bằng giữ 36 → Ctrl thuần (15) → Bksp (39). Bootloader giữ `layers = <3>`.
+
+---
+
+## 5. Workflow thực chiến
+
+**Tmux — chọn window 3 bằng One-shot NUM:**
+```text
+Hold 36 + Tap G      (hoặc combo Q+W ngay Base) → Ctrl+B
+Release 36
+Hold 37 + Tap 24     → One-shot L3
+Release 37
+Tap 33               → số 3
+```
+Kết quả: `Ctrl+B 3`, tự về Base.
+
+**Neovim count:** `3dd` = giữ 37 → tap 24 → nhả → tap 33 → nhả → gõ `dd` trên Base. Tương tự `5yy`, `2w`, `4gt`.
+
+**Sway:** giữ 36 → GUI thuần + mũi tên (focus), GUI+Shift + mũi tên (di chuyển window).
+
+**Linux compatibility notes:** Ctrl+C/Z trong terminal = interrupt/suspend · clipboard terminal = Ctrl+Shift+C/V · Ditto là Windows (Linux: copyq/gpaste) · EVKey shortcut cần ánh xạ bộ gõ Linux khi chuyển OS · Ctrl+W trong Neovim là window command · Alt+Tab/screenshot cần bind Sway.
+
+---
+
+## 6. Timing Lab & quy trình tinh chỉnh
+
+Mở `docs/trainer.html` → **⏱ Timing Lab**:
+- Quản lý timing profile (Original V4 · Current V5 đã flash · Urob Reference *tham khảo* · Experimental · Combo-only · HRM-only · Custom) — chọn profile chỉ mô tả cấu hình, không reprogram firmware.
+- Combo Test (Isolated/After Typing/Repeated), Rolling & Telex Test, HRM Test đủ 8 phím (cross-hand, same-hand — bilateral có thể chặn same-hand), English Typing, Workflow.
+- Advisor đề xuất theo bằng chứng (pass-rate/gap thật), đổi MỘT tham số mỗi lần thử, confidence low khi n<10.
+- Export JSON/CSV/Markdown/ZMK timing config (tên node thật, "review before applying").
+- ⚠️ Trainer chỉ đo host event timing — không suy luận được timeout/tapping-term thật từ 2 HID events; kết quả là xu hướng, không phải bằng chứng tuyệt đối.
+
+## 7. Nạp Firmware
+
+1. [nickcoutsos.github.io/keymap-editor](https://nickcoutsos.github.io/keymap-editor) — login GitHub, chọn repo, chỉnh đồ họa 4 layer; Save = commit + build tự động.
+2. Hoặc push thủ công → GitHub Actions build artifact `corne_left_studio` / `corne_right_studio`.
+3. Bootloader: bấm đúp RST vật lý, hoặc giữ L3 rồi combo **F12+Del** (0+11).
+4. Copy `.uf2` vào ổ `NICENANO` từng nửa (chi tiết [ERGONOMICS.md](ERGONOMICS.md)).
+5. **ZMK Studio:** nếu đã remap persistent, keymap trên thiết bị có thể đè layout sau flash — kiểm tra/reset trong Studio nếu cần.

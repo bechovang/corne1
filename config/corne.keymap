@@ -2,12 +2,13 @@
  * Copyright (c) 2020 The ZMK Contributors
  * SPDX-License-Identifier: MIT
  *
- * Corne 42-key Keymap tối ưu hóa cho Neovim + Tmux + Tiling WM (Sway/i3/Hyprland)
- * - Tích hợp Urob's Timeless Home Row Mods (GACS: GUI - Alt - Ctrl - Shift)
- * - Tách phím Repeat (&key_repeat), Caps Word (&caps_word)
- * - Combos gõ nhanh: JK -> ESC, DF -> TAB, FJ -> Caps Word
- * - 4 Layer: Base, Nav/Media, Sym/Code, Num/Func/BT
- * - Tương thích hoàn toàn với Nick Coutsos Keymap Editor & GitHub Actions
+ * Corne 42-key Keymap tối ưu hóa cho Neovim + Tmux + Sway/Linux
+ * - Urob's Timeless Home Row Mods (GACS bilateral, 2 nhóm timing 200/250ms)
+ * - 4 layer: Base (QWERTY) · L1 NAV-EDIT-WM · L2 SYMBOL · L3 NUM-FN-BT
+ * - Thumb 36/37 = Momentary thuần (&mo), không Hold-Tap / Tap Dance
+ * - L3: NUM Lock (&tog 3) + One-shot NUM (&sl 3) + 3 đường thoát an toàn
+ * - Macro <= >= · Screenshot Tap/Hold · Right Click (&mkp RCLK)
+ * - Tương thích ZMK v0.3, Keymap Editor & GitHub Actions
  */
 
 #include <behaviors.dtsi>
@@ -16,6 +17,7 @@
 #include <dt-bindings/zmk/modifiers.h>
 #include <dt-bindings/zmk/ext_power.h>
 #include <dt-bindings/zmk/outputs.h>
+#include <dt-bindings/zmk/pointing.h>
 
 /* Định nghĩa vị trí phím trên ma trận 42 phím của Corne để thiết lập Bilateral HRM */
 #define KEYS_L 0 1 2 3 4 5 12 13 14 15 16 17 24 25 26 27 28 29
@@ -30,7 +32,7 @@
             compatible = "zmk,behavior-hold-tap";
             #binding-cells = <2>;
             flavor = "balanced";
-            tapping-term-ms = <280>;
+            tapping-term-ms = <250>;
             quick-tap-ms = <175>;
             require-prior-idle-ms = <150>;
             bindings = <&kp>, <&kp>;
@@ -43,7 +45,7 @@
             compatible = "zmk,behavior-hold-tap";
             #binding-cells = <2>;
             flavor = "balanced";
-            tapping-term-ms = <280>;
+            tapping-term-ms = <250>;
             quick-tap-ms = <175>;
             require-prior-idle-ms = <150>;
             bindings = <&kp>, <&kp>;
@@ -56,7 +58,7 @@
             compatible = "zmk,behavior-hold-tap";
             #binding-cells = <2>;
             flavor = "balanced";
-            tapping-term-ms = <215>;
+            tapping-term-ms = <200>;
             quick-tap-ms = <175>;
             require-prior-idle-ms = <150>;
             bindings = <&kp>, <&kp>;
@@ -68,7 +70,7 @@
             compatible = "zmk,behavior-hold-tap";
             #binding-cells = <2>;
             flavor = "balanced";
-            tapping-term-ms = <215>;
+            tapping-term-ms = <200>;
             quick-tap-ms = <175>;
             require-prior-idle-ms = <150>;
             bindings = <&kp>, <&kp>;
@@ -76,15 +78,13 @@
             hold-trigger-on-release;
         };
 
-        /* Layer-Tap riêng cho Space: chống dính Layer khi gõ nhanh */
-        lt_spc: layer_tap_space {
+        /* Screenshot: Tap = Print Screen, Hold = GUI+Shift+S (Windows/Sway có thể remap) */
+        ht_screenshot: hold_tap_screenshot {
             compatible = "zmk,behavior-hold-tap";
             #binding-cells = <2>;
-            flavor = "tap-preferred";
-            tapping-term-ms = <185>;
-            quick-tap-ms = <150>;
-            require-prior-idle-ms = <100>;
-            bindings = <&mo>, <&kp>;
+            flavor = "hold-preferred";
+            tapping-term-ms = <220>;
+            bindings = <&kp>, <&kp>;
         };
 
         /* Custom Shift Keys: Shift + , = ! (morph cả Shift trái lẫn phải của HRM) */
@@ -103,170 +103,163 @@
             mods = <(MOD_LSFT|MOD_RSFT)>;
         };
 
-        /* Magic Caps: Tap = CapsWord, Hold = Layer 2 (SYMBOL) */
-        ht_cw: hold_tap_caps_word {
-            compatible = "zmk,behavior-hold-tap";
-            #binding-cells = <2>;
-            flavor = "balanced";
-            tapping-term-ms = <180>;
-            bindings = <&mo>, <&caps_word>;
+        /* Macro: gõ chuỗi "<=" (2 ký tự HID thường, không dùng Unicode ≤) */
+        macro_lte: macro_less_equal {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&macro_tap &kp LT &kp EQUAL>;
         };
 
-        /* Repeat: Tap = Key Repeat, Hold = Layer 1 (NAV-WM) */
-        ht_rep: hold_tap_repeat {
-            compatible = "zmk,behavior-hold-tap";
-            #binding-cells = <2>;
-            flavor = "balanced";
-            tapping-term-ms = <180>;
-            bindings = <&mo>, <&key_repeat>;
+        /* Macro: gõ chuỗi ">=" */
+        macro_gte: macro_greater_equal {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&macro_tap &kp GT &kp EQUAL>;
+        };
+
+        /* Space + Exit (L3 thumb 40): gửi 1 Space rồi trở về Base */
+        space_exit: space_exit_num {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&macro_tap &kp SPACE &to 0>;
+        };
+
+        /* Unlock an toàn: CHỈ tắt layer, không bao giờ khóa lại L3 khi đang muốn thoát
+           (tránh race giữa Sticky Layer &sl 3 quick-release và &tog 3) */
+        tog_off: toggle_layer_off_only {
+            compatible = "zmk,behavior-toggle-layer";
+            #binding-cells = <1>;
+            toggle-mode = "off";
         };
     };
 
-    /* Cấu hình Combos phím tắt tiện lợi */
+    /* Cấu hình Combos — Aggressive timing (V5) + layer isolation: 8 combo thường CHỈ ăn ở L0
+       (tránh J+K/K+L chặn số 45/56 trên NUM, C+V chặn Copy/Paste trên L1, F+J/Q+W đè shortcut L1/L3).
+       Ctrl+Backspace không còn combo: giữ 36 (L1) + Ctrl thuần (15) + Bksp (39). */
     combos {
         compatible = "zmk,combos";
 
         /* J + K = Escape (rất tự nhiên cho Neovim) */
         combo_esc {
-            timeout-ms = <35>;
+            timeout-ms = <18>;
             require-prior-idle-ms = <100>;
+            layers = <0>;
             key-positions = <19 20>; // J, K
             bindings = <&kp ESC>;
         };
 
-        /* K + L = Backspace (bigram "kl" ~0, giải phóng ngón cái phải)
-           RPIM 100ms: chặn kích hoạt nhầm khi cuộn Vim jkl; / tập gõ nhanh */
+        /* K + L = Backspace (bigram "kl" ~0; RPIM 100ms chống cuộn nhầm khi gõ jkl;) */
         combo_bksp {
-            timeout-ms = <35>;
+            timeout-ms = <18>;
             require-prior-idle-ms = <100>;
+            layers = <0>;
             key-positions = <20 21>; // K, L
             bindings = <&kp BSPC>;
         };
 
-        /* C + V = Tab */
-        combo_tab {
-            timeout-ms = <50>;
-            key-positions = <27 28>; // C, V
-            bindings = <&kp TAB>;
-        };
-
-        /* F + J = Caps Word (viết hoa CONSTANT_NAME không cần giữ Shift) */
-        combo_caps_word {
-            timeout-ms = <50>;
-            key-positions = <16 19>; // F, J
-            bindings = <&caps_word>;
-        };
-
-        /* Q + W = Tmux Prefix (Ctrl + B) bằng 1 tay trái */
-        combo_tmux {
-            timeout-ms = <50>;
-            key-positions = <1 2>; // Q, W
-            bindings = <&kp LC(B)>;
-        };
-
-        /* Bootloader: Tab + Bksp, CHỈ ở Layer 3 (an toàn nếu ZMK cũ bỏ qua thuộc tính layers) */
-        combo_bootloader {
-            timeout-ms = <150>;
-            layers = <3>;
-            key-positions = <0 11>; // Tab, Bksp
-            bindings = <&bootloader>;
-        };
-
-        /* L + ; = Delete (chord editing phía phải — RPIM 100ms chống cuộn nhầm như K+L) */
+        /* L + ; = Delete (áp út+út cần timeout rộng hơn trỏ/giữa) */
         combo_del {
-            timeout-ms = <35>;
+            timeout-ms = <25>;
             require-prior-idle-ms = <100>;
             layers = <0>;
             key-positions = <21 22>; // L, ;
             bindings = <&kp DEL>;
         };
 
-        /* U + O = Ctrl+Backspace (trỏ+áp út, bigram "uo" hiếm — xóa cả từ; LƯU Ý: tránh chord cùng ngón như I+K) */
-        combo_word_bksp {
-            timeout-ms = <45>;
-            layers = <0>;
-            key-positions = <7 9>; // U, O
-            bindings = <&kp LC(BSPC)>;
-        };
-
-        /* H + K = : (Neovim :w :q :%s — trỏ+giữa, bigram hk ≈ 0; H+J cùng ngón trỏ không chord được) */
+        /* H + K = : (Neovim :w :q :%s) */
         combo_colon {
-            timeout-ms = <45>;
+            timeout-ms = <25>;
             layers = <0>;
             key-positions = <18 20>; // H, K
             bindings = <&kp COLON>;
         };
 
-        /* M + , = - (flag CLI git commit -m / ls -la ngay Layer 0) */
+        /* M + , = - (flag CLI git commit -m / ls -la) */
         combo_dash {
-            timeout-ms = <45>;
+            timeout-ms = <18>;
             layers = <0>;
             key-positions = <31 32>; // M, ,
             bindings = <&kp MINUS>;
+        };
+
+        /* C + V = Tab */
+        combo_tab {
+            timeout-ms = <18>;
+            layers = <0>;
+            key-positions = <27 28>; // C, V
+            bindings = <&kp TAB>;
+        };
+
+        /* F + J = Caps Word (viết hoa CONSTANT_NAME không cần giữ Shift) */
+        combo_caps_word {
+            timeout-ms = <35>;
+            layers = <0>;
+            key-positions = <16 19>; // F, J
+            bindings = <&caps_word>;
+        };
+
+        /* Q + W = Tmux Prefix (Ctrl + B) bằng 1 tay trái */
+        combo_tmux {
+            timeout-ms = <25>;
+            layers = <0>;
+            key-positions = <1 2>; // Q, W
+            bindings = <&kp LC(B)>;
+        };
+
+        /* Bootloader: F12 + Del (vị trí vật lý 0 + 11), CHỈ ở Layer 3 */
+        combo_bootloader {
+            timeout-ms = <150>;
+            layers = <3>;
+            key-positions = <0 11>; // F12, Del
+            bindings = <&bootloader>;
         };
     };
 
     keymap {
         compatible = "zmk,keymap";
 
-        /* Layer 0: Base Layer (QWERTY + GACS Timeless HRM + Thumbs) */
+        /* Layer 0: Base Layer (QWERTY + GACS Timeless HRM + Thumbs thuần) */
         default_layer {
             display-name = "QWERTY";
             bindings = <
 &kp ESC         &kp Q        &kp W        &kp E         &kp R         &kp T          &kp Y        &kp U         &kp I         &kp O        &kp P           &kp DEL
-&kp LC(LSHIFT)   &hml LGUI A  &hml LALT S  &hml_f LCTRL D  &hml_f LSHFT F  &kp G          &kp H        &hmr_f RSHFT J  &hmr_f RCTRL K  &hmr RALT L  &hmr RGUI SEMI  &kp SQT
-&kp LC(Z)       &kp Z        &kp X        &kp C         &kp V         &kp B          &kp N        &kp M         &mm_bang      &mm_question &kp FSLH        &kp LG(V)
-                                          &ht_cw 1 0     &mo 2             &kp TAB        &key_repeat  &kp SPACE     &kp ENTER
+&kp LC(LSHIFT)  &hml LGUI A  &hml LALT S  &hml_f LCTRL D  &hml_f LSHFT F  &kp G          &kp H        &hmr_f RSHFT J  &hmr_f RCTRL K  &hmr RALT L  &hmr RGUI SEMI  &kp SQT
+&kp LC(SQT)     &kp Z        &kp X        &kp C         &kp V         &kp B          &kp N        &kp M         &mm_bang      &mm_question &kp FSLH        &kp K_APP
+                                          &mo 1         &mo 2         &kp TAB        &key_repeat  &kp SPACE     &kp ENTER
             >;
         };
 
-        /* Layer 1: Nav / Media / WM Layer (Dành riêng cho Sway/Vim/Tmux) */
+        /* Layer 1: NAV-EDIT-WM (giữ thumb 36 — điều hướng, chỉnh sửa, window manager) */
         nav_layer {
-            display-name = "NAV-WM";
+            display-name = "NAV-EDIT-WM";
             bindings = <
-&kp ESC         &kp LG(Q)    &kp LG(W)    &kp LG(E)     &kp LG(R)     &kp LG(T)      &kp HOME     &kp PG_DN     &kp PG_UP     &kp END      &kp PRINTSCREEN &kp DEL
-&kp LC(LSHIFT)   &kp LGUI     &kp LALT     &kp LCTRL     &kp LSHFT     &kp LC(B)      &kp LEFT     &kp DOWN      &kp UP        &kp RIGHT    &kp INS         &kp SQT
-&kp LC(Z)       &kp LC(Z)    &kp LC(X)    &kp LC(C)     &kp LC(V)     &kp C_VOL_UP   &kp C_MUTE   &kp LC(Z)     &kp LC(RS(LEFT)) &kp LC(RS(RIGHT)) &kp LA(TAB) &kp LG(V)
-                                          &none         &trans        &trans         &trans       &mo 3         &none
+&kp ESC         &kp LG(Q)    &kp LG(W)    &kp LG(E)     &kp LG(R)     &kp LG(T)      &kp HOME     &kp PG_DN     &kp PG_UP     &kp END      &ht_screenshot LG(LS(S)) PRINTSCREEN &kp DEL
+&kp LC(LSHIFT)  &kp LGUI     &kp LALT     &kp LCTRL     &kp LSHFT     &kp LC(B)      &kp LEFT     &kp DOWN      &kp UP        &kp RIGHT    &kp LC(W)       &kp LC(LS(T))
+&kp LC(Y)       &kp LC(Z)    &kp LC(X)    &kp LC(C)     &kp LC(V)     &kp LC(A)      &kp LC(PG_UP) &kp LC(PG_DN) &kp LC(LS(LEFT)) &kp LC(LS(RIGHT)) &kp LA(TAB) &mkp RCLK
+                                          &trans        &trans        &kp TAB        &kp BSPC     &kp SPACE     &kp ENTER
             >;
         };
 
-        /* Layer 2: Symbol Layer (Tối ưu cho luồng gõ code & bigram-friendly) */
+        /* Layer 2: SYMBOL (giữ thumb 37 — ký tự code, macro <= >=, cổng vào L3) */
         sym_layer {
             display-name = "SYMBOL";
             bindings = <
 &kp ESC         &kp EXCL     &kp AT       &kp HASH      &kp DLLR      &kp PRCNT      &kp CARET    &kp AMPS      &kp LBRC      &kp RBRC     &kp ASTRK       &kp DEL
-&kp LC(LSHIFT)   &kp UNDER    &kp TILDE    &kp BSLH      &kp PIPE      &kp PLUS       &kp MINUS    &kp EQUAL     &kp LBKT      &kp RBKT     &kp COLON       &kp SQT
-&kp LC(Z)       &kp GRAVE    &kp SEMI     &kp LT        &kp GT        &kp DQT        &trans       &trans        &kp LPAR      &kp RPAR     &kp QMARK       &trans
-                                          &none         &mo 3         &trans         &trans       &trans        &none
+&kp LC(LSHIFT)  &kp UNDER    &kp TILDE    &kp BSLH      &kp PIPE      &kp PLUS       &kp MINUS    &kp EQUAL     &kp LBKT      &kp RBKT     &kp COLON       &tog 3
+&sl 3           &kp GRAVE    &kp SEMI     &kp LT        &kp GT        &kp DQT        &macro_lte   &macro_gte    &kp LPAR      &kp RPAR     &kp QMARK       &kp SQT
+                                          &trans        &trans        &kp TAB        &key_repeat  &kp SPACE     &kp ENTER
             >;
         };
 
-        /* Layer 3: Num / Function / BLE (Numpad bên PHẢI — giữ L3: Tab/Enter thumb, Space+Bksp tri-layer, góc phải = khóa L3) */
+        /* Layer 3: NUM-FN-BT (NUM Lock qua &tog 3, One-shot qua &sl 3 — numpad dịch phải 1 cột) */
         media_layer {
-            display-name = "NUM-FN";
+            display-name = "NUM-FN-BT";
             bindings = <
-&kp F12         &kp F1       &kp F2       &kp F3        &kp F4        &kp F5         &kp N7       &kp N8        &kp N9        &kp PLUS     &kp ASTRK       &tog 3
-&sys_reset      &kp F6       &kp F7       &kp F8        &kp F9        &kp F10        &kp N4       &kp N5        &kp N6        &kp MINUS    &kp FSLH        &sys_reset
-&bt BT_CLR      &bt BT_SEL 0 &bt BT_SEL 1 &bt BT_SEL 2  &bt BT_SEL 3  &kp F11        &kp N1       &kp N2        &kp N3        &kp N0       &kp DOT         &kp EQUAL
-                                          &trans        &trans        &trans         &trans       &trans        &trans
+&kp F12         &kp F1       &kp F2       &kp F3        &kp F4        &kp F5         &kp PLUS     &kp N7        &kp N8        &kp N9       &kp ASTRK       &kp DEL
+&kp ESC         &kp F6       &kp F7       &kp F8        &kp F9        &kp F10        &kp MINUS    &kp N4        &kp N5        &kp N6       &kp FSLH        &tog_off 3
+&bt BT_CLR      &bt BT_SEL 0 &bt BT_SEL 1 &bt BT_SEL 2  &bt BT_SEL 3  &kp F11        &kp PRCNT    &kp N1        &kp N2        &kp N3       &kp EQUAL       &kp DOT
+                                          &to 0         &kp N0        &kp TAB        &kp BSPC     &space_exit   &kp ENTER
             >;
         };
     };
-
-    /* Tri-Layer: Giữ đồng thời L1 (36) + L2 (37) -> tự động bật L3 (NUM-FN) */
-    conditional_layers {
-        compatible = "zmk,conditional-layers";
-        tri_layer {
-            if-layers = <1 2>;
-            then-layer = <3>;
-        };
-    };
-};
-
-/* Thumb Layer-Tap (Tab, Enter, Bksp): 190ms balanced + quick-tap 150ms */
-&lt {
-    flavor = "balanced";
-    tapping-term-ms = <190>;
-    quick-tap-ms = <150>;
 };

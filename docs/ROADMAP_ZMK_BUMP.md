@@ -9,8 +9,8 @@
 |---|---|---|
 | Sentence Case (tự viết hoa đầu câu) | ❌ | ✅ qua module cộng đồng |
 | Autocorrect (sửa lỗi gõ) | ❌ | ✅ qua module (urob) |
-| Layer Lock chính thức | ❌ (module 3rd-party chưa tương thích) | ✅ |
-| Tri-layer | Node tự viết (đang dùng) | Native `&tri_layer` |
+| Layer Lock chính thức | ❌ (unlock L3 hiện dùng `tog_off` tự viết) | ✅ |
+| Tri-layer | ❌ (đã xóa — 4 layer momentary + Lock/One-shot) | Native `&tri_layer` (nếu cần tái sử dụng) |
 | Behaviors mới, fix BLE/pin nhiều năm | ❌ | ✅ |
 | Pointing device (trackball tương lai) | ❌ | ✅ |
 
@@ -33,7 +33,7 @@
 1. **`config/corne.conf`** — tên `CONFIG_*` có thể đổi/thanh lý giữa các bản Zephyr. Nguy hiểm âm thầm: option cũ bị bỏ qua **không báo lỗi** (RGB/sleep đột nhiên vô hiệu). Đối chiếu từng dòng với docs ZMK mới.
 2. **`config/corne.dtsi` + `corne.overlay`** — điểm rủi ro CAO NHẤT: OLED I2C, matrix GPIO, led_strip WS2812 (binding đổi từ SPI sang SPI-precomposed ở Zephyr mới), ext-power.
 3. **`config/corne.keymap`** — ít rủi ro nhất (keycode `MINUS`/`COLON`... đã đúng chuẩn ZMK hiện hành).
-4. **Combos/conditional_layers/mod-morph** — cú pháp ổn định nhiều năm, vẫn nên test.
+4. **Combos/mod-morph/macro/tog_off** — cú pháp ổn định nhiều năm, vẫn nên test.
 
 ## Quy trình (khi triển khai)
 
@@ -51,7 +51,7 @@ Bước 5: gõ 1-2 ngày xác nhận BLE/pin/OLED -> merge master, nạp bên c�
 - [ ] **Layer Lock**: thêm module `zmk-behavior-layer-lock` vào west.yml projects
 - [ ] **Sentence Case**: port module Getreuer / bản port cộng đồng
 - [ ] **Autocorrect**: module urob + dictionary (ăn ~vài chục KB flash)
-- [ ] **Tri-layer native**: thay node `conditional_layers` thủ công bằng `&tri_layer` (nếu muốn giải phóng 2 ô thumb L1/L2)
+- [ ] **Tri-layer native**: nếu muốn tái thêm L1+L2→L3, dùng `&tri_layer` native thay vì node `conditional_layers` (layout hiện tại không còn tri-layer)
 - [ ] **Extension**: nâng hiển thị HRM/mods (hiện là keycode tĩnh — phải đụng renderer bundle `key.labels`, không phải sửa DEMO_DATA)
 
 ## 📚 Tài liệu tham khảo bắt buộc

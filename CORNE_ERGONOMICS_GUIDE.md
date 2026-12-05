@@ -76,51 +76,39 @@ Trên bàn phím thông thường (ANSI/ISO 60%, 75%, Fullsize), ngón út là n
 
 Kiến trúc này đảm bảo nguyên tắc bất di bất dịch: **"Bàn tay không bao giờ rời hàng nghỉ"**, đồng thời tương thích 100% với tư duy terminal trong [[DevOps_Workflow_Misha_Obsidian]]:
 
-### 3.1. Layer 0 — Base (Gõ Chữ & Điều Khiển Trung Tâm)
-* **30 phím chữ chính:** Bố cục QWERTY chuẩn để giữ trọn vẹn phản xạ cơ bắp khi SSH vào server trần hoặc container mặc định.
-* **Home Row Mods:**
-  * **Tay trái:** `A` (Super/GUI) — `S` (Alt) — `D` (Ctrl) — `F` (Shift)
-  * **Tay phải:** `J` (Shift) — `K` (Ctrl) — `L` (Alt) — `;` (Super/GUI)
-* **Cụm ngón cái trái (Left Thumb):**
-  1. Phím ngoài: `&kp LGUI` (Super — điều khiển Tiling WM Sway, mở app, chuyển workspace)
-  2. Phím giữa: `&lt 1 TAB` (Bấm nhanh ra `Tab`, nhấn giữ mở **Layer 1 - Navigation & Numbers**)
-  3. Phím trong: `&mt LSHFT SPACE` (Bấm nhanh ra `Space`, nhấn giữ ra `Shift` — không bao giờ mỏi ngón út để viết hoa)
-* **Cụm ngón cái phải (Right Thumb):**
-  1. Phím trong: `&lt 2 RET` (Bấm nhanh ra `Enter`, nhấn giữ mở **Layer 2 - Code Symbols**)
-  2. Phím giữa: `&kp BSPC` (Xóa ký tự nhanh bằng ngón cái phải — xóa bỏ thói quen vươn ngón út lên góc cao)
-  3. Phím ngoài: `&lt 3 ESC` (Bấm nhanh ra `Escape` cho Neovim, nhấn giữ mở **Layer 3 - System/Bluetooth**)
-* **Combos (Phím chập hàng nghỉ):**
-  * `J + K` = `Escape` (Thoát Insert mode trong Neovim tức thì mà không nhúc nhích tay)
-  * `D + F` = `Tab` (Autocomplete trong Zsh / Neovim)
-  * `K + L` = `Backspace`
+### 3.1. Layer 0 — Base QWERTY (Gõ Chữ & Điều Khiển Trung Tâm)
+* **QWERTY chuẩn** để giữ trọn vẹn phản xạ cơ bắp khi SSH vào server trần hoặc container mặc định.
+* **Home Row Mods hai nhóm timing:**
+  * **Tay trái:** `A` (GUI, 250ms) — `S` (Alt, 250ms) — `D` (Ctrl, 200ms) — `F` (Shift, 200ms)
+  * **Tay phải:** `J` (Shift, 200ms) — `K` (Ctrl, 200ms) — `L` (Alt, 250ms) — `;` (GUI, 250ms)
+* **6 phím cột ngoài = tiện ích:** Esc · Ctrl+Shift (EVKey) · Ditto `Ctrl+'` · Del · `'` · **Menu** (`&kp K_APP` — Context Menu keyboard cho đối tượng đang focus; chuột phải thật ở L1-35 qua `&mkp RCLK`).
+* **Custom Shift (mod-morph):** `Shift + ,` = `!` và `Shift + .` = `?` — không với tay lên hàng số.
+* **Cụm 6 phím ngón cái:** trái = `L1` (mo) · `L2` (mo) · `Tab` — phải = `Repeat` · `Space` · `Enter`. Hai phím layer là **momentary thuần** (0ms trễ, không Hold-Tap).
+* **Combos (Phím chập hàng nghỉ):** `J+K` = Esc · `K+L` = Backspace · `C+V` = Tab · `F+J` = CapsWord · `Q+W` = Ctrl+B (Tmux prefix).
 
 ---
 
-### 3.2. Layer 1 — Navigation & Numpad (Điều Hướng Chuẩn Vim, Tmux & Window Manager)
-* **Bên tay phải (Vim Navigation chuẩn):**
-  * `H` = `Left (←)`
-  * `J` = `Down (↓)`
-  * `K` = `Up (↑)`
-  * `L` = `Right (→)`
-  * Hàng trên (`Y U I O`): `Home`, `Page Down`, `Page Up`, `End` — cuộn log trong `k9s`, đọc tài liệu `man`, di chuyển con trỏ trong terminal mượt mà.
-* **Bên tay trái (Numpad gọn gàng):**
-  * Cụm phím số `1 2 3 4 5 6 7 8 9 0` được gom thành khối tự nhiên, cho phép tay trái bấm chuyển workspace Sway (`Super + 1..9`) hoặc chuyển cửa sổ Tmux (`Ctrl + B` rồi số) cực nhanh bằng 1 tay.
+### 3.2. Layer 1 — NAV-EDIT-WM (Giữ thumb 36)
+* **Điều hướng Vim:** `←↓↑→` tại H J K L; `Home/PgDn/PgUp/End` hàng trên — cuộn log `k9s`, `man`, con trỏ terminal.
+* **Window Manager:** `Win+Q/W/E/R/T` hàng trên trái (Sway/i3); `Win/Alt/Ctrl/Shift` thuần hàng nghỉ trái để bấm kèm điều hướng không chờ tapping-term.
+* **Cụm EDIT:** Redo/Undo/Cut/Copy/Paste/Select All · `Sel←/Sel→` (Ctrl+Shift+←/→) · `Alt+Tab` (giữ Shift thuần để Alt+Shift+Tab).
+* **Tab management:** `×Tab` = Ctrl+W, `+Tab` = Ctrl+Shift+T, `Prev/Next` = Ctrl+PageUp/PageDown (browser + Excel worksheet).
+* **Screenshot** tap = PrtSc / hold = Win+Shift+S.
 
 ---
 
-### 3.3. Layer 2 — Code & DevOps Symbols (Ký tự YAML, Bash, Markdown, C++)
-Dành riêng cho việc viết code và cấu hình Kubernetes YAML, Dockerfile:
-* **Quy tắc đối xứng thông minh:**
-  * Dấu mở ngoặc `(`, `[`, `{`, `<` nằm gọn bên tay trái.
-  * Dấu đóng ngoặc `)`, `]`, `}`, `>` nằm đối xứng tuyệt đối bên tay phải.
-* **Các toán tử dòng lệnh và lập trình hay dùng:** `-`, `_`, `=`, `+`, `|`, `\`, `/`, `~`, `:` được đặt ngay dưới ngón trỏ và ngón giữa (2 ngón linh hoạt nhất), tách hoàn toàn khỏi ngón út.
+### 3.3. Layer 2 — SYMBOL (Giữ thumb 37)
+* **Ký tự code thân thiện bigram:** `_~\|+` hàng nghỉ trái; `-=` và `[]` hàng nghỉ phải; `{}` hàng trên phải; `()` hàng dưới phải — mở/đóng thẳng cột dọc.
+* **Macro `<=` (30) và `>=` (31):** 1 phím gửi 2 ký tự HID — gõ điều kiện so sánh chỉ 1 nhịp.
+* **Cổng vào L3:** `L3Lock` (23, `&tog 3`) và **One-shot L3** (24, `&sl 3` — dính cho 1 phím rồi tự về Base, dùng nhập count Vim `3dd` mượt nhất).
 
 ---
 
-### 3.4. Layer 3 — System, F-Keys & Bluetooth Safe Zone (Tầng Quản Trị Hệ Thống An Toàn)
-* Chứa đầy đủ hàng phím `F1` đến `F12`.
-* Các phím điều khiển media, âm lượng, độ sáng màn hình cho Sway.
-* **Khóa an toàn Bluetooth:** Chuyển toàn bộ các phím `&bt BT_SEL 0..4` và `&bt BT_CLR` về tầng này. Cách ly triệt để khỏi các phím gõ hàng ngày, chấm dứt hoàn toàn tai nạn "lỡ tay xóa sạch liên kết Bluetooth" khi đang gõ phím.
+### 3.4. Layer 3 — NUM-FN-BT (NUM Lock hoặc One-shot)
+* **Numpad bên phải dịch phải 1 cột:** trỏ = 7/4/1, giữa = 8/5/2, áp út = 9/6/3, **0 = thumb trái** — đúng hình dáng numpad thật.
+* **F1–F12 + Bluetooth safe zone:** `BT_SEL 0..3`, `BT_CLR` hoàn toàn cách ly khỏi Base — chấm dứt tai nạn "lỡ tay xóa Bluetooth".
+* **3 đường thoát an toàn:** Unlock (23, `&tog_off` — chỉ tắt, không bao giờ khóa lại), Cancel (36, `&to 0`), Space+Exit (40 — 1 Space rồi về Base). Tab/Enter/Bksp/Esc **không** tự thoát trong NUM Lock.
+* **Bootloader = combo F12 + Del** (vị trí 0+11), chỉ ăn ở Layer 3.
 
 ---
 
@@ -159,128 +147,12 @@ Trong ZMK, chỉ cần tinh chỉnh 3 tham số hành vi cốt lõi (`behavior`)
 
 ## 5. File Cấu Hình Hoàn Chỉnh: `config/corne.keymap`
 
-Dưới đây là mã nguồn ZMK hoàn chỉnh chuẩn cú pháp DeviceTree, tích hợp sẵn Home Row Mods, Combos, cụm ngón cái Mod-Tap và bảo vệ Bluetooth:
+Nguồn dữ liệu firmware chính là file **[config/corne.keymap](config/corne.keymap)** — đừng sao chép layout vào tài liệu khác (dễ lệch khi cập nhật). Nội dung chính của keymap hiện tại:
 
-```dts
-/*
- * Copyright (c) 2020 The ZMK Contributors
- * SPDX-License-Identifier: MIT
- * Custom Optimized Ergonomic Keymap for Corne (crkbd - 42 keys)
- * Designed for Linux, Sway, Neovim, Tmux & DevOps CLI Workflows
- */
-
-#include <behaviors.dtsi>
-#include <dt-bindings/zmk/bt.h>
-#include <dt-bindings/zmk/keys.h>
-
-/ {
-    behaviors {
-        // Home Row Mods tinh chỉnh chống trễ nhịp và chống misfire
-        hm_l: home_row_mods_left {
-            compatible = "zmk,behavior-hold-tap";
-            #binding-cells = <2>;
-            tapping-term-ms = <200>;
-            quick-tap-ms = <175>;
-            require-prior-idle-ms = <150>;
-            flavor = "balanced";
-            bindings = <&kp>, <&kp>;
-            hold-trigger-key-positions = <6 7 8 9 10 11 18 19 20 21 22 23 30 31 32 33 34 35 39 40 41>; // Nửa phải
-        };
-
-        hm_r: home_row_mods_right {
-            compatible = "zmk,behavior-hold-tap";
-            #binding-cells = <2>;
-            tapping-term-ms = <200>;
-            quick-tap-ms = <175>;
-            require-prior-idle-ms = <150>;
-            flavor = "balanced";
-            bindings = <&kp>, <&kp>;
-            hold-trigger-key-positions = <0 1 2 3 4 5 12 13 14 15 16 17 24 25 26 27 28 29 36 37 38>; // Nửa trái
-        };
-    };
-
-    combos {
-        compatible = "zmk,combos";
-
-        // J + K = Escape (Thoát Insert Mode Neovim tức thì)
-        combo_esc {
-            timeout-ms = <40>;
-            key-positions = <19 20>; // J, K
-            bindings = <&kp ESC>;
-        };
-
-        // D + F = Tab (Autocomplete)
-        combo_tab {
-            timeout-ms = <40>;
-            key-positions = <15 16>; // D, F
-            bindings = <&kp TAB>;
-        };
-
-        // K + L = Backspace
-        combo_bspc {
-            timeout-ms = <40>;
-            key-positions = <20 21>; // K, L
-            bindings = <&kp BSPC>;
-        };
-    };
-
-    keymap {
-        compatible = "zmk,keymap";
-
-        // =========================================================================
-        // LAYER 0: BASE (QWERTY + Home Row Mods + Cụm ngón cái đa năng)
-        // =========================================================================
-        default_layer {
-            display-name = "Base";
-            bindings = <
-&kp TAB    &kp Q           &kp W           &kp E            &kp R            &kp T        &kp Y       &kp U            &kp I            &kp O           &kp P              &kp BSPC
-&kp LCTRL  &hm_l LGUI A    &hm_l LALT S    &hm_l LCTRL D    &hm_l LSHFT F    &kp G        &kp H       &hm_r RSHFT J    &hm_r RCTRL K    &hm_r RALT L    &hm_r RGUI SEMI    &kp SQT
-&kp LSHFT  &kp Z           &kp X           &kp C            &kp V            &kp B        &kp N       &kp M            &kp COMMA        &kp DOT         &kp FSLH           &kp ESC
-                                           &kp LGUI         &lt 1 TAB        &mt LSHFT SPACE  &lt 2 RET   &kp BSPC         &lt 3 ESC
-            >;
-        };
-
-        // =========================================================================
-        // LAYER 1: NAVIGATION & NUMBERS (Vim Nav tay phải, Numpad tay trái)
-        // =========================================================================
-        nav_num_layer {
-            display-name = "NavNum";
-            bindings = <
-&trans     &kp N1          &kp N2          &kp N3           &kp N4           &kp N5       &kp N6      &kp N7           &kp N8           &kp N9          &kp N0             &kp DEL
-&trans     &kp LGUI        &kp LALT        &kp LCTRL        &kp LSHFT        &none        &kp LEFT    &kp DOWN         &kp UP           &kp RIGHT       &none              &none
-&trans     &none           &none           &none            &none            &none        &kp HOME    &kp PG_DN        &kp PG_UP        &kp END         &none              &none
-                                           &trans           &trans           &trans       &trans      &trans           &trans
-            >;
-        };
-
-        // =========================================================================
-        // LAYER 2: CODE SYMBOLS (Ngoặc đối xứng, toán tử lập trình & YAML)
-        // =========================================================================
-        sym_layer {
-            display-name = "Symbols";
-            bindings = <
-&trans     &kp EXCL        &kp AT          &kp HASH         &kp DLLR         &kp PRCNT    &kp CARET   &kp AMPS         &kp ASTRK        &kp LPAR        &kp RPAR           &trans
-&trans     &kp PLUS        &kp MINUS       &kp EQUAL        &kp UNDER        &kp GRAVE    &kp LBKT    &kp RBKT         &kp LBRC         &kp RBRC        &kp BSLH           &kp PIPE
-&trans     &none           &none           &none            &none            &kp TILDE    &kp LT      &kp GT           &kp COLON        &kp QMARK       &none              &trans
-                                           &trans           &trans           &trans       &trans      &trans           &trans
-            >;
-        };
-
-        // =========================================================================
-        // LAYER 3: SYSTEM, F-KEYS & BLUETOOTH SAFE ZONE
-        // =========================================================================
-        sys_layer {
-            display-name = "System";
-            bindings = <
-&none        &kp F1        &kp F2          &kp F3           &kp F4           &kp F5       &kp F6      &kp F7           &kp F8           &kp F9          &kp F10            &kp F11
-&bt BT_CLR   &bt BT_SEL 0  &bt BT_SEL 1    &bt BT_SEL 2     &bt BT_SEL 3     &bt BT_SEL 4 &none       &kp C_VOL_DN     &kp C_MUTE       &kp C_VOL_UP    &none              &kp F12
-&none        &none         &none           &none            &none            &none        &none       &kp C_BRI_DN     &none            &kp C_BRI_UP    &none              &none
-                                           &trans           &trans           &trans       &trans      &trans           &trans
-            >;
-        };
-    };
-};
-```
+* **Behaviors:** `hml`/`hmr` (HRM 250ms GUI/Alt), `hml_f`/`hmr_f` (HRM 200ms Ctrl/Shift) bilateral + `hold-trigger-on-release`; `mm_bang`/`mm_question` (custom shift `!` `?`); `ht_screenshot` (tap PrtSc / hold Win+Shift+S); `macro_lte`/`macro_gte` (gửi `<=` `>=`); `space_exit` (1 Space rồi `&to 0`); `tog_off` (chỉ tắt layer — unlock an toàn cho cả NUM Lock và One-shot).
+* **4 layer:** QWERTY · NAV-EDIT-WM (giữ 36) · SYMBOL (giữ 37) · NUM-FN-BT (L3Lock/One-shot) — sơ đồ đầy đủ xem `docs/KEYMAP_GUIDE.md` và `docs/layout_cheatsheet.html`.
+* **Combos (V5 aggressive):** J+K 18ms · K+L 18ms · L+; 25ms · H+K 25ms · M+, 18ms · C+V 18ms · F+J 35ms · Q+W 25ms — 8 combo thường `layers = <0>`; Bootloader F12+Del 150ms chỉ L3. U+O đã xóa (dùng L1: Ctrl 15 + Bksp 39).
+* **Cấu hình hỗ trợ:** `CONFIG_ZMK_POINTING=y` trong `corne.conf` cho `&mkp RCLK`.
 
 ---
 
@@ -297,9 +169,10 @@ Theo triết lý *"Học fundamentals trước, không nhảy cóc"* từ tài l
 
 ### Tuần 2: Ứng dụng Home Row Mods vào Tmux & Sway
 * Tập thói quen dùng tổ hợp phím mà không rời ngón tay khỏi hàng nghỉ:
-  * `Ctrl + B` (Tmux prefix): Giữ ngón giữa trái (`D`) + bấm `B`.
-  * `Super + 1..9` (Chuyển workspace Sway): Giữ ngón út trái (`A`) + bấm số ở cụm ngón cái/Layer 1.
+  * `Ctrl + B` (Tmux prefix): Giữ ngón giữa trái (`D` = Ctrl) + bấm `B` — hoặc combo `Q + W` ngay trên Base.
+  * Sway: giữ thumb 36 (L1) rồi dùng `Win` thuần + mũi tên để chuyển focus, `Win+Shift` + mũi tên để di chuyển cửa sổ.
   * `J + K`: Bấm đồng thời để nhảy ngay về Normal mode trong Neovim.
+  * Nhập count Vim (`3dd`, `5yy`): giữ 37 → tap 24 (One-shot L3) → nhả → tap số 3 → tự về Base rồi gõ `dd`.
 
 ### Tuần 3: Tăng tốc gõ cú pháp Code & Markdown
 * Luyện gõ code trên [typing.io](https://typing.io) để ngón tay làm quen với các cặp ngoặc `()`, `[]`, `{}` và toán tử `=`, `+`, `-` ở Layer 2.

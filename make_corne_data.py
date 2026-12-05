@@ -1,21 +1,27 @@
+# -*- coding: utf-8 -*-
+"""Sinh corne_standalone_data.json từ layout Corne 42-key 4 layer (đồng bộ config/corne.keymap).
+
+LƯU Ý: ZMK behavior không tương đương 1-1 QMK keycode. Dữ liệu này là APPROXIMATION
+cho visualizer/practice, không phải VIA remap tương thích firmware:
+  - HRM (hml/hmr/hml_f/hmr_f)          -> mod-tap QMK (LGUI_T...)
+  - key_repeat                          -> QK_REPEAT 0x7C79 (Rep)
+  - caps_word (combo F+J)               -> QK_CAPS_WORD 0x7C73
+  - &mo n                               -> MO(n) 0x522n
+  - &to n                               -> TO(n) 0x510n... dùng 0x5000|n
+  - &tog 3 / &tog_off 3                 -> TG(3) 0x6003 (approx: cả hai là "toggle")
+  - &sl 3                               -> OSL(3) 0x5283
+  - &mkp RCLK                           -> KC_BTN2 0xD2 (label M2)
+  - macro_lte / macro_gte               -> KC_LABK/KC_RABK (hiển thị ký tự đầu; macro gửi <= >=)
+  - bt BT_CLR / BT_SEL n                -> KC_TRNS (không có keycode tương đương)
+  - space_exit                          -> KC_SPC (hiển thị Space+ thoát; macro gửi Space rồi &to 0)
+  - ht_screenshot                       -> KC_PSCR (tap = PrtSc; hold = GUI+Shift+S)
+"""
 import json
 
 with open('corne_definition.json', 'r') as f:
     def_data = json.load(f)
 
-# ===== Keymap 34-key + 6 macro (commit 94f7120) =====
-# Left half:
-# Row 0: 0,0 (ESC), 0,1 (Q), 0,2 (W), 0,3 (E), 0,4 (R), 0,5 (T)
-# Row 1: 1,0 (CTRL+SHIFT), 1,1 (A/GUI), 1,2 (S/ALT), 1,3 (D/CTRL), 1,4 (F/SHFT), 1,5 (G)
-# Row 2: 2,0 (REPEAT), 2,1 (Z), 2,2 (X), 2,3 (C), 2,4 (V), 2,5 (B)
-# Row 3 thumbs: 3,3 (none), 3,4 (SP/L1), 3,5 (TAB/L3)
-# Right half (reversed):
-# Row 4: 4,0 (DEL), 4,1 (P), 4,2 (O), 4,3 (I), 4,4 (U), 4,5 (Y)
-# Row 5: 5,0 ('), 5,1 (;), 5,2 (L), 5,3 (K), 5,4 (J), 5,5 (H)
-# Row 6: 6,0 (WIN+V), 6,1 (/), 6,2 (.), 6,3 (,), 6,4 (M), 6,5 (N)
-# Row 7 thumbs: 7,3 (ENT/L3), 7,4 (BSP/L2), 7,5 (none)
-
-# QMK keycodes
+# ===== QMK keycode (chỉ dùng cho visualizer — KHÔNG phải firmware) =====
 KC_NO = 0; KC_TRNS = 1
 KC_ESC = 41; KC_TAB = 43; KC_BSPC = 42; KC_DEL = 76; KC_ENT = 40; KC_SPC = 44
 KC_Q = 20; KC_W = 26; KC_E = 8; KC_R = 21; KC_T = 23; KC_Y = 28; KC_U = 24
@@ -36,94 +42,103 @@ KC_1, KC_2, KC_3, KC_4, KC_5 = 30, 31, 32, 33, 34
 KC_6, KC_7, KC_8, KC_9, KC_0 = 35, 36, 37, 38, 39
 KC_HOME = 78; KC_END = 77; KC_PGUP = 82; KC_PGDN = 81; KC_PSCR = 70; KC_INS = 73
 KC_LEFT = 80; KC_DOWN = 81; KC_UP = 82; KC_RIGHT = 79
-KC_MPRV = 115; KC_MPLY = 114; KC_MNXT = 113; KC_VOLD = 129; KC_VOLUP = 130; KC_MUTE = 131
-MO1 = 0x5221; MO3 = 0x5223
+KC_BTN2 = 0xD2  # mouse right, L1 pos35 (&mkp RCLK)
+KC_APP = 0x65   # Application/Context Menu keyboard key, L0 pos35 (&kp K_APP)
 
-def make_8x6_layer(left_rows, left_thumbs, right_rows, right_thumbs):
-    m = [[0]*6 for _ in range(8)]
-    for r in range(3):
-        for c in range(6):
-            m[r][c] = left_rows[r][c]
-    m[3][3] = left_thumbs[0]
-    m[3][4] = left_thumbs[1]
-    m[3][5] = left_thumbs[2]
-    for r in range(3):
-        for c in range(6):
-            m[4+r][c] = right_rows[r][c]
-    m[7][3] = right_thumbs[0]
-    m[7][5] = right_thumbs[1]  # 7,5 inner
-    m[7][4] = right_thumbs[2]  # 7,4 outer
+# Helpers: encoding QMK dạng decode() trong extension hiểu được
+def MT(mods, base):        # mod-tap (approx HRM)
+    return 0x2000 | (mods << 8) | base
+def MODC(mods, base):      # mod + key (LC(...), LG(...), LA(...), LS(...))
+    return 0x8000 | (mods << 8) | base
+MOD_LCTL, MOD_LSFT, MOD_LALT, MOD_LGUI = 0x01, 0x02, 0x04, 0x08
+def MO(n): return 0x5220 | n
+def TO(n): return 0x5000 | n
+def TG(n): return 0x6000 | n     # approx &tog 3 / &tog_off 3
+def OSL(n): return 0x5280 | n    # approx &sl 3
+QK_REPEAT = 0x7C79               # approx &key_repeat
+QK_CAPS_WORD = 0x7C73            # combo F+J
+
+LC = lambda b: MODC(MOD_LCTL, b)
+LG = lambda b: MODC(MOD_LGUI, b)
+LCA = lambda b: MODC(MOD_LALT, b)
+LS_ = lambda b: MODC(MOD_LSFT, b)
+LCS = lambda b: MODC(MOD_LCTL | MOD_LSFT, b)
+LGS = lambda b: MODC(MOD_LGUI | MOD_LSFT, b)
+
+# ===== Layout theo config/corne.keymap — flat 42 positions 0..41 mỗi layer =====
+# Row1: 00-11, Row2: 12-23, Row3: 24-35, Thumbs: 36-41
+L0 = [
+    KC_ESC, KC_Q, KC_W, KC_E, KC_R, KC_T,             KC_Y, KC_U, KC_I, KC_O, KC_P, KC_DEL,
+    LC(KC_LSHIFT), MT(MOD_LGUI, KC_A), MT(MOD_LALT, KC_S), MT(MOD_LCTL, KC_D), MT(MOD_LSFT, KC_F), KC_G,
+                                                      KC_H, MT(MOD_LSFT, KC_J), MT(MOD_LCTL, KC_K), MT(MOD_LALT, KC_L), MT(MOD_LGUI, KC_SCLN), KC_QUOT,
+    LC(KC_QUOT), KC_Z, KC_X, KC_C, KC_V, KC_B,        KC_N, KC_M, KC_EXLM, 0x0237, KC_SLSH, KC_APP,
+    MO(1), MO(2), KC_TAB, QK_REPEAT, KC_SPC, KC_ENT,
+]
+# (32: mod-morph ,->! => EXLM; 33: .->? => QMARK 0x0237)
+L0[32] = KC_EXLM
+L0[33] = 0x0237  # KC_QUES (shifted dot)
+
+L1 = [
+    KC_ESC, LG(KC_Q), LG(KC_W), LG(KC_E), LG(KC_R), LG(KC_T),
+                                                      KC_HOME, KC_PGDN, KC_PGUP, KC_END, KC_PSCR, KC_DEL,
+    LC(KC_LSHIFT), KC_LGUI, KC_LALT, KC_LCTRL, KC_LSHIFT, LC(KC_B),
+                                                      KC_LEFT, KC_DOWN, KC_UP, KC_RIGHT, LC(KC_W), LCS(KC_T),
+    LC(KC_Y), LC(KC_Z), LC(KC_X), LC(KC_C), LC(KC_V), LC(KC_A),
+                                                      LC(KC_PGUP), LC(KC_PGDN), LCS(KC_LEFT), LCS(KC_RIGHT), LCA(KC_TAB), KC_BTN2,
+    KC_TRNS, KC_TRNS, KC_TAB, KC_BSPC, KC_SPC, KC_ENT,
+]
+L1[10] = KC_PSCR  # ht_screenshot: tap = PrtSc, hold = GUI+Shift+S (approx)
+
+L2 = [
+    KC_ESC, KC_EXLM, KC_AT, KC_HASH, KC_DLR, KC_PERC, KC_CIRC, KC_AMPR, KC_LCBR, KC_RCBR, KC_ASTR, KC_DEL,
+    LC(KC_LSHIFT), KC_UNDS, KC_TILD, KC_BSLS, KC_PIPE, KC_PLUS,
+                                                      KC_MINS, KC_EQL, KC_LBKT, KC_RBKT, KC_COLN, TG(3),
+    OSL(3), KC_GRV, KC_SCLN, KC_LABK, KC_RABK, KC_DQT, KC_LABK, KC_RABK, KC_LPRN, KC_RPRN, 0x0237, KC_QUOT,
+    KC_TRNS, KC_TRNS, KC_TAB, QK_REPEAT, KC_SPC, KC_ENT,
+]
+# 30/31 là macro <= / >= — hiển thị ký tự đầu (macro gửi 2 ký tự)
+L2[30] = KC_LABK
+L2[31] = KC_RABK
+L2[34] = 0x0237  # ?
+
+L3 = [
+    KC_F12, KC_F1, KC_F2, KC_F3, KC_F4, KC_F5,       KC_PLUS, KC_7, KC_8, KC_9, KC_ASTR, KC_DEL,
+    KC_ESC, KC_F6, KC_F7, KC_F8, KC_F9, KC_F10,      KC_MINS, KC_4, KC_5, KC_6, KC_SLSH, TG(3),
+    KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_F11,  # 24-28 = BT (không keycode tương đương)
+                                                      KC_PERC, KC_1, KC_2, KC_3, KC_EQL, KC_DOT,
+    TO(0), KC_0, KC_TAB, KC_BSPC, KC_SPC, KC_ENT,     # 40 = space_exit (approx)
+]
+
+LAYERS = [L0, L1, L2, L3]
+for layer in LAYERS:
+    assert len(layer) == 42, f"Layer phải có 42 positions, thấy {len(layer)}"
+
+# ===== Chuyển 42 positions -> ma trận 8x6 (nửa phải đảo cột) =====
+POS_TO_MATRIX = {}
+for c in range(6):
+    POS_TO_MATRIX[c] = (0, c)
+    POS_TO_MATRIX[12 + c] = (1, c)
+    POS_TO_MATRIX[24 + c] = (2, c)
+    POS_TO_MATRIX[6 + c] = (4, 5 - c)
+    POS_TO_MATRIX[18 + c] = (5, 5 - c)
+    POS_TO_MATRIX[30 + c] = (6, 5 - c)
+POS_TO_MATRIX[36] = (3, 3)
+POS_TO_MATRIX[37] = (3, 4)
+POS_TO_MATRIX[38] = (3, 5)
+POS_TO_MATRIX[39] = (7, 3)
+POS_TO_MATRIX[40] = (7, 4)
+POS_TO_MATRIX[41] = (7, 5)
+
+def make_8x6(layer):
+    m = [[KC_NO] * 6 for _ in range(8)]
+    for pos, (r, c) in POS_TO_MATRIX.items():
+        m[r][c] = layer[pos]
     return m
 
-# ===== Layer 0: QWERTY (34-key + 6 macro cột ngoài) =====
-l0_left = [
-    [KC_ESC, KC_Q, KC_W, KC_E, KC_R, KC_T],
-    [KC_LCTRL, KC_A, KC_S, KC_D, KC_F, KC_G],      # 1,0 = macro Ctrl+Shift (hiển thị Ctrl)
-    [KC_TRNS, KC_Z, KC_X, KC_C, KC_V, KC_B]        # 2,0 = macro Repeat
-]
-l0_left_thumb = [KC_NO, KC_SPC, KC_TAB]            # none, SP/L1, TAB/L3
-
-l0_right = [
-    [KC_DEL, KC_P, KC_O, KC_I, KC_U, KC_Y],        # 4,0 = macro Del
-    [KC_QUOT, KC_SCLN, KC_L, KC_K, KC_J, KC_H],    # 5,0 = macro '
-    [KC_V, KC_SLSH, KC_DOT, KC_COMM, KC_M, KC_N]   # 6,0 = macro Win+V (hiển thị V)
-]
-l0_right_thumb = [KC_ENT, KC_NO, KC_BSPC]          # ENT/L3, none, BSP/L2
-
-# ===== Layer 1: NAV-WM (macro cột ngoài giữ nguyên) =====
-l1_left = [
-    [KC_ESC, KC_Q, KC_W, KC_E, KC_R, KC_T],        # Win+Q.. hiển thị chữ
-    [KC_LCTRL, KC_LGUI, KC_LALT, KC_LCTRL, KC_LSHIFT, KC_B],
-    [KC_TRNS, KC_MPRV, KC_MPLY, KC_MNXT, KC_VOLD, KC_VOLUP]
-]
-l1_left_thumb = [KC_NO, KC_TRNS, KC_TRNS]
-
-l1_right = [
-    [KC_DEL, KC_PSCR, KC_END, KC_PGUP, KC_PGDN, KC_HOME],
-    [KC_QUOT, KC_INS, KC_RIGHT, KC_UP, KC_DOWN, KC_LEFT],
-    [KC_V, KC_TAB, KC_TAB, KC_MUTE, KC_RIGHT, KC_LEFT]  # Alt+Tab/Alt+ShTab hiển thị TAB
-]
-l1_right_thumb = [KC_TRNS, KC_NO, MO3]
-
-# ===== Layer 2: SYMBOL =====
-l2_left = [
-    [KC_ESC, KC_EXLM, KC_AT, KC_HASH, KC_DLR, KC_PERC],
-    [KC_LCTRL, KC_UNDS, KC_TILD, KC_BSLS, KC_PIPE, KC_PLUS],
-    [KC_TRNS, KC_GRV, KC_SCLN, KC_LABK, KC_RABK, KC_DQT]
-]
-l2_left_thumb = [KC_NO, KC_TRNS, KC_TRNS]
-
-l2_right = [
-    [KC_DEL, KC_ASTR, KC_RCBR, KC_LCBR, KC_AMPR, KC_CIRC],
-    [KC_QUOT, KC_COLN, KC_RBKT, KC_LBKT, KC_EQL, KC_MINS],
-    [KC_V, KC_TRNS, KC_RPRN, KC_LPRN, KC_TRNS, KC_TRNS]
-]
-l2_right_thumb = [KC_TRNS, KC_NO, KC_BSPC]
-
-# ===== Layer 3: NUM-FN (tri-layer / TAB / ENTER hold) =====
-l3_left = [
-    [KC_F12, KC_F1, KC_F2, KC_F3, KC_F4, KC_F5],
-    [KC_TRNS, KC_F6, KC_F7, KC_F8, KC_F9, KC_F10],
-    [KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_F11]
-]
-l3_left_thumb = [KC_NO, KC_TRNS, KC_TRNS]
-
-l3_right = [
-    [KC_ESC, KC_ASTR, KC_PLUS, KC_9, KC_8, KC_7],
-    [KC_TRNS, KC_SLSH, KC_MINS, KC_6, KC_5, KC_4],
-    [KC_EQL, KC_DOT, KC_0, KC_3, KC_2, KC_1]
-]
-l3_right_thumb = [KC_TRNS, KC_NO, KC_TRNS]
-
-keymap_3d = [
-    make_8x6_layer(l0_left, l0_left_thumb, l0_right, l0_right_thumb),
-    make_8x6_layer(l1_left, l1_left_thumb, l1_right, l1_right_thumb),
-    make_8x6_layer(l2_left, l2_left_thumb, l2_right, l2_right_thumb),
-    make_8x6_layer(l3_left, l3_left_thumb, l3_right, l3_right_thumb)
-]
+keymap_3d = [make_8x6(layer) for layer in LAYERS]
 
 corne_demo = {
-    'name': 'Corne Keyboard 34-key',
+    'name': 'Corne Keyboard 42-key',
     'uid': 'corne-zmk-demo',
     'definition': def_data,
     'keymap': keymap_3d,
@@ -131,10 +146,33 @@ corne_demo = {
     'encoders': {},
     'settings': {},
     'tapDances': [],
-    'layoutOptionsValue': 0
+    'layoutOptionsValue': 0,
+    'notes': ('Approximation QMK keycodes của ZMK keymap v4 (2 momentary thumbs + L3 Lock/One-shot). '
+              'HRM=mod-tap, Repeat=0x7C79, &tog/&tog_off=TG(3), &sl=OSL(3), RCLK=BTN2, '
+              'macro <=/>= hiển thị ký tự đầu, BT & space_exit không có keycode tương đương. '
+              'V5: L0-35 = K_APP (0x65 Menu), L1-35 = BTN2; combo aggressive 18-35ms layers=<0>; HRM 250/200ms.'),
 }
 
 with open('corne_standalone_data.json', 'w') as f:
     json.dump(corne_demo, f, indent=2)
 
-print('Updated corne_standalone_data.json — 4 layers, 34-key + 6 macro!')
+print('Updated corne_standalone_data.json — 4 layers x 42 keys (Corne 42-key, ZMK v4 layout)!')
+
+# ===== corne_via_layout.json: VIA-style backup (4 layers, 42 positions/layer) =====
+def hexstr(n):
+    return f"0x{n:04X}"
+
+via_layers = [[hexstr(kc) for kc in layer] for layer in LAYERS]
+via = {
+    "name": "Corne Keyboard",
+    "vendorProductId": 0,
+    "macros": [],
+    "layers": via_layers,
+    "metadata": {
+        "warning": "Dữ liệu visualizer/approximation — ZMK behavior (HRM, Repeat, tog_off, macro <= >=, BT, space_exit) không có keycode VIA tương đương chính xác.",
+    },
+}
+with open('config/corne_via_layout.json', 'w') as f:
+    json.dump(via, f, indent=2)
+
+print('Updated config/corne_via_layout.json — 4 layers x 42 positions!')

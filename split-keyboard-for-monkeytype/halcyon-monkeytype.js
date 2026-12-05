@@ -2638,7 +2638,7 @@ const { computeFingers, HandsView } = __m7;
 
 
 const DEMO_DATA = {
-  "name": "Corne Keyboard 34-key",
+  "name": "Corne Keyboard 42-key",
   "uid": "corne-zmk-demo",
   "definition": {
     "name": "Crkbd",
@@ -2881,15 +2881,15 @@ const DEMO_DATA = {
         23
       ],
       [
-        224,
-        4,
-        22,
-        7,
-        9,
+        33249,
+        10244,
+        9238,
+        8455,
+        8713,
         10
       ],
       [
-        1,
+        33076,
         29,
         27,
         6,
@@ -2900,8 +2900,8 @@ const DEMO_DATA = {
         0,
         0,
         0,
-        0,
-        44,
+        21025,
+        21026,
         43
       ],
       [
@@ -2914,17 +2914,17 @@ const DEMO_DATA = {
       ],
       [
         52,
-        51,
-        15,
-        14,
-        13,
+        10291,
+        9231,
+        8462,
+        8717,
         11
       ],
       [
-        25,
+        101,
         56,
-        55,
-        54,
+        567,
+        542,
         16,
         17
       ],
@@ -2932,43 +2932,43 @@ const DEMO_DATA = {
         0,
         0,
         0,
-        40,
-        42,
-        0
+        31865,
+        44,
+        40
       ]
     ],
     [
       [
         41,
-        20,
-        26,
-        8,
-        21,
-        23
+        34836,
+        34842,
+        34824,
+        34837,
+        34839
       ],
       [
-        224,
+        33249,
         227,
         226,
         224,
         225,
-        5
+        33029
       ],
       [
-        1,
-        115,
-        114,
-        113,
-        129,
-        130
+        33052,
+        33053,
+        33051,
+        33030,
+        33049,
+        33028
       ],
       [
         0,
         0,
         0,
-        0,
         1,
-        1
+        1,
+        43
       ],
       [
         76,
@@ -2979,28 +2979,28 @@ const DEMO_DATA = {
         78
       ],
       [
-        52,
-        73,
+        33559,
+        33050,
         79,
         82,
         81,
         80
       ],
       [
-        25,
-        43,
-        43,
-        131,
-        79,
-        80
+        210,
+        33835,
+        33615,
+        33616,
+        33105,
+        33106
       ],
       [
         0,
         0,
         0,
-        1,
-        21027,
-        0
+        42,
+        44,
+        40
       ]
     ],
     [
@@ -3013,7 +3013,7 @@ const DEMO_DATA = {
         546
       ],
       [
-        224,
+        33249,
         557,
         565,
         49,
@@ -3021,7 +3021,7 @@ const DEMO_DATA = {
         558
       ],
       [
-        1,
+        21123,
         53,
         51,
         566,
@@ -3032,9 +3032,9 @@ const DEMO_DATA = {
         0,
         0,
         0,
-        0,
         1,
-        1
+        1,
+        43
       ],
       [
         76,
@@ -3045,7 +3045,7 @@ const DEMO_DATA = {
         547
       ],
       [
-        52,
+        24579,
         563,
         48,
         47,
@@ -3053,20 +3053,20 @@ const DEMO_DATA = {
         45
       ],
       [
-        25,
-        1,
+        52,
+        567,
         551,
         550,
-        1,
-        1
+        567,
+        566
       ],
       [
         0,
         0,
         0,
-        1,
-        42,
-        0
+        31865,
+        44,
+        40
       ]
     ],
     [
@@ -3079,7 +3079,7 @@ const DEMO_DATA = {
         62
       ],
       [
-        1,
+        41,
         63,
         64,
         65,
@@ -3098,41 +3098,41 @@ const DEMO_DATA = {
         0,
         0,
         0,
-        0,
-        1,
-        1
+        20480,
+        39,
+        43
       ],
       [
-        41,
+        76,
         549,
-        558,
         38,
         37,
-        36
+        36,
+        558
       ],
       [
-        1,
+        24579,
         56,
-        45,
         35,
         34,
-        33
+        33,
+        45
       ],
       [
-        46,
         55,
-        39,
+        46,
         32,
         31,
-        30
+        30,
+        546
       ],
       [
         0,
         0,
         0,
-        1,
-        1,
-        0
+        42,
+        44,
+        40
       ]
     ]
   ],
@@ -3140,7 +3140,8 @@ const DEMO_DATA = {
   "encoders": {},
   "settings": {},
   "tapDances": [],
-  "layoutOptionsValue": 0
+  "layoutOptionsValue": 0,
+  "notes": "Approximation QMK keycodes c\u1ee7a ZMK keymap v4 (2 momentary thumbs + L3 Lock/One-shot). HRM=mod-tap, Repeat=0x7C79, &tog/&tog_off=TG(3), &sl=OSL(3), RCLK=BTN2, macro <=/>= hi\u1ec3n th\u1ecb k\u00fd t\u1ef1 \u0111\u1ea7u, BT & space_exit kh\u00f4ng c\u00f3 keycode t\u01b0\u01a1ng \u0111\u01b0\u01a1ng. V5: L0-35 = K_APP (0x65 Menu), L1-35 = BTN2; combo aggressive 18-35ms layers=<0>; HRM 250/200ms."
 };
 const CSS_TEXT = "/* Split Keyboard for monkeytype — uses monkeytype's theme variables so it follows every theme.\n   Key look follows monkeytype's keymap (Keymap.tsx, GPL-3.0): sub-alt keys, sub legends,\n   main-colored next key, 250 ms main/error flash, bg-colored homing bars. */\n\n.hmt {\n  --hmt-scale: 1;\n  --hmt-main: var(--main-color, #e2b714);\n  --hmt-bg: var(--bg-color, #323437);\n  --hmt-sub: var(--sub-color, #646669);\n  --hmt-subalt: var(--sub-alt-color, #2c2e31);\n  --hmt-text: var(--text-color, #d1d0c5);\n  --hmt-error: var(--error-color, #ca4754);\n  width: min(100%, calc(720px * var(--hmt-scale)));\n  margin: 1.6rem auto 0;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  gap: 0.6rem;\n  font-family: var(--font, \"Roboto Mono\", monospace);\n  color: var(--hmt-sub);\n  user-select: none;\n}\n\n.hmt [hidden] { display: none !important; }\n\n.hmt-bar { display: flex; justify-content: center; gap: 1.6rem; font-size: 0.75rem; min-height: 1.2rem; }\n.hmt-layers, .hmt-mods { display: flex; gap: 0.3rem; align-items: center; }\n.hmt-layer {\n  all: unset; cursor: pointer; width: 1.35rem; height: 1.35rem; border-radius: 0.3rem; text-align: center; line-height: 1.35rem;\n  color: var(--hmt-sub); background: transparent; font-size: 0.72rem; transition: color .12s, background .12s;\n}\n.hmt-layer.active { color: var(--hmt-text); background: var(--hmt-subalt); }\n.hmt-layer.shown { color: var(--hmt-bg); background: var(--hmt-main); }\n.hmt-layer.base:not(.shown) { box-shadow: inset 0 0 0 1px var(--hmt-sub); }\n.hmt-layer.pinned { outline: 1px dashed var(--hmt-main); outline-offset: 2px; }\n.hmt-mod { min-width: 1.35rem; height: 1.35rem; padding: 0 0.4rem; box-sizing: border-box; line-height: 1.35rem; text-align: center; white-space: nowrap; border-radius: 0.3rem; font-size: 0.85rem; color: var(--hmt-sub); opacity: .55; transition: all .08s; }\n.hmt-mod.on { opacity: 1; color: var(--hmt-bg); background: var(--hmt-main); }\n.hmt-mod.oneshot { opacity: 1; color: var(--hmt-main); box-shadow: inset 0 0 0 1px var(--hmt-main); }\n\n.hmt-kbd { width: 100%; display: flex; justify-content: center; }\n.hmt .kbd-svg { width: 100%; height: auto; overflow: visible; }\n.hmt-hands { width: min(100%, calc(330px * var(--hmt-scale))); margin-top: 0.4rem; }\n.hmt .hands-svg { width: 100%; height: auto; display: block; }\n.hmt-hint { font-size: 0.75rem; min-height: 1rem; color: var(--hmt-sub); }\n.hmt-notice { display: flex; gap: 0.6rem; align-items: center; justify-content: center; flex-wrap: wrap; font-size: 0.8rem; color: var(--hmt-text); max-width: 34rem; text-align: center; }\n.hmt-notice:empty { display: none; }\n.hmt-progress { width: 100%; height: 0.35rem; border-radius: 0.2rem; background: var(--hmt-subalt); overflow: hidden; }\n.hmt-progress > div { height: 100%; background: var(--hmt-main); transition: width .12s linear; }\n\n/* keys */\n.hmt .key .cap { fill: var(--hmt-subalt); stroke: transparent; stroke-width: 0; transition: fill .25s ease-out, stroke .1s; }\n.hmt .key text { fill: var(--hmt-sub); text-anchor: middle; dominant-baseline: middle; font-family: var(--font, \"Roboto Mono\", monospace); pointer-events: none; }\n.hmt .key .sub { font-size: 9px; text-anchor: start; dominant-baseline: auto; opacity: .75; }\n.hmt .key .alt { font-size: 9px; text-anchor: end; dominant-baseline: auto; opacity: .75; }\n.hmt .key .enc-dir { font-size: 10px; }\n.hmt .key .homing { fill: transparent; }\n.hmt .key.homing-key .homing { fill: var(--hmt-bg); }\n.hmt .key .pending-bar { fill: var(--hmt-bg); }\n.hmt .key .badge { display: none; }\n.hmt .key.k-none .cap { fill-opacity: .35; }\n.hmt .key.k-none text { display: none; }\n.hmt .key.through text { opacity: .45; }\n.hmt .key.k-modded .main { fill: var(--hmt-text); }\n.hmt .key.k-dead .main { opacity: .35; }\n\n.hmt .key.pressed .cap { fill: var(--hmt-main); transition: none; }\n.hmt .key.pressed text { fill: var(--hmt-bg); opacity: 1; }\n.hmt .key.pressed .homing { fill: var(--hmt-subalt); }\n.hmt .key.pressed.pending .cap { fill: color-mix(in srgb, var(--hmt-main) 45%, var(--hmt-subalt)); }\n.hmt .key.pressed.hold .cap { fill: var(--hmt-text); }\n.hmt .key.flash-ok .cap { fill: var(--hmt-main); transition: none; }\n.hmt .key.flash-err .cap { fill: var(--hmt-error); transition: none; }\n.hmt .key.flash-ok text, .hmt .key.flash-err text { fill: var(--hmt-bg); }\n\n.hmt .key.hint .cap { stroke: var(--hmt-main); stroke-width: 3; }\n.hmt .key.hint text { fill: var(--hmt-text); }\n.hmt .key.hint-layer .cap { stroke: var(--hmt-main); stroke-width: 2.2; stroke-dasharray: 5 4; }\n.hmt .key.hint-mod .cap { stroke: var(--hmt-text); stroke-width: 2.2; stroke-dasharray: 5 4; }\n.hmt .key.unlock .cap { stroke: var(--hmt-main); stroke-width: 3; fill: color-mix(in srgb, var(--hmt-main) 25%, var(--hmt-subalt)); }\n.hmt .key.unlock.pressed .cap { fill: var(--hmt-main); }\n\n/* hands */\n.hmt .hand .palm, .hmt .hand .finger { fill: var(--hmt-subalt); fill-opacity: .7; stroke: transparent; stroke-width: 0; transition: stroke .1s; }\n.hmt .hand .finger.target { stroke: var(--hmt-main); stroke-width: 3.5; fill: var(--hmt-bg); fill-opacity: 1; }\n.hmt .hand .finger.helper-layer { stroke: var(--hmt-main); stroke-width: 2.5; stroke-dasharray: 5 4; }\n.hmt .hand .finger.helper-mod { stroke: var(--hmt-text); stroke-width: 2.5; stroke-dasharray: 5 4; }\n\n/* monkeytype's own keymap is replaced while a Halcyon is shown */\nbody.halcyon-hide-mt-keymap [data-ui-element=\"keymap\"] { display: none !important; }\n\n/* control pill */\n.hmt-pill { position: fixed; right: 0.8rem; bottom: 0.8rem; z-index: 99999; font-family: var(--font, \"Roboto Mono\", monospace); font-size: 0.75rem; }\n.hmt-pill-btn {\n  all: unset; cursor: pointer; padding: 0.35rem 0.7rem; border-radius: 0.5rem; background: var(--sub-alt-color, #2c2e31);\n  color: var(--sub-color, #646669); opacity: .7; transition: opacity .15s, color .15s;\n}\n.hmt-pill-btn:hover { opacity: 1; color: var(--text-color, #d1d0c5); }\n.hmt-pill[data-state=\"live\"] .hmt-pill-btn { color: var(--main-color, #e2b714); }\n.hmt-menu {\n  position: absolute; right: 0; bottom: calc(100% + 0.5rem); width: 19rem; padding: 0.9rem; border-radius: 0.6rem;\n  background: var(--bg-color, #323437); border: 2px solid var(--sub-alt-color, #2c2e31); color: var(--text-color, #d1d0c5);\n  display: flex; flex-direction: column; gap: 0.55rem; box-shadow: 0 0.5rem 2rem rgba(0, 0, 0, .35);\n}\n.hmt-menu[hidden] { display: none; }\n.hmt-menu-title { color: var(--main-color, #e2b714); font-size: 0.85rem; }\n.hmt-menu-status { color: var(--sub-color, #646669); line-height: 1.4; }\n.hmt-menu-row { display: flex; gap: 0.5rem; align-items: center; justify-content: space-between; flex-wrap: wrap; }\n.hmt-menu select, .hmt-menu input[type=\"range\"] { font: inherit; color: var(--text-color, #d1d0c5); background: var(--sub-alt-color, #2c2e31); border: none; border-radius: 0.35rem; padding: 0.2rem 0.4rem; max-width: 11rem; }\n.hmt-check { display: flex; gap: 0.5rem; align-items: center; cursor: pointer; }\n.hmt-check input { accent-color: var(--main-color, #e2b714); }\n.hmt-btn, .hmt-notice .hmt-btn {\n  all: unset; cursor: pointer; padding: 0.3rem 0.7rem; border-radius: 0.4rem; background: var(--sub-alt-color, #2c2e31);\n  color: var(--text-color, #d1d0c5); font-family: inherit; font-size: 0.75rem; transition: filter .12s;\n}\n.hmt-btn:hover { filter: brightness(1.2); }\n.hmt-btn.primary { background: var(--main-color, #e2b714); color: var(--bg-color, #323437); }\n.hmt-muted { color: var(--sub-color, #646669); }\n";
 const POLL_MS = 12;

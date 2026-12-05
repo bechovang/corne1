@@ -124,6 +124,31 @@
 
   footer{margin-top:auto;padding-top:16px;color:var(--sub);font-size:11px}
   footer b{color:var(--text)}
+  /* ===== TIMING LAB ===== */
+  #lab{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:46}
+  #lab.show{display:flex}
+  .labpanel{background:var(--card);border-radius:12px;padding:22px 28px;width:min(920px,94vw);max-height:92vh;overflow:auto;text-align:left}
+  .labpanel h2{color:var(--accent);margin:0 0 10px;font-size:19px}
+  .labtabs{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px}
+  .labtabs button{all:unset;cursor:pointer;padding:.35rem .7rem;border-radius:.45rem;color:var(--sub);font:inherit;font-size:12px}
+  .labtabs button.on{color:var(--bg);background:var(--accent);font-weight:700}
+  .labbox{background:#3c3e42;border-radius:8px;padding:14px 16px;margin-bottom:10px;font-size:13px;line-height:1.55}
+  .labbox .big{font-size:17px;color:var(--accent);font-weight:700}
+  .labgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+  .labrow{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:12.5px}
+  .labbar{flex:1;height:10px;background:#2c2e31;border-radius:4px;overflow:hidden}
+  .labbar>div{height:100%;background:var(--accent)}
+  .labtable{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:10px}
+  .labtable th,.labtable td{border:1px solid #4a4d52;padding:4px 8px;text-align:left}
+  .labtable th{background:#2c2e31;color:var(--sub)}
+  .labtable tr.cur td{color:var(--accent);font-weight:700}
+  .labstat{display:inline-block;background:#2c2e31;border-radius:6px;padding:3px 10px;margin:2px 6px 2px 0;font-size:12px}
+  .ok{color:#81c995}.warn{color:var(--mod)}.bad2{color:var(--err)}
+  .labbtn{background:var(--accent);color:#1e1e1e;border:none;border-radius:6px;padding:7px 16px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;margin-right:6px}
+  .labbtn.ghost{background:none;border:1px solid var(--sub);color:var(--sub);font-weight:400}
+  .labbtn:disabled{opacity:.4;cursor:not-allowed}
+  select.labsel{background:#2c2e31;color:var(--text);border:1px solid #4a4d52;border-radius:6px;padding:5px 8px;font:inherit;font-size:12.5px}
+  .labinp{background:#2c2e31;color:var(--text);border:1px solid #4a4d52;border-radius:6px;padding:4px 6px;font:inherit;font-size:12.5px;width:80px}
   /* học trình */
   #lessons{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;z-index:40}
   #lessons.show{display:flex}
@@ -159,6 +184,7 @@
   <button data-m="real">Thực chiến Dev</button>
   <button data-m="lessons">📖 Học trình</button>
   <button data-m="stats">📊 Analytics</button>
+  <button data-m="lab">⏱ Timing Lab</button>
 </nav>
 <div class="tip" id="tip"></div>
 <div id="story" style="display:none;width:100%;max-width:1050px;background:var(--card);border-left:4px solid var(--accent);
@@ -197,9 +223,19 @@
 </div></div>
 
 <div id="lessons"><div class="panel" style="min-width:640px">
-  <h2>📖 Học trình — 10 bài dẫn dắt</h2>
+  <h2>📖 Học trình — 18 bài dẫn dắt</h2>
   <div class="lgrid" id="lgrid"></div>
   <div class="row" style="margin-top:16px"><button class="ghostb" id="lclose">Đóng (Esc)</button></div>
+</div></div>
+
+<div id="lab"><div class="labpanel">
+  <h2>⏱ Timing Lab — đo & tinh chỉnh combo/HRM theo dữ liệu thật</h2>
+  <div class="labtabs" id="labTabs"></div>
+  <div id="labBody"></div>
+  <div class="row" style="margin-top:14px;display:flex;justify-content:space-between">
+    <span style="font-size:11px;color:var(--sub)">Dữ liệu lưu localStorage <b>corne_lab</b> — trainer chỉ đo output phía host, không đọc internal state firmware.</span>
+    <button class="labbtn ghost" id="labClose">Đóng (Esc)</button>
+  </div>
 </div></div>
 
 <div id="overlay">
@@ -256,41 +292,52 @@ const HRM_WORDS = [
   "Undo Redo Cut Copy Paste Save Quit Exit",
 ];
 
-/* ================= MAP PHÍM (theo corne.keymap) ================= */
-/* p: vị trí matrix 0..41; b: chữ base (thường); s: khi giữ shift; L2/L3 */
+/* ================= MAP PHÍM (theo corne.keymap v4 — 4 layer momentary thumbs) ================= */
+/* p: vị trí matrix 0..41; b: chữ base (thường); L2/L3: nhãn layer phụ */
 const K = [
   {p:0, b:"Esc", w:1}, {p:1,b:"q",L2:"!"}, {p:2,b:"w",L2:"@"}, {p:3,b:"e",L2:"#"}, {p:4,b:"r",L2:"$"}, {p:5,b:"t",L2:"%"},
-  {p:6,b:"y",L2:"^",L3:"7"}, {p:7,b:"u",L2:"&",L3:"8"}, {p:8,b:"i",L2:"{",L3:"9"}, {p:9,b:"o",L2:"}",L3:"+"}, {p:10,b:"p",L2:"*",L3:"*"}, {p:11,b:"Del",w:1},
+  {p:6,b:"y",L2:"^",L3:"+"}, {p:7,b:"u",L2:"&",L3:"7"}, {p:8,b:"i",L2:"{",L3:"8"}, {p:9,b:"o",L2:"}",L3:"9"}, {p:10,b:"p",L2:"*",L3:"*"}, {p:11,b:"Del",w:1},
 
-  {p:12,b:"C+⇧",w:1}, {p:13,b:"a",hrm:"GUI",L2:"_"}, {p:14,b:"s",hrm:"Alt"}, {p:15,b:"d",hrm:"Ctrl"}, {p:16,b:"f",hrm:"Shift",L2:"|"},
-  {p:17,b:"g",L2:"+"}, {p:18,b:"h",L2:"-",L3:"4"}, {p:19,b:"j",hrm:"Shift",L2:"=",L3:"5"}, {p:20,b:"k",hrm:"Ctrl",L2:"[",L3:"6"},
-  {p:21,b:"l",hrm:"Alt",L2:"]",L3:"-"}, {p:22,b:";",hrm:"GUI",L2:":",L3:"/"}, {p:23,b:"'",w:1},
+  {p:12,b:"C+⇧",w:1}, {p:13,b:"a",hrm:"GUI",L2:"_"}, {p:14,b:"s",hrm:"Alt",L2:"~"}, {p:15,b:"d",hrm:"Ctrl",L2:"\\"}, {p:16,b:"f",hrm:"Shift",L2:"|"},
+  {p:17,b:"g",L2:"+"}, {p:18,b:"h",L2:"-",L3:"-"}, {p:19,b:"j",hrm:"Shift",L2:"=",L3:"4"}, {p:20,b:"k",hrm:"Ctrl",L2:"[",L3:"5"},
+  {p:21,b:"l",hrm:"Alt",L2:"]",L3:"6"}, {p:22,b:";",hrm:"GUI",L2:":",L3:"/"}, {p:23,b:"'",w:1,L2:"L3🔒"},
 
-  {p:24,b:"Rep",w:1}, {p:25,b:"z",L2:"`"}, {p:26,b:"x",L2:";"}, {p:27,b:"c",L2:"<"}, {p:28,b:"v",L2:">"}, {p:29,b:"b",L2:'"',L3:"."},
-  {p:30,b:"n",L3:"1"}, {p:31,b:"m",L3:"2"}, {p:32,b:",",L2:"(",L3:"3"}, {p:33,b:".",L2:")",L3:"0"}, {p:34,b:"/",L3:"."}, {p:35,b:"WinV",w:1},
+  {p:24,b:"Ditto",w:1,L1:"Redo",L2:"1shot",L3:"BTCLR"}, {p:25,b:"z",L2:"`"}, {p:26,b:"x",L2:";"}, {p:27,b:"c",L2:"<"}, {p:28,b:"v",L2:">"}, {p:29,b:"b",L2:'"'},
+  {p:30,b:"n",L2:"<=",L3:"%"}, {p:31,b:"m",L2:">=",L3:"1"}, {p:32,b:",",L2:"(",L3:"2"}, {p:33,b:".",L2:")",L3:"3"}, {p:34,b:"/",L2:"?",L3:"="}, {p:35,b:"Menu",w:1,L1:"RClick",L2:"'",L3:"."},
 ];
 const THUMBS = [
-  {p:36,b:"Caps",L2:"L1",w:1,lyr:1}, {p:37,b:"L2",w:1,lyr:2}, {p:38,b:"Tab",w:1},
+  {p:36,b:"L1",w:1,lyr:1}, {p:37,b:"L2",w:1,lyr:2}, {p:38,b:"Tab",w:1},
   {p:39,b:"↻",w:1}, {p:40,b:"Space",w:1}, {p:41,b:"Enter",w:1},
 ];
 /* char -> {pos, layer, shift, modKey} */
 const CMAP = {};
 /* L2/L3 trước, phím base sau để base luôn thắng khi trùng ký tự (vd ';' base vs ';' L2) */
-K.forEach(k=>{ if(k.L2) CMAP[k.L2]={pos:k.p,layer:2}; if(k.L3 && k.L3.length===1 && k.L3>="0" && k.L3<="9") CMAP[k.L3]={pos:k.p,layer:3}; });
+K.forEach(k=>{ if(k.L2 && k.L2.length===1) CMAP[k.L2]={pos:k.p,layer:2}; });
+K.forEach(k=>{ if(k.L3 && k.L3.length===1 && k.L3>="0" && k.L3<="9") CMAP[k.L3]={pos:k.p,layer:3}; });
 K.forEach(k=>{ if(k.b.length===1){ CMAP[k.b]={pos:k.p,layer:0}; CMAP[k.b.toUpperCase()]={pos:k.p,layer:0,shift:true}; }});
+/* Numpad L3 mới (dịch phải 1 cột) — số 0 nằm ở THUMBS 37 */
+const DIGITS = {"1":31,"2":32,"3":33,"4":19,"5":20,"6":21,"7":7,"8":8,"9":9};
+for(const [d,p] of Object.entries(DIGITS)) CMAP[d]={pos:p,layer:3};
+CMAP["0"]={pos:37,layer:3};
 /* Custom Shift Keys: Shift+, = ! và Shift+. = ? (mod-morph) — dẫn về base + giữ F/J */
 CMAP["!"]={pos:32,layer:0,shift:true};
 CMAP["?"]={pos:33,layer:0,shift:true};
 CMAP[" "]={pos:40,layer:0};
-/* combo pos pairs: Esc=J+K, Tab=C+V, CapsW=F+J, Bksp=K+L, CtrlB=Q+W */
+/* Registry ĐẦY ĐỦ 9 combo của firmware (V5 aggressive + layer isolation).
+   U+O (Ctrl+Backspace) ĐÃ XÓA khỏi firmware — không còn trong registry.
+   Bootloader: testable:false — chỉ tài liệu/mô phỏng, không yêu cầu bấm thật. */
 const COMBOS = [
-  {key:"Escape",  pos:[19,20], hint:"Esc = J + K"},
-  {key:"Tab",     pos:[27,28], hint:"Tab = C + V"},
-  {key:"CapsLock",pos:[16,19], hint:"CapsWord = F + J"},
-  {key:"Backspace",pos:[20,21],hint:"Bksp = K + L"},
-  {key:"Delete",  pos:[21,22], hint:"Del = L + ;"},
-  {key:"Backspace",ctrl:true, pos:[7,9], hint:"Ctrl+Backspace = U + O"},
+  {id:"esc_jk",     key:"Escape",    pos:[19,20], hint:"Esc = J + K",        timeoutMs:18,  priorIdleMs:100, layers:[0], testable:true,  output:{key:"Escape"}},
+  {id:"bksp_kl",    key:"Backspace", pos:[20,21], hint:"Bksp = K + L",       timeoutMs:18,  priorIdleMs:100, layers:[0], testable:true,  output:{key:"Backspace"}},
+  {id:"del_lsc",    key:"Delete",    pos:[21,22], hint:"Del = L + ;",        timeoutMs:25,  priorIdleMs:100, layers:[0], testable:true,  output:{key:"Delete"}},
+  {id:"colon_hk",   key:":",         pos:[18,20], hint:": = H + K",          timeoutMs:25,  priorIdleMs:0,   layers:[0], testable:true,  output:{char:":"}},
+  {id:"dash_mc",    key:"-",         pos:[31,32], hint:"- = M + ,",          timeoutMs:18,  priorIdleMs:0,   layers:[0], testable:true,  output:{char:"-"}},
+  {id:"tab_cv",     key:"Tab",       pos:[27,28], hint:"Tab = C + V",        timeoutMs:18,  priorIdleMs:0,   layers:[0], testable:true,  output:{key:"Tab"}},
+  {id:"capsword_fj",key:"CapsLock",  pos:[16,19], hint:"CapsWord = F + J",   timeoutMs:35,  priorIdleMs:0,   layers:[0], testable:false, output:{capsWord:true}, desc:"Internal behavior — không observable qua 1 KeyboardEvent; test theo output (chữ hoa) ở HRM/CapsWord drill"},
+  {id:"tmux_qw",    key:"b",         pos:[1,2],   hint:"Ctrl+B = Q + W",     timeoutMs:25,  priorIdleMs:0,   layers:[0], testable:true,  ctrl:true, output:{key:"b",ctrl:true}},
+  {id:"bootloader", key:"Boot",      pos:[0,11],  hint:"Bootloader = F12 + Del (chỉ L3)", timeoutMs:150, priorIdleMs:0, layers:[3], testable:false, output:{}, desc:"Doc-only — KHÔNG bấm thật trong trainer"},
 ];
+const LAYOUT_VERSION = "v5-aggressive"; // đánh dấu dữ liệu analytics theo layout + timing hiện tại
 
 /* ================= STATE ================= */
 const S = {mode:"en", cells:[], i:0, err:0, tot:0, t0:0, done:false, timer:null, perKey:{}, endless:false, lessonIdx:null, speed:{}, lastT:0, chordGaps:[]};
@@ -300,15 +347,16 @@ let escArm = 0; // chống ấn nhầm Esc: phải bấm 2 lần trong 0.7s khi 
 $("resetBtn").onclick = ()=>{ $("overlay").classList.remove("show"); newTest(); };
 
 const TIPS = {
-  en:"Gõ từ tiếng Anh — chữ HOA: giữ F (trái) hoặc J (phải) + gõ chữ, đừng with tay lên Shift!",
+  en:"Gõ từ tiếng Anh — chữ HOA: giữ F (trái) hoặc J (phải) + gõ chữ, đừng với tay lên Shift!",
   vi:"Tiếng Việt không dấu — luyện phản xạ ngón tay trên hàng base.",
-  code:"Token lập trình — luyện ký hiệu &!,{}[]| ở Layer 2 (giữ L2 thumb trái giữa).",
+  code:"Token lập trình — luyện ký hiệu &!,{}[]| ở Layer 2 (giữ L2 = thumb trái giữa, 37).",
   hrm:"Chữ HOA = giữ home-row mod + gõ. Chuỗi như Ctrl+s: giữ D + gõ s (trình duyệt sẽ chặn mặc định).",
-  layer:"Chuỗi số & ký hiệu — giữ L2 (thumb trái giữa) cho ký hiệu, đè ngang Caps+L2 (36+37) mở Tri-Layer L3 cho số.",
+  layer:"Số & ký hiệu: giữ L2 (37) cho ký hiệu · L3 Lock = giữ 37 + tap 23 · One-shot L3 = giữ 37 + tap 24. Thoát L3: 23 Unlock · 36 Cancel · 40 Space+ thoát.",
   telex:"Gõ TELEX trực tiếp (không cần EVKey): đề hiện 'và' → bạn gõ v-a-f. aa=â aw=ă ee=ê oo=ô ow=ơ uw=ư dd=đ · sắc=s hỏi=r huyền=f ngã=x nặng=j",
   morph:"Mod-Morph: giữ F (hoặc J) + , = !  ·  giữ F/J + . = ? — không cần tầng Symbol, không với tay!",
-  navedit:"Cụm EDIT tầng NAV: giữ Caps (thumb trái ngoài, L1) rồi bấm phím gợi ý — M=Undo, ,=Sel←, .=Sel→. Gõ vài chữ rồi mới dùng EDIT cho tự nhiên!",
-  combo:"Bấm 2 phím GẦN NHƯ CÙNG LÚC (≤35–50ms) để ra phím bên phải. Tập cảm giác physical combo!",
+  navedit:"Tầng NAV (giữ thumb 36): Sel←/Sel→ = Ctrl+⇧+←/→, All = Ctrl+A, Undo, ×Tab/+Tab, Prev/Next Tab (shortcut trình duyệt sẽ bị chặn → bài dùng chế độ mô phỏng, nhận diện trình tự).",
+  combo:"Bấm 2 phím GẦN NHƯ CÙNG LÚC trong timeout combo (18–35ms — V5 aggressive) để ra phím bên phải. RPIM 100ms: phải NGHỈ ~100ms trước khi chập mới ăn!",
+  capsword:"CapsWord là hành vi trong firmware: chập F+J rồi gõ max_retry → MAX_RETRY tự viết hoa cho tới Space/ký tự lạ. Trainer chỉ kiểm ĐẦU RA (output-based) — bạn dùng Shift hay CapsLock vẫn được tính, nhưng hãy luyện đúng F+J!",
   real:"Lệnh thật trong công việc — kết hợp mọi kỹ năng: ký hiệu, số, chữ hoa, đường dẫn.",
 };
 
@@ -342,7 +390,10 @@ function genDigits(){
   return out;
 }
 function genMagicCapsRepeat(){
-  const toks=["MAX_RETRY","API_KEY","NODE_ENV","HTTP_OK","USER_ID","book","cool","good","sleep","commit","error","add","all"];
+  /* 10.5: CapsWord là internal firmware behavior — trainer KHÔNG thể xác nhận F+J đã được chập
+     (người dùng có thể dùng Shift/CapsLock và vẫn ra kết quả). Đây là OUTPUT-BASED test:
+     yêu cầu = đầu ra chữ hoa đúng; điều kiện kết thúc CapsWord (space/ký tự lạ) cũng được kiểm. */
+  const toks=["MAX_RETRY","MAX_RETRIES","DATABASE_URL","API_KEY","HTTP_TIMEOUT","NODE_ENV","USER_ID","KUBECONFIG","book","cool","good","sleep","commit","error","add","all"];
   return Array.from({length:10},()=>rnd(toks)).join(" ").split("");
 }
 function genCpp(){
@@ -386,9 +437,9 @@ const LESSONS = [
   gen:genCtrl},
  {name:"Bài 6 · Bắt tay vào code", story:"Mở terminal, gõ vài token quen thuộc: git, tmux, nvim… Tay bắt đầu mượt hơn rồi đó.",
   gen:genCode},
- {name:"Bài 7 · Ký hiệu tầng 2", story:"Cần gõ {args[0]} | grep? Giữ Bksp (thumb phải) — tầng SYMBOL mở ra toàn bộ ký tự lập trình.",
+ {name:"Bài 7 · Ký hiệu tầng 2", story:"Cần gõ {args[0]} | grep? Giữ L2 (thumb trái giữa, 37) — tầng SYMBOL mở ra toàn bộ ký tự lập trình.",
   gen:genLayer},
- {name:"Bài 8 · Con số tầng 3", story:"Giữ Del (thumb phải) để gõ số: phiên bản, IP, ngày tháng. Số không cần hàng trên nữa.",
+ {name:"Bài 8 · Con số tầng 3", story:"NUM Lock: giữ L2 (37) → tap 23 (L3Lock) → nhả → gõ số liên tục (0 = thumb trái!). One-shot: giữ 37 → tap 24 → nhả → 1 số rồi tự về Base. Thoát: 23 Unlock · 36 Cancel · 40 Space+.",
   gen:genDigits},
  {name:"Bài 9 · Tiếng Việt telex", story:"Nhắn tin cho mẹ bằng tiếng Việt. Tay gõ chuỗi telex, đầu đọc từ có dấu — từ từ sẽ tự nhiên như mặt nước.",
   gen:genTelex},
@@ -398,16 +449,18 @@ const LESSONS = [
   gen:genComboKL},
  {name:"Bài 12 · ! ? không với tay", story:"Custom Shift vừa bật: giữ F (hoặc J) + , = ! và giữ F/J + . = ?. Nhắn tin cả ngày không cần tầng Symbol cho ! ? nữa.",
   gen:genMorph},
- {name:"Bài 13 · Cụm EDIT tầng NAV", story:"Giữ Space (thumb trái) rồi bấm M = Undo, , = chọn từ trái, . = chọn từ phải. Gõ vài chữ rồi sửa như đang làm việc thật. (Alt+Tab tự luyện ngoài — browser sẽ mất focus!)",
+ {name:"Bài 13 · Cụm EDIT tầng NAV", story:"Giữ L1 (thumb trái ngoài, 36) rồi bấm: Z = Undo, J/K giữ Ctrl + ←/→ = chọn từ, A = Sel all, D giữ Ctrl + Bksp = xóa từ. Shortcut trình duyệt (×Tab/+Tab/Prev/Next/ScrShot) hiện ở chế độ MÔ PHỎNG — bấm phím bất kỳ để qua.",
   gen:genNavEdit},
- {name:"Bài 14 · Magic Caps & Repeat", story:"Thumb trái ngoài = Magic Caps (Tap = CapsWord cho hằng số MAX_RETRY, giữ = L2). Thumb phải ngoài = ↻ Repeat (Tap = lặp phím cho chữ lặp book, commit, error, giữ = L1).",
+ {name:"Bài 14 · CapsWord Combo & Repeat", story:"Chập F+J (timeout 35ms) rồi gõ max_retry → MAX_RETRY tự viết hoa tới khi gặp Space. Trainer chỉ kiểm đầu ra chữ hoa (output-based) — hãy tự phản xạ F+J! ↻ Repeat (thumb phải giữa, L0/L2) lặp phím vừa bấm — b-o-↻-k cho nhịp 2 tay.",
   gen:genMagicCapsRepeat},
  {name:"Bài 15 · C++ STL & Pointers", story:"Code C++ thực chiến: luyện ::, ->, <>, &, +=, != và {} liên tục qua tầng Symbol (giữ Bksp).",
   gen:genCpp},
- {name:"Bài 16 · Java Streams & Generics", story:"Code Java thực chiến: luyện <>, ::, (), ==, \"\" và Magic Caps cho hằng số MAX_SIZE / ERR.",
+ {name:"Bài 16 · Java Streams & Generics", story:"Code Java thực chiến: luyện <>, ::, (), ==, \"\" và CapsWord (combo F+J) cho hằng số MAX_SIZE / ERR.",
   gen:genJava},
  {name:"Bài 17 · C++ / Java Thuật toán", story:"Vòng lặp, mảng dp[i], binary search, sort — kết hợp Symbol (L2), Số (L3) và Repeat.",
   gen:genCppJavaMix},
+ {name:"Bài 18 · Macro <= ≥ không với tay", story:"L2 (giữ 37) có 2 phím macro: pos 30 gửi '<=' và pos 31 gửi '>=' — firmware bắn 2 ký tự HID liên tiếp, trainer tính cả 2 ký tự là 1 hit đúng. So sánh: x <= 10 · x >= 20.",
+  gen:genMacroTokens},
 ];
 const ldone=()=>+localStorage.getItem("corne_lessons")||0;
 function openLessons(){
@@ -470,15 +523,27 @@ function genMorph(){
   for(let i=0;i<8;i++){ rnd(["hey!","ok?","stop!","why?","go!","me?","yes!","huh?","wow!","sure?","no!","really?"]).split("").forEach(c=>out.push(c)); out.push(" "); }
   return out;
 }
-/* Cụm EDIT tầng NAV: vài chữ rồi hành động (Undo/Sel-word) — không luyện Alt+Tab vì browser mất focus */
+/* Cụm EDIT tầng NAV: vài chữ rồi hành động — DÙNG THẲNG macro shortcut sẵn có trên L1
+   (không yêu cầu giữ Ctrl/Shift thủ công: firmware đã gửi shortcut khi tap phím L1)
+   Shortcut bị trình duyệt/OS chiếm (Ctrl+W, Ctrl+Shift+T, Ctrl+PgUp/Dn, Screenshot hold) dùng chế độ
+   MÔ PHỎNG (sim:true): hiện trình tự firmware thật, hoàn thành khi bấm 1 phím bất kỳ — không bắt đóng tab thật */
 function genNavEdit(){
   const acts=[
-    {special:{key:"z",ctrl:true,disp:"Undo"}},
-    {special:{key:"ArrowRight",ctrl:true,shift:true,disp:"Sel→"}},
-    {special:{key:"ArrowLeft",ctrl:true,shift:true,disp:"Sel←"}},
-    {special:{key:"a",ctrl:true,disp:"Sel all"}},
-    {special:{key:"Delete",disp:"Del (L+;)"}},
-    {special:{key:"Backspace",ctrl:true,disp:"Xóa từ (U+O)"}},
+    {special:{key:"z",ctrl:true,disp:"Undo",hint:"L1 pos 25 (không cần giữ Ctrl)"}},
+    {special:{key:"y",ctrl:true,disp:"Redo",hint:"L1 pos 24"}},
+    {special:{key:"ArrowRight",ctrl:true,shift:true,disp:"Sel→",hint:"L1 pos 33"}},
+    {special:{key:"ArrowLeft",ctrl:true,shift:true,disp:"Sel←",hint:"L1 pos 32"}},
+    {special:{key:"a",ctrl:true,disp:"Sel all",hint:"L1 pos 29"}},
+    {special:{key:"Delete",disp:"Del",hint:"L1: combo L+; hoặc pos 11"}},
+    {special:{key:"Backspace",disp:"Bksp",hint:"L1 pos 39 (thumb)"}},
+    {special:{key:"Backspace",ctrl:true,disp:"Xóa từ",hint:"L1: giữ Ctrl thuần (15) + Bksp (39)"}},
+    {special:{key:"ArrowRight",ctrl:true,disp:"→ từ",hint:"L1: giữ Ctrl thuần (15) + → (21)"}},
+    {special:{sim:true,disp:"×Tab",hint:"L1 pos 22 = Ctrl+W (đóng tab) — MÔ PHỎNG"}},
+    {special:{sim:true,disp:"+Tab",hint:"L1 pos 23 = Ctrl+Shift+T (mở lại tab) — MÔ PHỎNG"}},
+    {special:{sim:true,disp:"PrevTab",hint:"L1 pos 30 = Ctrl+PageUp — MÔ PHỎNG"}},
+    {special:{sim:true,disp:"NextTab",hint:"L1 pos 31 = Ctrl+PageDown — MÔ PHỎNG"}},
+    {special:{sim:true,disp:"ScrShot",hint:"L1 pos 10: tap = PrtSc · giữ = Win+Shift+S — MÔ PHỎNG"}},
+    {special:{sim:true,disp:"RClick",hint:"L1 pos 35 = chuột phải thật (mouse HID) — MÔ PHỎNG"}},
   ];
   const out=[];
   for(let i=0;i<6;i++){ words(EN,3).split("").forEach(c=>out.push(c)); out.push(" "); out.push(rnd(acts)); out.push(" "); }
@@ -492,6 +557,20 @@ function genComboKL(){
   ];
   const out=[];
   for(let i=0;i<6;i++){ words(EN,2).split("").forEach(c=>out.push(c)); out.push(" "); out.push(rnd(targets)); out.push(" "); }
+  return out;
+}
+/* Macro <= / >= như 1 token đặc biệt: firmware gửi 2 ký tự HID từ 1 phím L2 (30/31)
+   — trainer yêu cầu gõ đủ 2 ký tự '<' rồi '=' mới tính 1 hit đúng, không tính lỗi ký tự thứ 2 */
+function genMacroTokens(){
+  const out=[];
+  for(let i=0;i<6;i++){
+    out.push(rnd(["x ","n ","cnt ","val ","i "]).split(""));
+    out.push({special:{macro:Math.random()<.5?"<=":">=",disp:"",pos:-1,layer:2}});
+    out[out.length-1].special.disp=out[out.length-1].special.macro;
+    out[out.length-1].special.pos=out[out.length-1].special.macro==="<="?30:31;
+    out.push(rnd([" 10"," 20"," 5"," 99"," 3"]).split(""));
+    out.push(" ");
+  }
   return out;
 }
 
@@ -543,7 +622,8 @@ function genCombo(){
     {special:{key:"b",ctrl:true,disp:"Ctrl+B",hint:"Q + W"}},
     {special:{key:"Backspace",disp:"Bksp",hint:"K + L"}},
     {special:{key:"Delete",disp:"Del",hint:"L + ;"}},
-    {special:{key:"Backspace",ctrl:true,disp:"Ctrl+⌫",hint:"U + O"}},
+    {special:{key:":",disp:":",hint:"H + K"}},
+    {special:{key:"-",disp:"-",hint:"M + ,"}},
   ];
   const out=[];
   for(let i=0;i<6;i++){ out.push(rnd(targets)); if(i%2)out.push(" "); }
@@ -564,8 +644,10 @@ function newTest(){
     $("tip").textContent=TIPS[S.mode]||"";
   }
   S.cells=g(); S.i=0; S.err=0; S.tot=0; S.done=false; S.t0=0; S.perKey={};
+  /* 10.9: hint L3 theo ngữ cảnh — chuỗi số/Layer Drill/Bài 8 = NUM Lock (23); chữ số đơn lẻ (count Vim, IP...) = One-shot (24) */
+  S.digitHint3 = (S.mode==="layer" || (S.mode==="lesson"&&S.lessonIdx===7)) ? "lock" : "one";
   S.speed={}; S.lastT=0; S.chordGaps=[];
-  S.buf=""; S.wordStart=0;
+  S.buf=""; S.wordStart=0; S.mprog=0;
   clearInterval(S.timer); $("lwpm").textContent=0; $("lacc").textContent=100; $("ltime").textContent=0;
   renderPrompt(); renderKb(); buildHands(); highlight(); updateProgress(); $("overlay").classList.remove("show");
 }
@@ -670,6 +752,13 @@ function updateBarHands(c){
   if(needGui) $("mpGui").classList.add("on");
   // ngón trên bàn tay
   if(sp){ // combo / tổ hợp: highlight ngón theo chord
+    if(sp.macro){ // macro <= / >=: ngón út trái (pos 30/31) + giữ L2 thumb trái
+      document.getElementById(fingerOf(sp.pos))?.classList.add("hint");
+      document.getElementById("L-thumb")?.classList.add("mod");
+      hh.textContent=`${sp.macro} = 1 phím macro L2 pos ${sp.pos} (firmware gửi 2 ký tự)`;
+      return;
+    }
+    if(sp.sim){ document.getElementById("L-thumb")?.classList.add("mod"); hh.textContent=sp.hint||sp.disp; return; }
     const p = COMBOS.find(x=>x.key===sp.key && (!!x.ctrl)===(!!sp.ctrl) && (!!x.alt)===(!!sp.alt));
     if(p){
       p.pos.forEach(pos=>document.getElementById(fingerOf(pos))?.classList.add("hint"));
@@ -682,26 +771,45 @@ function updateBarHands(c){
   if(!tgt) return;
   const fEl=document.getElementById(fingerOf(tgt.pos));
   if(fEl) fEl.classList.add("hint");
-  if(tgt.shift){ document.getElementById(tgt.pos<17?"L-f3":"R-f3")?.classList.add("mod");
-    hh.textContent="giữ F/J + phím"; }
-  if(tgt.layer===2){ document.getElementById("L-thumb")?.classList.add("mod"); hh.textContent="giữ L2 (thumb trái giữa) + phím"; }
+  if(tgt.shift){ // nguyên tắc bilateral: gõ tay trái → Shift HRM tay phải (J), và ngược lại
+    document.getElementById(oppositeIndexFinger(tgt.pos))?.classList.add("mod");
+    hh.textContent="giữ " + (handOf(tgt.pos)==="L" ? "J (phải)" : "F (trái)") + " + phím"; }
+  if(tgt.layer===2){ document.getElementById("L-thumb")?.classList.add("mod"); hh.textContent="giữ L2 (thumb trái giữa, 37) + phím"; }
   if(tgt.layer===3){ document.getElementById("L-thumb")?.classList.add("mod");
-    document.getElementById("L-thumb")?.classList.add("mod"); hh.textContent="giữ Tab (trái) hoặc Enter (phải) + phím"; }
+    hh.textContent = (S.digitHint3==="one" ? "One-shot NUM: giữ 37 → tap 24 → nhả → gõ số" : "NUM Lock: giữ 37 → tap 23 → nhả → gõ chuỗi số — thoát: 23/36/40"); }
 }
-/* highlight expected — ngôn ngữ UI extension: next = outline vàng, layer = nét đứt vàng, mod = nét đứt trắng */
+/* ngón trỏ BÊN KIA cho HRM Shift: target tay trái → J (R-f3), tay phải → F (L-f3) */
+function oppositeIndexFinger(pos){ return handOf(pos)==="L" ? "R-f3" : "L-f3"; }
+/* highlight expected — thứ tự special: 1) macro 2) target vật lý tường minh 3) combo
+   4) modifier shortcut 5) mô phỏng 6) ký tự thường. Không gọi .key.toLowerCase() khi key không tồn tại */
 function highlight(){
   kbEl.querySelectorAll(".next,.hintLayer,.hintMod").forEach(e=>e.classList.remove("next","hintLayer","hintMod"));
   const c=S.cells[S.i];
   updateBarHands(c||null);
   if(!c||S.done) return;
+  // 1) Macro <= / >= : highlight phím macro (30/31) + phím L2 (37) — TRƯỚC nhánh special.key
+  if(c.special && c.special.macro){
+    kbEl.querySelector(`[data-pos="${c.special.pos}"]`)?.classList.add("next");
+    kbEl.querySelector('[data-pos="37"]')?.classList.add("hintLayer");
+    return;
+  }
+  // 5) Mô phỏng (shortcut bị OS/browser chiếm): không highlight phím thật
+  if(c.special && c.special.sim) return;
   const tgt = c.special ? null : CMAP[c];
   if(c.special){
+    // 3) Combo: hiện 2 phím chord theo registry
     const p = COMBOS.find(x=>x.key===c.special.key && (!!x.ctrl)===(!!c.special.ctrl) && (!!x.alt)===(!!c.special.alt));
-    if(p){ // combo: hiện 2 phím chord
+    if(p){
       p.pos.forEach(pos=>kbEl.querySelector(`[data-pos="${pos}"]`)?.classList.add("next"));
-    } else { // ctrl/alt drill: highlight chính
-      const key=c.special.key.toLowerCase();
-      const kk=K.find(k=>k.b===key); if(kk) kbEl.querySelector(`[data-pos="${kk.p}"]`)?.classList.add("next");
+      return;
+    }
+    // 4) Modifier shortcut thuần (Ctrl+Z...): highlight phím chính — guard key tồn tại
+    if(c.special.key && c.special.key.length===1){
+      const kk=K.find(k=>k.b===c.special.key.toLowerCase());
+      if(kk) kbEl.querySelector(`[data-pos="${kk.p}"]`)?.classList.add("next");
+    } else if(c.special.key){ // named key (Backspace, Escape, Delete, mũi tên...)
+      const kk=K.find(k=>k.b===c.special.key)||K.find(k=>k.L1===c.special.key);
+      if(kk) kbEl.querySelector(`[data-pos="${kk.p}"]`)?.classList.add("next");
     }
     return;
   }
@@ -712,12 +820,15 @@ function highlight(){
   }
   if(!tgt) return;
   const el=kbEl.querySelector(`[data-pos="${tgt.pos}"]`); if(el) el.classList.add("next");
-  if(tgt.shift){ // cần shift: highlight home row mod F(16) hoặc J(19) — chọn theo bên
-    const modPos = tgt.pos<17 ? 16 : 19;
+  if(tgt.shift){ // opposite-hand HRM Shift
+    const modPos = handOf(tgt.pos)==="L" ? 19 : 16;
     kbEl.querySelector(`[data-pos="${modPos}"]`)?.classList.add("hintMod");
   }
-  if(tgt.layer===2) kbEl.querySelector(`[data-pos="37"]`)?.classList.add("hintLayer");
-  if(tgt.layer===3){ kbEl.querySelector(`[data-pos="36"]`)?.classList.add("hintLayer"); kbEl.querySelector(`[data-pos="37"]`)?.classList.add("hintLayer"); }
+  if(tgt.layer===2) kbEl.querySelector('[data-pos="37"]')?.classList.add("hintLayer");
+  if(tgt.layer===3){ // L3: phím L2 (37) + đường vào (23 Lock / 24 One-shot)
+    kbEl.querySelector('[data-pos="37"]')?.classList.add("hintLayer");
+    kbEl.querySelector(`[data-pos="${S.digitHint3==="one" ? "24" : "23"}"]`)?.classList.add("hintLayer");
+  }
 }
 
 /* ================= TYPING ENGINE ================= */
@@ -756,6 +867,25 @@ function telexKey(e){
       S.err++;
       for(let k=0;k<word.length;k++) promptEl.querySelector(`[data-i="${S.wordStart+k}"]`)?.classList.add("bad");
     }
+    return;
+  }
+  // Dấu câu (V5 10.10): so khớp trực tiếp ký tự kỳ vọng — mismatch có thể là misfire
+  // combo (vd đang gõ "m," mà ra "-" do M+, bấm trúng) — ghi nhận, không sửa chuỗi telex
+  if(e.key.length===1 && !/^[a-zA-Z]$/.test(e.key)){
+    e.preventDefault(); startTimer(); S.tot++;
+    const {word}=telexWord();
+    const exp=word[S.i-S.wordStart];
+    const ok=e.key===exp;
+    if(!ok){ S.err++;
+      $("handHint").textContent=`⚠️ Kỳ vọng "${exp||"?"}" — nhận "${e.key}" (nếu đang gõ "m," mà ra "-" → nghi ngờ misfire combo M+,)`;
+      recordSpeed(false,e.key);
+    } else { recordSpeed(true,e.key); }
+    const el=promptEl.querySelector(`[data-i="${S.i}"]`);
+    if(el) el.classList.add(ok?"done":"bad");
+    S.i++;
+    if(S.i>=S.cells.length){ finish(); return; }
+    if(S.cells[S.i]===" "){ S.i++; S.wordStart=S.i; S.buf=""; }
+    markCur(); highlight(); updateProgress();
     return;
   }
   if(!/^[a-zA-Z]$/.test(e.key)) return;
@@ -812,6 +942,7 @@ function hit(ok, keyLabel){
   markCur(); highlight(); updateProgress();
 }
 document.addEventListener("keydown",e=>{
+  if($("lab").classList.contains("show")){ labKey(e); return; }
   if($("statsModal").classList.contains("show")){
     if(e.key==="Escape"){ $("statsModal").classList.remove("show"); }
     return;
@@ -858,6 +989,31 @@ document.addEventListener("keydown",e=>{
   const c=S.cells[S.i]; if(!c) return;
   if(c.special){
     const sp=c.special;
+    // Macro <= / >= : firmware gửi 2 ký tự HID từ 1 phím L2 — yêu cầu gõ đủ cả 2, không tính ký tự 2 thành lỗi
+    if(sp.macro){
+      e.preventDefault(); startTimer();
+      const want=sp.macro[S.mprog||0];
+      const ok=e.key===want;
+      if(ok){ S.mprog=(S.mprog||0)+1;
+        if(S.mprog>=sp.macro.length){ S.mprog=0;
+          const el2=promptEl.querySelector(`[data-i="${S.i}"]`); if(el2) el2.textContent=sp.macro;
+          hit(true,sp.macro); }
+        else { const el=promptEl.querySelector(`[data-i="${S.i}"]`);
+          if(el){ el.classList.remove("bad"); el.textContent=sp.macro.slice(0,S.mprog)+"·"; }
+          $("handHint").textContent=`Macro ${sp.macro}: ký tự ${S.mprog}/${sp.macro.length} ✓ (phím L2 pos ${sp.pos})`;
+        }
+      } else { S.mprog=0; hit(false,sp.macro);
+        $("handHint").textContent=`Macro ${sp.macro}: kỳ vọng ký tự "${want}"`;
+      }
+      return;
+    }
+    // Shortcut bị OS/browser chiếm (Ctrl+W, Ctrl+PgUp...) — chế độ MÔ PHỎNG: phím bất kỳ = nhận diện xong
+    if(sp.sim){
+      if(e.key.length===1 || ["Tab","Enter","Backspace"," "].includes(e.key)){ e.preventDefault();
+        $("handHint").textContent=`✓ ${sp.disp} (mô phỏng)`;
+        hit(true, sp.disp); }
+      return;
+    }
     const ok = e.key===sp.key && !!e.ctrlKey===!!sp.ctrl && !!e.altKey===!!sp.alt && !!e.shiftKey===!!sp.shift;
     if(ok || e.key.length===1 || e.key.startsWith("Arrow")){ e.preventDefault(); hit(ok, sp.disp); }
     return;
@@ -917,7 +1073,7 @@ function finish(){
     hm.appendChild(d); });
   // lưu lịch sử + gộp tốc độ từng phím
   const hist=JSON.parse(localStorage.getItem("corne_hist")||"[]");
-  hist.push({m:S.mode,wpm,acc,secs,t:Date.now()});
+  hist.push({m:S.mode,wpm,acc,secs,t:Date.now(),lv:LAYOUT_VERSION});
   localStorage.setItem("corne_hist",JSON.stringify(hist.slice(-200)));
   const speeds=JSON.parse(localStorage.getItem("corne_speed")||"{}");
   for(const [k,v] of Object.entries(S.speed)){
@@ -926,7 +1082,7 @@ function finish(){
   }
   localStorage.setItem("corne_speed",JSON.stringify(speeds));
   // nhật ký độ trễ per-key có dấu thời gian — dùng để so sánh theo tuần & tinh chỉnh timing
-  const snap = {t:Date.now(), wpm, acc, lat:{}, gap: median(S.chordGaps)||null};
+  const snap = {t:Date.now(), wpm, acc, lat:{}, gap: median(S.chordGaps)||null, lv:LAYOUT_VERSION};
   for(const [k,v] of Object.entries(S.speed)) if(v.n) snap.lat[k]=Math.round(v.sum/v.n);
   const log=JSON.parse(localStorage.getItem("corne_speedlog")||"[]");
   log.push(snap);
@@ -1014,11 +1170,15 @@ function drawLatencyAndCompare(){
   const W=cv.width-20, H=cv.height-20, X0=10, Y0=8;
   const px=i=>X0+(W*i/(meds.length-1));
   const py=v=>Y0+(H*(1-(v-min)/(max-min||1)));
-  // vùng tham chiếu: HRM tapping-term hiện tại 280ms
-  ctx.strokeStyle="#646669"; ctx.setLineDash([4,4]); ctx.beginPath();
-  ctx.moveTo(X0,py(280)); ctx.lineTo(X0+W,py(280)); ctx.stroke(); ctx.setLineDash([]);
-  ctx.fillStyle="#646669"; ctx.font="11px monospace";
-  ctx.fillText("HRM tapping-term 280ms", X0+W-140, py(280)-5);
+  // vùng tham chiếu: HRM 2 nhóm tapping-term 280ms (A S L ;) & 215ms (D F J K)
+  ctx.font="11px monospace";
+  ctx.strokeStyle="#646669"; ctx.setLineDash([4,4]);
+  [280,215].forEach((tt,i)=>{
+    ctx.beginPath(); ctx.moveTo(X0,py(tt)); ctx.lineTo(X0+W,py(tt)); ctx.stroke();
+    ctx.fillStyle="#646669";
+    ctx.fillText("HRM "+tt+"ms", X0+W-70, py(tt)-(i?-5:5));
+  });
+  ctx.setLineDash([]);
   ctx.strokeStyle="#e2b714"; ctx.lineWidth=2; ctx.beginPath();
   meds.forEach((v,i)=>{ const x=px(i), y=py(Math.max(v,min)); i?ctx.lineTo(x,y):ctx.moveTo(x,y); });
   ctx.stroke();
@@ -1043,9 +1203,10 @@ function drawLatencyAndCompare(){
   if(worse.length) html+=`<div style="color:var(--mod)">Chậm đi (drill thêm): ${worse.map(x=>`${x.k} ${x.o}→${x.n}ms`).join(" · ")}</div>`;
   // gợi ý timing HRM dựa trên trung vị gần đây
   if(medNew){
-    if(medNew<200) html+=`<div style="color:var(--ok)">💡 Trung vị ${medNew}ms &lt; 200ms và ổn định → <b>cân nhắc giảm tapping-term HRM 280 → 200–220</b> cho phản hồi nhanh hơn. quick-tap 175 → 120.</div>`;
-    else if(medNew<280) html+=`<div>💡 Trung vị ${medNew}ms — tapping-term 280 hợp lý, giữ nguyên.</div>`;
-    else html+=`<div style="color:var(--mod)">💡 Trung vị ${medNew}ms > 280ms → chưa nên chỉnh timing; tập tốc độ trước, hoặc tăng tapping-term lên 300 nếu hay bị nuốt chữ khi giữ.</div>`;
+    if(medNew<200) html+=`<div style="color:var(--ok)">💡 Trung vị ${medNew}ms &lt; 200ms và ổn định → <b>cân nhắc giảm 2 nhóm HRM (280 → 240–260 và 215 → 190–200)</b> cho phản hồi nhanh hơn. quick-tap 175 → 120.</div>`;
+    else if(medNew<215) html+=`<div>💡 Trung vị ${medNew}ms — nằm giữa 2 nhóm 215/280ms: có thể cân nhắc hạ nhóm chậm 280 → ~250.</div>`;
+    else if(medNew<280) html+=`<div>💡 Trung vị ${medNew}ms — timing 215/280 hợp lý, giữ nguyên.</div>`;
+    else html+=`<div style="color:var(--mod)">💡 Trung vị ${medNew}ms > 280ms → chưa nên chỉnh timing; tập tốc độ trước, hoặc tăng nhóm chậm lên 300 nếu hay bị nuốt chữ khi giữ.</div>`;
   }
   // gợi ý RPIM từ khoảng nghỉ trước chord (Combo Drill)
   const gaps = log.map(e=>e.gap).filter(Boolean);
@@ -1090,9 +1251,729 @@ document.querySelectorAll("#modes button").forEach(b=>b.onclick=()=>{
   b.classList.add("on");
   if(b.dataset.m==="lessons"){ S.endless=false; S.lessonIdx=null; openLessons(); return; }
   if(b.dataset.m==="stats"){ openStats(); return; }
+  if(b.dataset.m==="lab"){ S.endless=false; S.lessonIdx=null; openLab(); return; }
   S.mode=b.dataset.m; newTest();
 });
+
+/* ================= TIMING LAB (V5.1 — hoàn thiện) ================= */
+/* Trainer chỉ đo KEYBOARD EVENT phía host (host event timing) — KHÔNG quan sát được:
+   physical switch timing, internal HRM resolution, combo timeout thật của firmware.
+   Mọi nhãn thời gian ở đây là host inter-key interval / prompt-to-response — chỉ dùng làm xu hướng.
+   Trainer KHÔNG tự sửa firmware; mọi đề xuất là "Generated recommendation — review before applying". */
+
+/* Combo sets dùng chung cho profiles */
+const COMBO_SET_ORIGINAL = {
+  esc_jk:[35,100], bksp_kl:[35,100], del_lsc:[35,100], colon_hk:[45,0], dash_mc:[45,0],
+  tab_cv:[50,0], capsword_fj:[50,0], tmux_qw:[50,0], word_bksp_uo:[45,0], bootloader:[150,0],
+};
+const COMBO_SET_AGGRESSIVE = {
+  esc_jk:[18,100], bksp_kl:[18,100], del_lsc:[25,100], colon_hk:[25,0], dash_mc:[18,0],
+  tab_cv:[18,0], capsword_fj:[35,0], tmux_qw:[25,0], bootloader:[150,0],
+};
+/* Built-in profiles — bất biến (phải Clone để sửa). kind: flashed|expected|reference|custom */
+const TIMING_PROFILES = {
+  "original-v4": {
+    name:"Original V4", kind:"historical", immutable:true,
+    hrm:{ slowMs:280, fastMs:215, quickTapMs:175, priorIdleMs:150 },
+    combos: COMBO_SET_ORIGINAL,
+    scope:"Global (trừ del/word_bksp L0, bootloader L3)",
+    note:"Lịch sử. word_bksp_uo chỉ tồn tại ở đây — đã xóa khỏi firmware."
+  },
+  "corne-v5-aggressive": {
+    name:"Current V5 — Aggressive + Faster HRM", kind:"flashed", immutable:true,
+    hrm:{ slowMs:250, fastMs:200, quickTapMs:175, priorIdleMs:150 },
+    combos: COMBO_SET_AGGRESSIVE,
+    scope:"8 combo thường = L0-only; Bootloader = L3",
+    note:"Profile ĐÃ FLASH trong corne.keymap hiện tại."
+  },
+  "urob-reference": {
+    name:"Urob Reference (tham khảo)", kind:"reference", immutable:true,
+    hrm:{ slowMs:280, fastMs:280, quickTapMs:175, priorIdleMs:150 },
+    combos: COMBO_SET_AGGRESSIVE,
+    scope:"Reference only — KHÔNG phải bản sao chính xác cấu hình Urob",
+    note:"GIÁ TRỊ THAM KHẢO (280/280) để so sánh tương đối. Đối chiếu repo urob/zmk-config trước khi áp anything."
+  },
+  "experimental-230": {
+    name:"Experimental 230/175", kind:"expected", immutable:true,
+    hrm:{ slowMs:230, fastMs:175, quickTapMs:175, priorIdleMs:150 },
+    combos: COMBO_SET_AGGRESSIVE,
+    scope:"Như V5 — chỉ khác HRM",
+    note:"Profile DỰ KIẾN (chưa flash): thử nghiệm HRM nhanh hơn."
+  },
+  "combo-only": {
+    name:"Combo Only (HRM giữ 280/215)", kind:"expected", immutable:true,
+    hrm:{ slowMs:280, fastMs:215, quickTapMs:175, priorIdleMs:150 },
+    combos: COMBO_SET_AGGRESSIVE,
+    scope:"Như V5 — chỉ test combo, HRM như V4",
+    note:"Profile DỰ KIẾN (chưa flash): tách biến combo khỏi HRM."
+  },
+  "hrm-only": {
+    name:"HRM Only (combo giữ original)", kind:"expected", immutable:true,
+    hrm:{ slowMs:250, fastMs:200, quickTapMs:175, priorIdleMs:150 },
+    combos: COMBO_SET_ORIGINAL,
+    scope:"Combo original scope (global-ish)",
+    note:"Profile DỰ KIẾN (chưa flash): tách biến HRM khỏi combo."
+  },
+};
+function labAllProfiles(){
+  const custom = labStore.getCustom();
+  return Object.assign({}, TIMING_PROFILES, custom);
+}
+const KIND_LABEL = { flashed:"ĐÃ FLASH", expected:"DỰ KIẾN (chưa flash)", reference:"THAM KHẢO", historical:"LỊCH SỬ", custom:"CUSTOM" };
+
+const LAB_TABS=[["overview","Overview"],["profiles","Profiles"],["combo","Combo Test"],["roll","Rolling & Telex"],
+                ["hrm","HRM Test"],["workflow","Workflow"],["compare","Compare"],["advisor","Advisor"],["export","Export"]];
+
+const labStore={
+  get(){ try{ return JSON.parse(localStorage.getItem("corne_lab")||"{}"); }catch(_){ return {}; } },
+  set(d){ localStorage.setItem("corne_lab",JSON.stringify(d)); },
+  getCustom(){ try{ return JSON.parse(localStorage.getItem("corne_lab_profiles")||"{}"); }catch(_){ return {}; } },
+  setCustom(d){ localStorage.setItem("corne_lab_profiles",JSON.stringify(d)); },
+  profile(){ const p=localStorage.getItem("corne_lab_profile"); return labAllProfiles()[p]?p:"corne-v5-aggressive"; },
+  setProfile(p){ if(labAllProfiles()[p]) localStorage.setItem("corne_lab_profile",p); },
+  /* Migration tương thích: kết quả cũ thiếu snapshot -> gắn nhãn migrated, KHÔNG đổi số đo, KHÔNG clear */
+  migrate(){
+    const d=this.get();
+    let touched=false;
+    const wrap=(rec)=>{
+      if(rec.sessionId) return rec;
+      touched=true;
+      return Object.assign({sessionId:"legacy-"+Math.random().toString(36).slice(2,9),
+        ts:rec.t||Date.now(), layoutVersion:"(chưa ghi — trước V5.1)", profileId:rec.p||"(chưa ghi)",
+        profileSnapshot:null, connection:"Unknown", notes:"migrated từ schema cũ — thiếu snapshot",
+        sampleSize:1, migrated:true}, rec);
+    };
+    if(d.combo) for(const k of Object.keys(d.combo)) d.combo[k]=d.combo[k].map(wrap);
+    for(const k of ["roll","hrm","workflow","typing","mixed"]) if(d[k]) d[k]=d[k].map(wrap);
+    if(touched) this.set(d);
+  },
+};
+const LAB={tab:"overview",test:null,rollIdx:0,rollGot:[],rollMisfires:[],wfIdx:0,comboPick:"esc_jk",lastT:0,
+           trials:10,trialsCustom:5,comboMode:"iso",hrmPick:0,cmpMode:"config",conn:localStorage.getItem("corne_lab_conn")||"Unknown"};
+const labSessionId=()=>"s-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,6);
+function labSnapshot(profileId){
+  const p=labAllProfiles()[profileId]||{};
+  return {hrm:Object.assign({},p.hrm), combos:Object.assign({},p.combos), scope:p.scope||"", kind:p.kind||""};
+}
+function labSave(testType,group,id,fields,sampleSize){
+  const pid=labStore.profile();
+  const d=labStore.get();
+  const rec=Object.assign({
+    sessionId:LAB.sessionId||(LAB.sessionId=labSessionId()),
+    ts:Date.now(), layoutVersion:LAYOUT_VERSION, profileId:pid,
+    profileSnapshot:labSnapshot(pid), testType, connection:LAB.conn||"Unknown",
+    notes:"", sampleSize:sampleSize||1,
+  }, fields);
+  if(group&&id) ((d[group]=d[group]||{})[id]=d[group][id]||[]).push(rec);
+  else (d[group]=d[group]||[]).push(rec);
+  labStore.set(d);
+  return rec;
+}
+function openLab(){ labStore.migrate(); $("lab").classList.add("show"); LAB.test=null; labRender(); }
+$("labClose").onclick=()=>{ $("lab").classList.remove("show"); LAB.test=null; };
+function labRender(){
+  $("labTabs").innerHTML = LAB_TABS.map(([id,n])=>`<button class="${LAB.tab===id?"on":""}" data-t="${id}">${n}</button>`).join("");
+  $("labTabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{ LAB.tab=b.dataset.t; LAB.test=null; labRender(); });
+  const B=$("labBody");
+  ({overview:labOverview,profiles:labProfiles,combo:labCombo,roll:labRoll,hrm:labHrm,workflow:labWorkflow,
+    compare:labCompare,advisor:labAdvisor,export:labExport}[LAB.tab]||labOverview)(B);
+}
+const esc2=s=>String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+function labStatus(elId,html){ const el=$(elId); if(el) el.innerHTML=html; }
+
+/* ---------- Overview ---------- */
+function labOverview(B){
+  const pid=labStore.profile(), P=labAllProfiles()[pid], d=labStore.get();
+  const comboN=Object.values(d.combo||{}).reduce((a,r)=>a+r.length,0);
+  const rollN=(d.roll||[]).length, hrmN=(d.hrm||[]).length, wfN=(d.workflow||[]).length, mixN=(d.mixed||[]).length, typN=(d.typing||[]).length;
+  B.innerHTML=`
+   <div class="labbox">Profile active:
+     <select class="labsel" id="labProf">${Object.entries(labAllProfiles()).map(([id,p])=>`<option value="${id}" ${id===pid?"selected":""}>${esc2(p.name)} [${KIND_LABEL[p.kind]||p.kind}]</option>`).join("")}</select>
+     <span style="font-size:11px;color:var(--sub)">Chọn profile chỉ MÔ TẢ cấu hình firmware đang hoặc dự định test — <b>không reprogram bàn phím thật</b>. Chỉ profile kind = ĐÃ FLASH phản ánh corne.keymap hiện tại.</span>
+     <div style="margin-top:8px">HRM: <b>${P.hrm.slowMs}ms</b> GUI/Alt · <b>${P.hrm.fastMs}ms</b> Ctrl/Shift · quick-tap ${P.hrm.quickTapMs}ms · RPIM ${P.hrm.priorIdleMs}ms<br>
+     Combo scope: ${esc2(P.scope)}<br><span class="warn">${esc2(P.note||"")}</span></div>
+   </div>
+   <div class="labbox">Kết nối (lưu vào session snapshot):
+     <select class="labsel" id="labConn">${["USB","BLE","Unknown"].map(c=>`<option ${c===LAB.conn?"selected":""}>${c}</option>`).join("")}</select>
+   </div>
+   <div class="labbox">Đã thu thập:
+     <span class="labstat">🎯 combo: <b>${comboN}</b></span><span class="labstat">🌀 roll/telex: <b>${rollN}</b></span>
+     <span class="labstat">🏠 HRM: <b>${hrmN}</b></span><span class="labstat">🔧 workflow: <b>${wfN}</b></span>
+     <span class="labstat">⌨️ typing: <b>${typN}</b></span><span class="labstat">🔀 mixed: <b>${mixN}</b></span>
+   </div>
+   <div class="labbox">📏 Đo lường — phân biệt rõ:
+     <ul style="margin:6px 0 0 18px">
+       <li><b>Physical switch timing</b>: browser KHÔNG quan sát được.</li>
+       <li><b>Host event timing</b>: thời điểm KeyboardEvent tới trình duyệt (đây là thứ trainer đo).</li>
+       <li><b>Inter-key interval</b>: khoảng cách giữa 2 host event liên tiếp.</li>
+       <li><b>Prompt-to-response</b>: từ khi đề bài hiển thị đến phím đầu tiên.</li>
+     </ul>
+     ❌ KHÔNG suy luận chính xác combo timeout hay HRM tapping term từ khoảng cách 2 HID events — đó là xu hướng, không phải số đo firmware.</div>
+   <div class="labbox">⚠️ Trainer chỉ thấy keyboard event phía host: <b>không thể xác nhận</b> vị trí vật lý hay internal layer/mod state. Kết quả là output-based — dùng làm <i>xu hướng</i>.</div>`;
+  $("labProf").onchange=e=>{ labStore.setProfile(e.target.value); labRender(); };
+  $("labConn").onchange=e=>{ LAB.conn=e.target.value; localStorage.setItem("corne_lab_conn",LAB.conn); };
+}
+
+/* ---------- Profiles: CRUD ---------- */
+function labProfiles(B){
+  const all=labAllProfiles(), pid=labStore.profile();
+  const editing=LAB.editProfile?all[LAB.editProfile]:null;
+  let html=`<div class="labbox"><table class="labtable"><tr><th>Profile</th><th>Kind</th><th>HRM</th><th>Combo set</th><th></th></tr>`;
+  for(const [id,p] of Object.entries(all)){
+    const nAgg=Object.keys(p.combos).length;
+    html+=`<tr class="${id===pid?"cur":""}"><td>${esc2(p.name)}</td><td>${KIND_LABEL[p.kind]||p.kind}</td>
+      <td>${p.hrm.slowMs}/${p.hrm.fastMs}/${p.hrm.quickTapMs}/${p.hrm.priorIdleMs}</td><td>${nAgg} combo</td>
+      <td>
+        <button class="labbtn ghost" data-act="use" data-id="${id}">Dùng</button>
+        <button class="labbtn ghost" data-act="clone" data-id="${id}">Clone</button>
+        ${p.immutable?"":`<button class="labbtn ghost" data-act="edit" data-id="${id}">Edit</button>
+        <button class="labbtn ghost" data-act="ren" data-id="${id}">Rename</button>
+        <button class="labbtn ghost" data-act="del" data-id="${id}">Xóa</button>`}
+      </td></tr>`;
+  }
+  html+=`</table><button class="labbtn" id="labNewProf">+ Create profile</button></div>`;
+  if(editing){
+    const eId=LAB.editProfile;
+    html+=`<div class="labbox"><b>Sửa profile: ${esc2(editing.name)}</b> (id: <code>${esc2(eId)}</code>)
+      <div class="labgrid" style="margin-top:8px">
+        <label>GUI/Alt tapping-term (ms): <input class="labinp" id="pe_slow" type="number" min="50" max="600" value="${editing.hrm.slowMs}"></label>
+        <label>Ctrl/Shift tapping-term (ms): <input class="labinp" id="pe_fast" type="number" min="50" max="600" value="${editing.hrm.fastMs}"></label>
+        <label>Quick Tap (ms): <input class="labinp" id="pe_qt" type="number" min="20" max="400" value="${editing.hrm.quickTapMs}"></label>
+        <label>HRM Prior Idle (ms): <input class="labinp" id="pe_pi" type="number" min="0" max="600" value="${editing.hrm.priorIdleMs}"></label>
+      </div>
+      <table class="labtable" style="margin-top:8px"><tr><th>Combo</th><th>Timeout (ms)</th><th>Prior Idle (ms)</th></tr>
+      ${Object.entries(editing.combos).map(([cid,[t,pi]])=>`<tr><td>${cid}</td>
+        <td><input class="labinp" data-combo="${cid}" data-field="t" type="number" min="10" max="400" value="${t}"></td>
+        <td><input class="labinp" data-combo="${cid}" data-field="pi" type="number" min="0" max="400" value="${pi}"></td></tr>`).join("")}</table>
+      <div id="peErr" style="color:var(--err);font-size:12px;margin-top:4px"></div>
+      <button class="labbtn" id="peSave">💾 Save</button>
+      <button class="labbtn ghost" id="peCancel">Hủy</button>
+      <div style="font-size:11px;color:var(--sub);margin-top:4px">Lưu profile KHÔNG reprogram firmware — chỉ mô tả thông số để gắn tag kết quả test.</div></div>`;
+  }
+  B.innerHTML=html;
+  B.querySelectorAll('button[data-act]').forEach(b=>b.onclick=()=>{
+    const id=b.dataset.id, act=b.dataset.act, all=labAllProfiles();
+    if(act==="use"){ labStore.setProfile(id); labRender(); }
+    else if(act==="clone"){
+      const src=all[id]; const nid="custom-"+Date.now().toString(36);
+      const c=labStore.getCustom(); c[nid]=JSON.parse(JSON.stringify(src)); c[nid].kind="custom"; c[nid].immutable=false;
+      c[nid].name=src.name+" (clone)"; c[nid].note="Clone của "+id;
+      labStore.setCustom(c); labStore.setProfile(nid); labRender();
+    }
+    else if(act==="edit"){ LAB.editProfile=id; labRender(); }
+    else if(act==="ren"){
+      const c=labStore.getCustom(); const nn=prompt("Tên mới:",c[id].name);
+      if(nn&&nn.trim()){ c[id].name=nn.trim(); labStore.setCustom(c); labRender(); }
+    }
+    else if(act==="del"){
+      if(confirm("Xóa custom profile này? Kết quả test đã lưu (kèm snapshot) sẽ KHÔNG bị mất.")){
+        const c=labStore.getCustom(); delete c[id]; labStore.setCustom(c);
+        if(labStore.profile()===id) labStore.setProfile("corne-v5-aggressive");
+        if(LAB.editProfile===id) LAB.editProfile=null;
+        labRender();
+      }
+    }
+  });
+  const nb=B.querySelector("#labNewProf"); if(nb) nb.onclick=()=>{
+    const c=labStore.getCustom(); const nid="custom-"+Date.now().toString(36);
+    const base=labAllProfiles()[labStore.profile()];
+    c[nid]={name:"Custom profile",kind:"custom",hrm:Object.assign({},base.hrm),combos:Object.assign({},base.combos),
+            scope:"do bạn định nghĩa",note:""};
+    labStore.setCustom(c); labStore.setProfile(nid); LAB.editProfile=nid; labRender();
+  };
+  const sv=B.querySelector("#peSave"); if(sv) sv.onclick=()=>{
+    const all=labAllProfiles(), p=all[LAB.editProfile];
+    const num=(v,lo,hi)=>{ const n=Number(v); return Number.isFinite(n)&&n>=lo&&n<=hi?Math.round(n):null; };
+    const errEl=B.querySelector("#peErr");
+    const slow=num(B.querySelector("#pe_slow").value,50,600), fast=num(B.querySelector("#pe_fast").value,50,600);
+    const qt=num(B.querySelector("#pe_qt").value,20,400), pi=num(B.querySelector("#pe_pi").value,0,600);
+    if(slow==null||fast==null||qt==null||pi==null){ errEl.textContent="Giá trị HRM không hợp lệ (ngoài khoảng cho phép)."; return; }
+    const combos={}; let bad=null;
+    B.querySelectorAll("input[data-combo]").forEach(inp=>{
+      const isT=inp.dataset.field==="t";
+      const v=num(inp.value,isT?10:0,400); if(v==null) bad=inp.dataset.combo+"="+inp.value;
+      const cid=inp.dataset.combo, f=inp.dataset.field;
+      combos[cid]=combos[cid]||[p.combos[cid][0],p.combos[cid][1]];
+      combos[cid][f==="t"?0:1]=v;
+    });
+    if(bad){ errEl.textContent="Giá trị combo không hợp lệ: "+bad+" (10–400ms)."; return; }
+    const c=labStore.getCustom();
+    c[LAB.editProfile].hrm={slowMs:slow,fastMs:fast,quickTapMs:qt,priorIdleMs:pi};
+    c[LAB.editProfile].combos=combos;
+    labStore.setCustom(c); LAB.editProfile=null; labRender();
+  };
+  const cc=B.querySelector("#peCancel"); if(cc) cc.onclick=()=>{ LAB.editProfile=null; labRender(); };
+}
+
+/* ---------- Combo Test (isolated / after-typing / repeated) ---------- */
+function labCombo(B){
+  const c=COMBOS.find(x=>x.id===LAB.comboPick)||COMBOS[0];
+  const d=labStore.get(), runs=(d.combo||{})[c.id]||[];
+  const cur=runs.filter(r=>r.profileId===labStore.profile());
+  const okN=cur.filter(r=>r.outcome==="correct").length;
+  B.innerHTML=`
+   <div class="labbox">Combo:
+     <select class="labsel" id="labComboSel">${COMBOS.map(x=>`<option value="${x.id}" ${x.id===c.id?"selected":""}>${esc2(x.hint)}</option>`).join("")}</select>
+     · Số lần: <select class="labsel" id="labTrials">${[10,20,50,"custom"].map(n=>`<option value="${n}" ${String(n)===String(LAB.trials)?"selected":""}>${n}</option>`).join("")}</select>
+     ${LAB.trials==="custom"?'<input class="labinp" id="labTrialsCustom" type="number" min="1" max="200" value="'+(LAB.trialsCustom||5)+'" style="width:60px">':""}
+     <span style="color:var(--sub)"> timeout ${c.timeoutMs}ms · RPIM ${c.priorIdleMs||0}ms · scope ${c.layers.join("/")}</span></div>
+   <div class="labbox"><b>Chế độ:</b>
+     <label><input type="radio" name="labcm" value="iso" ${LAB.comboMode!=="after"?"checked":""}> Isolated (nghỉ rồi chập)</label>
+     <label><input type="radio" name="labcm" value="after" ${LAB.comboMode==="after"?"checked":""}> After Typing (gõ ≥3 chữ rồi chập ngay — kiểm Prior Idle)</label>
+     <div style="font-size:11px;color:var(--sub);margin-top:4px">Pass = nhận đúng output kỳ vọng. Nhận 2 chữ cái lẻ = combo KHÔNG fire (missed). OS auto-repeat (giữ phím) bị bỏ qua, không tính thành nhiều chord.</div></div>
+   <div class="labbox" id="labComboStatus">Trạng thái: chờ. ${LAB.test?"⏳ "+esc2(LAB.test.status||"Đang lắng nghe…")+" (Esc = hủy)":""}</div>
+   <div class="labbox">Kết quả session hiện tại (profile ${esc2(labStore.profile())}): ${LAB.agg?"✓"+LAB.agg.correct+" ✗"+LAB.agg.incorrect+" ∅"+LAB.agg.missed+" ⏭"+LAB.agg.skipped:"chưa có"}
+     <div>Lịch sử combo này (${cur.length} bản ghi của profile active, tổng ${runs.length}): ${cur.slice(-8).map(r=>`<span class="labstat ${r.outcome==="correct"?"ok":"warn"}">${esc2(r.outcome||"legacy")}</span>`).join("")||"<i>chưa có</i>"}</div></div>`;
+  $("labComboSel").onchange=e=>{ LAB.comboPick=e.target.value; labRender(); };
+  const tSel=$("labTrials"); if(tSel) tSel.onchange=e=>{ LAB.trials=e.target.value==="custom"?"custom":+e.target.value; labRender(); };
+  const tCustom=$("labTrialsCustom"); if(tCustom) tCustom.onchange=e=>{ LAB.trialsCustom=Math.max(1,Math.min(200,Number(e.target.value)||5)); };
+  B.querySelectorAll('input[name="labcm"]').forEach(r=>r.onchange=e=>{ LAB.comboMode=e.target.value; });
+  if(!c.testable){
+    const div=document.createElement("div"); div.className="labbox";
+    div.innerHTML=`⚠️ <b>${esc2(c.hint)}</b>: không test qua keyboard event được (${esc2(c.desc||"internal behavior")}) — chỉ tài liệu. KHÔNG yêu cầu bấm thật.`;
+    B.appendChild(div); return;
+  }
+  const btn=document.createElement("button"); btn.className="labbtn"; btn.disabled=!!LAB.test;
+  btn.textContent=LAB.test?"Đang test… (Esc hủy)":"▶ Bắt đầu";
+  btn.onclick=()=>{
+    let trials=LAB.trials==="custom"?(LAB.trialsCustom||5):LAB.trials;
+    LAB.sessionId=labSessionId();
+    LAB.test={type:"combo",combo:c,status:"isolated/after-typing",warmup:LAB.comboMode==="after"?-3:2,
+              agg:{correct:0,incorrect:0,missed:0,accidental:0,unexpectedMods:0,skipped:0,unobservable:0},total:trials,done:0};
+    labRender();
+  };
+  B.appendChild(btn);
+  const sk=document.createElement("button"); sk.className="labbtn ghost"; sk.textContent="⏭ Skip lần này";
+  sk.disabled=!LAB.test;
+  sk.onclick=()=>{ if(LAB.test&&LAB.test.agg){ LAB.test.agg.skipped++; LAB.test.done++; labComboNext(c); } };
+  B.appendChild(sk);
+}
+function labComboNext(c){
+  const t=LAB.test, a=t.agg;
+  const st=$("labComboStatus");
+  if(st) st.innerHTML=`Tiến độ: <b>${t.done}/${t.total}</b> · ✓${a.correct} ✗${a.incorrect} ∅${a.missed} ⏭${a.skipped}${t.done<t.total?" — gõ vài chữ rồi chập "+esc2(c.hint):""}`;
+  if(t.done>=t.total){
+    labSave("combo-session","combo_sessions",null,{comboId:c.id,outcome:"session",
+      counts:a,trials:t.total,mode:LAB.comboMode||"iso"},t.total);
+    if(st) st.innerHTML=`<span class="ok">Hoàn tất ${t.total} lần:</span> ✓${a.correct} ✗${a.incorrect} ∅${a.missed} ⏭${a.skipped} — đã lưu session.`;
+    LAB.test=null; setTimeout(labRender,1500);
+  }
+}
+function labComboKey(e,c){
+  const t=LAB.test, out=c.output, now=Date.now();
+  if(e.repeat) return true; // bỏ qua OS auto-repeat
+  const gotExpected = out.key ? (e.key===out.key && !!e.ctrlKey===!!out.ctrl && !!e.altKey===!!out.alt)
+                              : (e.key===out.char);
+  if(!gotExpected && e.key==="Escape"){ LAB.test=null; labRender(); return true; } // Esc chỉ hủy khi KHÔNG phải output kỳ vọng
+  const a=t.agg;
+  if(gotExpected){
+    const gap=LAB.lastT?now-LAB.lastT:0;
+    a.correct++;
+    labSave("combo","combo",c.id,{outcome:"correct",gapMs:gap,mode:LAB.comboMode||"iso"});
+  } else if(e.key.length===1){
+    if(t.warmup>0){ t.warmup--; t.status="Warm-up: còn "+t.warmup+" chữ rồi chập"; labStatus("labComboStatus",t.status); LAB.lastT=now; return true; }
+    if(t.warmup<0){ t.warmup++; t.status="After-typing: gõ thêm "+(-t.warmup)+" chữ rồi chập ngay"; labStatus("labComboStatus",t.status); LAB.lastT=now; return true; }
+    a.missed++; // chữ lẻ thay vì output = combo không fire
+    labSave("combo","combo",c.id,{outcome:"missed",gotChar:e.key,gapMs:LAB.lastT?now-LAB.lastT:0,mode:LAB.comboMode||"iso"});
+  } else if(["ShiftLeft","ShiftRight","ControlLeft","ControlRight","AltLeft","AltRight","MetaLeft","MetaRight"].includes(e.code)){
+    a.unexpectedMods++; return true;
+  } else return true;
+  t.done++; LAB.lastT=now;
+  labComboNext(c);
+  return true;
+}
+
+/* ---------- Rolling & Telex & Typing ---------- */
+const ROLL_SEQS=["jkl;","hôm, năm,","xem tìm","jk hj kl","lamf theem","fjdk slks"];
+function labRoll(B){
+  const d=labStore.get(), runs=d.roll||[];
+  const seq=LAB.rollSeq||ROLL_SEQS[0];
+  B.innerHTML=`
+   <div class="labbox">Chuỗi roll: <select class="labsel" id="labRollSel">${ROLL_SEQS.map(s=>`<option ${s===seq?"selected":""}>${esc2(s)}</option>`).join("")}</select>
+     <div style="margin-top:6px">Gõ <b>CHẶM &amp; RỜI LẠC</b> từng phím (không chập). Ký tự sai/special key bất thường = nghi ngờ combo kích hoạt nhầm (suspected accidental activation).</div>
+     <div style="margin-top:6px;color:var(--sub)">Vietnamese Telex Test: các chuỗi telex (hôm, năm, lamf…) được so khớp RAW trước IME — dấu câu lệch (vd "-" thay ",") = misfire nghi ngờ. English Typing Test: chạy ở chế độtyping bên dưới.</div></div>
+   <div class="labbox" id="labRollStatus">Kỳ vọng: <span class="big">${esc2(seq)}</span> · Đã gõ: <b id="labRollGot"></b></div>
+   <div class="labbox">Lịch sử: ${runs.slice(-8).map(r=>`<span class="labstat ${r.misfires?"warn":"ok"}">${esc2(r.seq)} · ${r.misfires?r.misfires+" mismatch":"sạch"}</span>`).join("")||"<i>chưa có</i>"}</div>
+   <div class="labbox"><b>English Typing Test (đo inter-key interval + accidental):</b> gõ đoạn văn bản hiển thị thật nhanh như bình thường. Trainer đo inter-key interval trung vị và phát hiện combo fire nhầm.</div>
+   <div class="labbox" id="labTypeStatus" style="display:none"></div>`;
+  $("labRollSel").onchange=e=>{ LAB.rollSeq=e.target.value; labRender(); };
+  const btn=document.createElement("button"); btn.className="labbtn"; btn.textContent="▶ Bắt đầu roll";
+  btn.onclick=()=>{ LAB.sessionId=labSessionId(); LAB.test={type:"roll",seq}; LAB.rollIdx=0; LAB.rollGot=[]; LAB.rollMisfires=[]; labRender(); };
+  B.appendChild(btn);
+  const btn2=document.createElement("button"); btn2.className="labbtn"; btn2.textContent="▶ English Typing Test";
+  btn2.onclick=()=>{
+    LAB.sessionId=labSessionId();
+    LAB.test={type:"typing",seq:"the quick brown fox jumps over lazy dogs",idx:0,intervals:[],accidental:0,start:0};
+    LAB.rollGot=[]; LAB.rollMisfires=[]; labRender();
+    const st=$("labTypeStatus"); if(st){ st.style.display=""; st.innerHTML="Gõ: <span class='big'>"+esc2(LAB.test.seq)+"</span>"; }
+  };
+  B.appendChild(btn2);
+}
+function labRollKey(e,seq){
+  if(e.key==="Escape"){ labSave("roll","roll",null,{seq,misfires:LAB.rollMisfires.length,accidental:LAB.rollMisfires.length?1:0,detail:LAB.rollMisfires.slice(0,4),partial:true}); LAB.test=null; labRender(); return true; }
+  if(e.repeat) return true;
+  const isSpecial=["Backspace","Delete","Escape","Tab","Enter"].includes(e.key);
+  if(isSpecial){
+    LAB.rollMisfires.push({exp:seq[LAB.rollIdx]||"?",got:e.key});
+    $("labRollStatus").innerHTML=`<span class="bad2">✗ Suspected accidental activation: nhận "${esc2(e.key)}" giữa chuỗi roll</span>`;
+    labSave("roll","roll",null,{seq,misfires:LAB.rollMisfires.length,accidental:1,detail:LAB.rollMisfires.slice(0,4)});
+    LAB.test=null; setTimeout(labRender,1200); return true;
+  }
+  if(e.key.length!==1) return true;
+  const exp=seq[LAB.rollIdx];
+  if(e.key===exp){ LAB.rollIdx++; LAB.rollGot.push(e.key); }
+  else { LAB.rollMisfires.push({exp,got:e.key}); LAB.rollIdx++; LAB.rollGot.push("✗"); }
+  const gotEl=$("labRollGot"); if(gotEl) gotEl.textContent=LAB.rollGot.map(x=>x==="✗"?"✗":x).join("");
+  if(LAB.rollIdx>=seq.length){
+    const v=LAB.rollMisfires.length
+      ?`<span class="warn">⚠️ ${LAB.rollMisfires.length} mismatch: ${LAB.rollMisfires.map(m=>`"${esc2(m.exp)}"→"${esc2(m.got)}"`).join(", ")} — nghi ngờ misfire (kiểm RPIM/timeout)</span>`
+      :`<span class="ok">✓ Sạch — không combo nào kích hoạt nhầm</span>`;
+    $("labRollStatus").innerHTML=`Hoàn tất "${esc2(seq)}": ${v}`;
+    labSave("roll","roll",null,{seq,misfires:LAB.rollMisfires.length,accidental:LAB.rollMisfires.length?1:0,detail:LAB.rollMisfires.slice(0,4)});
+    LAB.test=null; setTimeout(labRender,1400);
+  }
+  return true;
+}
+function labTypingKey(e,t){
+  if(e.key==="Escape"){ LAB.test=null; labRender(); return true; }
+  if(e.repeat) return true;
+  if(e.key.length!==1){
+    if(["Backspace","Delete","Escape","Tab"].includes(e.key)) t.accidental++;
+    return true;
+  }
+  const now=Date.now();
+  if(t.start) t.intervals.push(now-t.start); else t.start=now;
+  const exp=t.seq[t.idx];
+  if(e.key===exp){ t.idx++; }
+  else { t.accidental++; } // ký tự lệch có thể là combo misfire (vd '-' thay ',')
+  if(t.idx>=t.seq.length){
+    const iv=t.intervals.slice(1).sort((a,b)=>a-b);
+    const medIv=iv.length?iv[Math.floor(iv.length/2)]:null;
+    labSave("typing","typing",null,{chars:t.seq.length,medianInterKeyMs:medIv,accidental:t.accidental});
+    const st=$("labTypeStatus");
+    if(st) st.innerHTML=`<span class="ok">✓ Xong.</span> Inter-key interval trung vị (host): <b>${medIv?Math.round(medIv)+"ms":"—"}</b> · ký tự lệch/bất thường: <b>${t.accidental}</b>${t.accidental?" (có thể combo misfire)":""}`;
+    LAB.test=null; setTimeout(labRender,1500);
+  } else {
+    const st=$("labTypeStatus");
+    if(st) st.innerHTML="Tiến độ "+t.idx+"/"+t.seq.length+" — "+esc2(t.seq.slice(0,t.idx))+"▸";
+  }
+  return true;
+}
+
+/* ---------- HRM Test ---------- */
+/* 8 phím HRM + các test type. Lưu ý: same-hand shortcut CÓ THỂ bị bilateral behavior chặn —
+   fail ở đây KHÔNG tự động là lỗi tapping term. */
+const HRM_TESTS=[
+  {name:"Tap Accuracy — gõ thường", kind:"tap", items:[["a","a",{}],["s","s",{}],["d","d",{}],["f","f",{}],["j","j",{}],["k","k",{}],["l","l",{}],[";",";",{}]],
+   hint:"Gõ lần lượt a s d f j k l ; — đúng chữ thường = HRM không kích hoạt nhầm"},
+  {name:"Cross-hand Shortcut (trỏ trái→phải)", kind:"cross", items:[["f","j",{shift:true}],["d","k",{ctrl:true}],["s","l",{alt:true}],["j","f",{shift:true}],["k","d",{ctrl:true}],["l","s",{alt:true}]],
+   hint:"GIỮ phím đầu (tay này) + gõ phím thứ hai (tay kia) — bilateral ưu tiên hướng này"},
+  {name:"Same-hand Shortcut (giới hạn bilateral)", kind:"same", items:[["f","d",{shift:true}],["d","f",{ctrl:true}],["j","k",{shift:true}],["k","j",{ctrl:true}]],
+   hint:"GIỮ phím đầu + gõ phím thứ hai CÙNG TAY — bilateral có thể chặn: fail không tự động là lỗi tapping term"},
+  {name:"Modifier After Typing (RPIM 150ms)", kind:"after", items:[["g","h","then-fj"],], hint:"Gõ vài chữ, rồi GIỮ F + gõ J → nếu ra chữ thường = RPIM đã ép tap. Trainer nhận cả 2 kết quả, chỉ ghi nhận"},
+  {name:"Quick Tap (đúp phím)", kind:"quicktap", items:[["d","d"],["l","l"],["k","k"]], hint:"Gõ ĐÚP nhanh phím (dd, ll, kk) — quick-tap 175ms phải cho ra 2 ký tự giống nhau"},
+  {name:"Long Press Hold", kind:"longpress", items:[["f","a",{shift:true}],["s","d",{alt:true}]], hint:"GIỮ phím đầu RẤT LÂU (>500ms) rồi gõ phím sau — chắc chắn phải ra modifier"},
+  {name:"Multi-modifier (thử nghiệm)", kind:"multi", items:[["f+d","t",{shift:true,ctrl:true}]], hint:"GIỮ F rồi GIỮ D, rồi gõ T — kỳ vọng Ctrl+Shift+T (browser có thể chặn — ghi nhận Unobservable nếu bị chặn)", risky:true},
+  {name:"Mixed HRM + Combo", kind:"mixed", items:[["f","j",{shift:true}],["chord:esc_jk","—"],["d","k",{ctrl:true}],["chord:tmux_qw","—"]],
+   hint:"Xen kẽ HRM hold + combo chord — kiểm cả hai không giẫm chân nhau"},
+];
+function labHrm(B){
+  const d=labStore.get(), runs=d.hrm||[];
+  B.innerHTML=`<div class="labbox"><b>Output-based HRM test — đủ 8 phím.</b> Trainer không đo được tapping-term thật; kết quả chỉ cho biết HRM "ăn hay không" theo output host. Fail ≠ chắc chắn lỗi tapping term (bilateral, RPIM, nhịp tay đều có thể là nguyên nhân).</div>
+   <div class="labbox"><b>Chọn kịch bản:</b><div style="margin-top:6px"><select class="labsel" id="labHrmSel">${HRM_TESTS.map((t,i)=>`<option value="${i}" ${LAB.hrmPick===i?"selected":""}>${esc2(t.name)}</option>`).join("")}</select>
+   <div style="margin-top:6px;color:var(--sub)">${esc2(HRM_TESTS[LAB.hrmPick||0].hint)}</div></div></div>
+   <div class="labbox" id="labHrmStatus">Trạng thái: chờ. ${LAB.test?"⏳ "+esc2(LAB.test.status||"")+" (Esc = hủy)":""}</div>
+   <div class="labbox">Lịch sử (${(d.hrm||[]).length}): ${(d.hrm||[]).slice(-10).map(r=>`<span class="labstat ${r.outcome==="correct"?"ok":r.outcome==="unobservable"?"warn":"bad2"}">${esc2(r.kind||"legacy")} ${r.outcome||""}</span>`).join("")||"<i>chưa có</i>"}</div>`;
+  $("labHrmSel").onchange=e=>{ LAB.hrmPick=+e.target.value; labRender(); };
+  const btn=document.createElement("button"); btn.className="labbtn"; btn.disabled=!!LAB.test;
+  btn.textContent=LAB.test?"Đang test…":"▶ Bắt đầu kịch bản";
+  btn.onclick=()=>{
+    const T=HRM_TESTS[LAB.hrmPick];
+    LAB.sessionId=labSessionId();
+    LAB.test={type:"hrm",T,idx:0,agg:{correct:0,incorrect:0,unobservable:0,skipped:0}};
+    LAB.test.status=T.name+" — dòng 1: "+esc2(String(T.items[0][0]))+" + "+esc2(String(T.items[0][1]));
+    labRender();
+  };
+  B.appendChild(btn);
+  const sk=document.createElement("button"); sk.className="labbtn ghost"; sk.textContent="⏭ Skip item"; sk.disabled=!LAB.test;
+  sk.onclick=()=>{ if(LAB.test){ LAB.test.agg.skipped++; labHrmNext(); } };
+  B.appendChild(sk);
+}
+function labHrmNext(){
+  const t=LAB.test, T=t.T;
+  if(t.idx>=T.items.length){
+    labSave("hrm-session","hrm_sessions",null,{kind:T.kind,name:T.name,counts:t.agg,items:T.items.length},T.items.length);
+    labStatus("labHrmStatus",`<span class="ok">Hoàn tất ${esc2(T.name)}:</span> ✓${t.agg.correct} ✗${t.agg.incorrect} ?${t.agg.unobservable} ⏭${t.agg.skipped}`);
+    LAB.test=null; setTimeout(labRender,1400); return;
+  }
+  const it=T.items[t.idx];
+  t.status=`${T.name} — dòng ${t.idx+1}: ${esc2(String(it[0]))} + ${esc2(String(it[1]))}`;
+  labStatus("labHrmStatus","⏳ "+t.status);
+}
+function labHrmKey(e){
+  const t=LAB.test, T=t.T, it=T.items[t.idx], a=t.agg;
+  if(e.key==="Escape"){ LAB.test=null; labRender(); return true; }
+  if(e.repeat) return true;
+  if(it[0].startsWith("chord:")){ // mixed: chord step — tìm combo kỳ vọng
+    const cid=it[0].split(":")[1], c=COMBOS.find(x=>x.id===cid);
+    const out=c.output;
+    const ok=out.key ? (e.key===out.key && !!e.ctrlKey===!!out.ctrl) : (e.key===out.char);
+    if(ok||e.key.length===1){ a[ok?"correct":"incorrect"]++; t.idx++; labHrmNext(); }
+    return true;
+  }
+  const press=it[1], exp=it[2]||{};
+  const isLetter=e.key.length===1;
+  if(!isLetter) return true;
+  const modsOk=!!e.shiftKey===!!exp.shift && !!e.ctrlKey===!!exp.ctrl && !!e.altKey===!!exp.alt && !!e.metaKey===!!exp.gui;
+  const keyOk=e.key.toLowerCase()===String(press);
+  if(T.kind==="after"){ // nhận cả 2 kết quả — chỉ ghi nhận quan sát
+    const outcome=modsOk?"correct":"observed-tap";
+    labSave("hrm","hrm",null,{kind:T.kind,item:String(it[0])+"+"+String(it[1]),outcome});
+    a.correct++; t.idx++; labHrmNext(); return true;
+  }
+  if(modsOk&&keyOk){ a.correct++; labSave("hrm","hrm",null,{kind:T.kind,item:String(it[0])+"+"+String(it[1]),outcome:"correct"}); }
+  else if(exp.shift||exp.ctrl||exp.alt||exp.gui){
+    if(keyOk&&!modsOk){ a.incorrect++; labSave("hrm","hrm",null,{kind:T.kind,item:String(it[0])+"+"+String(it[1]),outcome:"tap-instead-of-mod"}); }
+    else { a.unobservable++; labSave("hrm","hrm",null,{kind:T.kind,item:String(it[0])+"+"+String(it[1]),outcome:"unobservable"}); }
+  } else {
+    a[keyOk?"correct":"incorrect"]++;
+    labSave("hrm","hrm",null,{kind:T.kind,item:String(it[0]),outcome:keyOk?"correct":"incorrect"});
+  }
+  t.idx++; labHrmNext(); return true;
+}
+
+/* ---------- Workflow (giữ từ V5) ---------- */
+const WF_TESTS=[
+  {name:"3dd — xóa 3 dòng (One-shot NUM)",   expect:["3","d","d"],  hint:"Giữ 37 → tap 24 → nhả → tap 3 → gõ dd"},
+  {name:"5yy — copy 5 dòng (One-shot NUM)",  expect:["5","y","y"],  hint:"Giữ 37 → tap 24 → nhả → tap 5 → gõ yy"},
+  {name:"2w — 2 từ (One-shot NUM)",          expect:["2","w"],      hint:"Giữ 37 → tap 24 → nhả → tap 2 → gõ w"},
+  {name:"Ctrl+B 3 — Tmux window 3",          expect:[{key:"b",ctrl:true},"3"], hint:"Combo Q+W → nhả → One-shot NUM số 3"},
+  {name:"1234567890 — chuỗi (NUM Lock)",     expect:"1234567890".split(""), hint:"Giữ 37 → tap 23 (L3Lock) → nhả → gõ chuỗi → thoát bằng 40 Space+"},
+  {name:"3.14159 — số thập phân (NUM Lock)", expect:"3.14159".split(""), hint:"L3Lock · dấu chấm tại pos 35"},
+];
+function labWorkflow(B){
+  const d=labStore.get(), runs=d.workflow||[];
+  B.innerHTML=`<div class="labbox">Thực hiện workflow thật; trainer quan sát <b>chuỗi output</b> (modifier/layer trung gian không thấy được).</div>
+   <div class="labbox">${WF_TESTS.map((w,i)=>`${i+1}. <b>${esc2(w.name)}</b> — <span style="color:var(--sub)">${esc2(w.hint)}</span>`).join("<br>")}</div>
+   <div class="labbox" id="labWfStatus">Trạng thái: chờ. ${LAB.test?"⏳ Đang theo dõi… (Esc = hủy)":""}</div>
+   <div class="labbox">Lịch sử: ${runs.slice(-8).map(r=>`<span class="labstat ${r.ok?"ok":"warn"}">${esc2(r.name)}${r.ok?" ✓":" ✗"}</span>`).join("")||"<i>chưa có</i>"}</div>`;
+  const btn=document.createElement("button"); btn.className="labbtn";
+  btn.textContent=LAB.test?"Đang theo dõi…":"▶ Bắt đầu từng workflow";
+  btn.disabled=!!LAB.test;
+  btn.onclick=()=>{ LAB.sessionId=labSessionId(); LAB.test={type:"workflow",idx:0,pos:0}; labRender(); };
+  B.appendChild(btn);
+}
+function labWorkflowKey(e){
+  if(e.key==="Escape"){ LAB.test=null; labRender(); return true; }
+  if(e.repeat) return true;
+  const w=WF_TESTS[LAB.test.idx], exp=w.expect[LAB.test.pos];
+  const ok = typeof exp==="string" ? e.key===exp : (e.key===exp.key && !!e.ctrlKey===!!exp.ctrl && !!e.altKey===!!exp.alt);
+  const st=$("labWfStatus");
+  if(ok){
+    LAB.test.pos++;
+    if(st) st.innerHTML=`"${esc2(w.name)}": tiến độ ${LAB.test.pos}/${w.expect.length} ✓`;
+    if(LAB.test.pos>=w.expect.length){
+      labSave("workflow","workflow",null,{ok:true,name:w.name});
+      if(st) st.innerHTML=`<span class="ok">✓ Hoàn tất "${esc2(w.name)}"</span>`;
+      LAB.test.idx++; LAB.test.pos=0;
+      if(LAB.test.idx>=WF_TESTS.length){ LAB.test=null; setTimeout(labRender,1200); }
+    }
+  } else if(e.key.length===1 || e.key==="b"){
+    labSave("workflow","workflow",null,{ok:false,name:w.name});
+    if(st) st.innerHTML=`<span class="bad2">✗ Sai thứ tự bước ${LAB.test.pos+1} của "${esc2(w.name)}" — nhận "${esc2(e.key)}"</span>`;
+    LAB.test.idx++; LAB.test.pos=0;
+    if(LAB.test.idx>=WF_TESTS.length){ LAB.test=null; setTimeout(labRender,1200); }
+  }
+  return true;
+}
+
+/* ---------- Compare: Configuration + Performance ---------- */
+function labCompare(B){
+  const mode=LAB.cmpMode||"config", pid=labStore.profile();
+  const ids=Object.keys(labAllProfiles());
+  const comboIds=["esc_jk","bksp_kl","del_lsc","colon_hk","dash_mc","tab_cv","capsword_fj","tmux_qw","bootloader"];
+  let html=`<div class="labbox"><b>Chế độ:</b>
+    <label><input type="radio" name="labcmp" value="config" ${mode==="config"?"checked":""}> Configuration Comparison</label>
+    <label><input type="radio" name="labcmp" value="perf" ${mode==="perf"?"checked":""}> Performance Comparison (dữ liệu luyện thật)</label></div>`;
+  if(mode==="config"){
+    html+=`<div class="labbox"><table class="labtable"><tr><th>Profile</th><th>Kind</th><th>GUI/Alt</th><th>Ctrl/Shift</th><th>QuickTap</th><th>RPIM</th><th>Scope</th></tr>
+      ${ids.map(id=>{const p=labAllProfiles()[id];return `<tr class="${id===pid?"cur":""}"><td>${esc2(p.name)}</td><td>${KIND_LABEL[p.kind]||p.kind}</td><td>${p.hrm.slowMs}ms</td><td>${p.hrm.fastMs}ms</td><td>${p.hrm.quickTapMs}ms</td><td>${p.hrm.priorIdleMs}ms</td><td>${esc2(p.scope)}</td></tr>`;}).join("")}</table></div>
+     <div class="labbox"><table class="labtable"><tr><th>Combo</th>${ids.map(id=>`<th>${esc2(labAllProfiles()[id].name.split(" ")[0])}</th>`).join("")}</tr>
+      ${comboIds.map(cid=>`<tr><td>${cid}</td>${ids.map(id=>{const v=labAllProfiles()[id].combos[cid];return `<td>${v?v[0]+"/"+v[1]:"—"}</td>`;}).join("")}</tr>`).join("")}</table>
+     <div style="font-size:11px;color:var(--sub)">Ô = timeout/prior-idle (ms). word_bksp_uo chỉ có ở Original (đã xóa khỏi firmware V5). Urob Reference = tham khảo, KHÔNG phải bản sao cấu hình Urob.</div></div>`;
+  } else {
+    const d=labStore.get();
+    const metric=(prof,fn)=>{ // chỉ gộp bản ghi cùng profileId
+      const rows=[]; for(const g of ["combo","combo_sessions","hrm","hrm_sessions","roll","typing","workflow","mixed"])
+        for(const r of Object.values(d[g]||{}).flat()) if(r.profileId===prof) rows.push(r);
+      return fn(rows);
+    };
+    const pids=ids.filter(id=>{ // chỉ profile có dữ liệu
+      return metric(id,r=>r.length)>0;
+    });
+    html+=`<div class="labbox"><table class="labtable"><tr><th>Chỉ số</th>${(pids.length?pids:ids).map(id=>`<th>${esc2(labAllProfiles()[id].name)}</th>`).join("")}</tr>`;
+    const fmt=(id,fn)=>{ const v=metric(id,fn); return v===null?"No Data":(v.insufficient?`Insufficient Evidence (n=${v.n})`:v.text); };
+    const aggRows=[
+      ["Sample size (bản ghi)",id=>({text:String(metric(id,r=>r.length)),n:0})],
+      ["Combo success rate",id=>{ const rs=metric(id,r=>r.filter(x=>x.outcome)).filter(x=>x.outcome==="correct"||x.outcome==="missed"||x.outcome==="incorrect");
+        if(rs.length<3) return {insufficient:true,n:rs.length};
+        const ok=rs.filter(x=>x.outcome==="correct").length; return {text:Math.round(100*ok/rs.length)+"% (n="+rs.length+")",n:rs.length}; }],
+      ["Suspected misfire (roll)",id=>{ const rs=metric(id,r=>r.filter(x=>x.misfires!==undefined)); if(rs.length<3) return {insufficient:true,n:rs.length};
+        const m=rs.filter(x=>x.misfires>0).length; return {text:m+"/"+rs.length+" run có mismatch",n:rs.length}; }],
+      ["HRM correct rate",id=>{ const rs=metric(id,r=>r.filter(x=>x.outcome==="correct"||x.outcome==="tap-instead-of-mod"));
+        if(rs.length<3) return {insufficient:true,n:rs.length};
+        const ok=rs.filter(x=>x.outcome==="correct").length; return {text:Math.round(100*ok/rs.length)+"% (n="+rs.length+")",n:rs.length}; }],
+      ["Typing median inter-key",id=>{ const rs=metric(id,r=>r.filter(x=>x.medianInterKeyMs)); if(!rs.length) return {insufficient:true,n:0};
+        const vals=rs.map(x=>x.medianInterKeyMs).sort((a,b)=>a-b); return {text:Math.round(vals[Math.floor(vals.length/2)])+"ms (n="+rs.length+")",n:rs.length}; }],
+      ["Workflow pass",id=>{ const rs=metric(id,r=>r.filter(x=>x.name)); if(rs.length<3) return {insufficient:true,n:rs.length};
+        return {text:rs.filter(x=>x.ok).length+"/"+rs.length+" pass",n:rs.length}; }],
+    ];
+    for(const [lbl,fn] of aggRows){
+      html+=`<tr><td>${lbl}</td>${(pids.length?pids:ids).map(id=>`<td>${fmt(id,fn)}</td>`).join("")}</tr>`;
+    }
+    html+=`</table><div style="font-size:11px;color:var(--sub)">
+      Chỉ so sánh bài test tương đương giữa các profile (per-combo/per-HRM chi tiết xem tab Overview & lịch sử từng tab).
+      word_bksp_uo của Original KHÔNG đưa vào so sánh combo chung với V5. USB/BLE: xem từng bản ghi trong Export (đã lưu connection).
+      Không có dữ liệu thật = hiển thị No Data / Insufficient Evidence — không tạo dữ liệu giả.</div></div>`;
+  }
+  B.innerHTML=html;
+  B.querySelectorAll('input[name="labcmp"]').forEach(r=>r.onchange=e=>{ LAB.cmpMode=e.target.value; labRender(); });
+}
+
+/* ---------- Advisor (có cấu trúc: current / proposed / reason / evidence / n / confidence / tradeoff / retest) ---------- */
+function labAdvisor(B){
+  const d=labStore.get(), pid=labStore.profile(), P=labAllProfiles()[pid];
+  const rows=[];
+  for(const [id,runs] of Object.entries(d.combo||{})){
+    if(id==="combo_sessions") continue;
+    const c=COMBOS.find(x=>x.id===id); if(!c) continue;
+    const cur=runs.filter(r=>r.profileId===pid);
+    if(cur.length<3) continue;
+    const rate=cur.filter(r=>r.outcome==="correct").length/cur.length;
+    const conf=cur.length>=10?"medium":"low";
+    if(rate<0.7) rows.push({combo:c.hint,cur:c.timeoutMs+"ms",prop:(c.timeoutMs+5)+"ms",
+      why:"Combo thường xuyên không nhận (pass "+Math.round(rate*100)+"%)",
+      ev:cur.length+" lần · "+cur.filter(r=>r.outcome==="correct").length+" pass",
+      n:cur.length,conf,tradeoff:"Timeout lớn hơn → dễ chạm ngưỡng khi gõ chữ roll",
+      retest:"Sửa timeout trong firmware → flash → chạy lại Combo Test 20 lần với đúng profile tag"});
+    else if(rate>=0.9){
+      const missed=cur.filter(r=>r.outcome==="missed").length;
+      if(missed>0) rows.push({combo:c.hint,cur:c.timeoutMs+"ms",prop:(c.timeoutMs-3)+"…"+(c.timeoutMs-5)+"ms",
+        why:"Có "+missed+" lần nhận chữ lẻ (nghi misfire khi roll)",
+        ev:cur.length+" lần",n:cur.length,conf,
+        tradeoff:"Giảm quá nhỏ → combo khó nhận hơn",retest:"Đổi → flash → Rolling Test cùng chuỗi 5 run"});
+    }
+  }
+  const hrm=(d.hrm||[]).filter(r=>r.profileId===pid&&r.outcome&&r.outcome!=="observed-tap");
+  if(hrm.length>=5){
+    const taps=hrm.filter(r=>r.outcome==="tap-instead-of-mod").length;
+    if(taps>hrm.length*0.4) rows.push({combo:"HRM Ctrl/Shift ("+P.hrm.fastMs+"ms)",cur:"fast="+P.hrm.fastMs+"ms",
+      prop:"+10…15ms",why:"HRM thường biến chữ thành modifier (nhiều tap-instead-of-mod)",
+      ev:hrm.length+" lần · "+taps+" lần thành mod",n:hrm.length,conf:hrm.length>=10?"medium":"low",
+      tradeoff:"Tapping term lớn hơn → cảm giác hold trễ hơn",retest:"Tăng MỘT nhóm trước → flash → HRM Test kịch bản Cross-hand"});
+  }
+  let html=`<div class="labbox">Profile active: <b>${esc2(P.name)}</b> — HRM ${P.hrm.slowMs}/${P.hrm.fastMs}ms · combo như bảng Compare.</div>`;
+  if(!rows.length) html+=`<div class="labbox" style="color:var(--sub)">Chưa đủ dữ liệu cho profile này (cần ≥3 lần/combo, ≥5 lần HRM). Chạy Combo Test 10–20 lần và HRM Test trước.</div>`;
+  else{
+    html+=`<div class="labbox"><table class="labtable"><tr><th>Đối tượng</th><th>Hiện tại</th><th>Đề xuất thử</th><th>Lý do</th><th>Bằng chứng</th><th>n</th><th>Confidence</th><th>Trade-off</th><th>Retest</th></tr>`;
+    for(const r of rows) html+=`<tr><td>${esc2(r.combo)}</td><td>${esc2(r.cur)}</td><td><b>${esc2(r.prop)}</b></td><td>${esc2(r.why)}</td><td>${esc2(r.ev)}</td><td>${r.n}</td><td>${r.conf==="medium"?'<span class="ok">medium</span>':'<span class="warn">low</span>'}</td><td>${esc2(r.tradeoff)}</td><td>${esc2(r.retest)}</td></tr>`;
+    html+=`</table><div style="font-size:11px;color:var(--sub)">⭐ Nguyên tắc: đổi MỘT tham số mỗi lần thử. Không khuyến nghị dựa trên WPM. n&lt;10 = confidence low — đừng đổi firmware chỉ vì vài mẫu.
+      <b>Generated recommendation — review before applying.</b> Combo khó nhận NGAY SAU KHI GÕ → kiểm Prior Idle (RPIM) trước khi đụng timeout.
+      HRM shortcut không nhận → kiểm balanced/bilateral/prior-idle trước khi giảm tapping term.</div></div>`;
+  }
+  B.innerHTML=html;
+}
+
+/* ---------- Export: JSON / CSV / Markdown / ZMK config / Import profile ---------- */
+function labExport(B){
+  B.innerHTML=`<div class="labbox">
+    <button class="labbtn" id="expJson">⬇ JSON (đầy đủ)</button>
+    <button class="labbtn" id="expCsv">⬇ CSV (bản ghi phẳng)</button>
+    <button class="labbtn" id="expMd">⬇ Markdown report</button>
+    <button class="labbtn" id="expZmk">⬇ ZMK timing config (*.dtsi snippet)</button>
+  </div>
+  <div class="labbox"><b>Import profile (JSON):</b><textarea id="impJson" class="labinp" style="width:100%;min-height:90px;background:#2c2e31;color:var(--text);border:1px solid #4a4d52;border-radius:6px;padding:6px" placeholder='{"name":"My profile","hrm":{"slowMs":250,"fastMs":200,"quickTapMs":175,"priorIdleMs":150},"combos":{"esc_jk":[18,100]}}'></textarea>
+    <button class="labbtn ghost" id="impBtn" style="margin-top:6px">⬆ Import</button> <span id="impMsg" style="font-size:12px"></span></div>
+  <div class="labbox" style="font-size:11px;color:var(--sub)">ZMK export dùng TÊN NODE THỰC trong config/corne.keymap (hml, hmr, hml_f, hmr_f, combo_esc, combo_bksp, combo_del, combo_colon, combo_dash, combo_tab, combo_caps_word, combo_tmux, combo_bootloader). Đây là <b>Generated recommendation — review before applying</b>: không tự dán vào firmware.</div>`;
+  const dl=(txt,name,mime)=>{ const blob=new Blob([txt],{type:mime});
+    const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; a.click(); URL.revokeObjectURL(a.href); };
+  const pid=labStore.profile();
+  $("expJson").onclick=()=>{
+    const d=labStore.get();
+    dl(JSON.stringify({exportedAt:new Date().toISOString(),layoutVersion:LAYOUT_VERSION,activeProfile:pid,
+      profiles:labAllProfiles(),results:d},null,2),"corne-timing-lab-"+Date.now()+".json","application/json");
+  };
+  $("expCsv").onclick=()=>{
+    const d=labStore.get(); const rows=[["group","id","sessionId","ts","layoutVersion","profileId","testType","outcome","value1","value2","sampleSize","connection","notes"]];
+    const add=(g,id,r)=>rows.push([g,id,r.sessionId||"",r.ts||"",r.layoutVersion||"",r.profileId||"",r.testType||"",
+      r.outcome!==undefined?r.outcome:(r.ok!==undefined?String(r.ok):""),
+      r.gapMs!==undefined?r.gapMs:(r.medianInterKeyMs!==undefined?r.medianInterKeyMs:(r.misfires!==undefined?r.misfires:(r.counts?JSON.stringify(r.counts):""))),
+      r.mode!==undefined?r.mode:(r.kind!==undefined?r.kind:""),r.sampleSize||1,r.connection||"",r.notes||""]);
+    for(const [id,list] of Object.entries(d.combo||{})) list.forEach(r=>add("combo",id,r));
+    for(const g of ["roll","hrm","workflow","typing","mixed","combo_sessions","hrm_sessions"]) (d[g]||[]).forEach(r=>add(g,"",r));
+    dl(rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n"),"corne-timing-lab-"+Date.now()+".csv","text/csv");
+  };
+  $("expMd").onclick=()=>{
+    const d=labStore.get(); const P=labAllProfiles()[pid];
+    let md="# Corne Timing Lab Report\n\n- Exported: "+new Date().toISOString()+"\n- Layout: "+LAYOUT_VERSION+"\n- Active profile: "+P.name+" ("+pid+")\n- HRM: "+P.hrm.slowMs+"/"+P.hrm.fastMs+"ms, quick-tap "+P.hrm.quickTapMs+"ms, RPIM "+P.hrm.priorIdleMs+"ms\n\n## Combo results\n\n| Combo | Outcome | Gap(ms) | Mode | n |\n|---|---|---|---|---|\n";
+    for(const [id,list] of Object.entries(d.combo||{})){ if(id==="combo_sessions") continue;
+      md+="| "+id+" | "+list.map(r=>r.outcome||"?").join(", ")+" | "+list.filter(r=>r.gapMs).map(r=>Math.round(r.gapMs)).join(", ")+" | "+(list[0]&&list[0].mode||"")+" | "+list.length+" |\n"; }
+    md+="\n## HRM\n\n| Kind | Outcome | n |\n|---|---|---|\n";
+    const hk={}; (d.hrm||[]).forEach(r=>{ hk[r.kind]=hk[r.kind]||{}; hk[r.kind][r.outcome]=(hk[r.kind][r.outcome]||0)+1; });
+    for(const [k,v] of Object.entries(hk)) md+="| "+k+" | "+Object.entries(v).map(([o,n])=>o+"×"+n).join(", ")+" | "+Object.values(v).reduce((a,b)=>a+b,0)+" |\n";
+    md+="\n## Notes\n\n- Trainer chỉ đo host event timing; physical switch timing và internal firmware timing không quan sát được.\n- Generated report — review before applying.\n";
+    dl(md,"corne-timing-report-"+Date.now()+".md","text/markdown");
+  };
+  $("expZmk").onclick=()=>{
+    const P=labAllProfiles()[pid];
+    const nodeTap={slow:"hml, hmr",fast:"hml_f, hmr_f"};
+    let s="/* Generated recommendation — review before applying.\n   Profile: "+P.name+" ("+pid+")\n   Áp vào config/corne.keymap — KHÔNG tạo duplicate behavior nodes. */\n\n";
+    s+="/* HRM tapping-term — sửa GIÁ TRỊ trong node sẵn có, không thêm node mới */\n";
+    s+="- "+nodeTap.slow+": tapping-term-ms = <"+P.hrm.slowMs+">   /* GUI/Alt */\n";
+    s+="- "+nodeTap.fast+": tapping-term-ms = <"+P.hrm.fastMs+">   /* Ctrl/Shift */\n";
+    s+="- tất cả 4 node HRM: quick-tap-ms = <"+P.hrm.quickTapMs+">, require-prior-idle-ms = <"+P.hrm.priorIdleMs+">\n\n";
+    s+="/* Combo timing — sửa node sẵn có */\n";
+    for(const [cid,[t,pi]] of Object.entries(P.combos)){
+      const map={esc_jk:"combo_esc",bksp_kl:"combo_bksp",del_lsc:"combo_del",colon_hk:"combo_colon",dash_mc:"combo_dash",
+        tab_cv:"combo_tab",capsword_fj:"combo_caps_word",tmux_qw:"combo_tmux",word_bksp_uo:"(đã xóa — không khôi phục)",bootloader:"combo_bootloader"};
+      s+="- "+(map[cid]||cid)+": timeout-ms = <"+t+">"+(pi?", require-prior-idle-ms = <"+pi+">":"")+"\n";
+    }
+    s+="\n/* Nếu không thể sinh patch Devicetree an toàn: đây là bảng thông số cần sửa + node tương ứng. */\n";
+    dl(s,"corne-timing-"+pid+"-"+Date.now()+".dtsi.txt","text/plain");
+  };
+  $("impBtn").onclick=()=>{
+    const msg=$("impMsg");
+    try{
+      const o=JSON.parse($("impJson").value);
+      if(!o||typeof o!=="object"||!o.hrm||!o.combos) throw new Error("Thiếu hrm/combos");
+      const h=o.hrm, chk=(v,lo,hi)=>Number.isFinite(v)&&v>=lo&&v<=hi;
+      if(![chk(h.slowMs,50,600),chk(h.fastMs,50,600),chk(h.quickTapMs,20,400),chk(h.priorIdleMs,0,600)].every(Boolean))
+        throw new Error("hrm không hợp lệ (50–600 / 20–400 / 0–600)");
+      for(const [cid,v] of Object.entries(o.combos)) if(!Array.isArray(v)||!chk(v[0],10,400)||!chk(v[1],0,400)) throw new Error("combo "+cid+" không hợp lệ");
+      const c=labStore.getCustom(); const nid="custom-"+Date.now().toString(36);
+      c[nid]={name:String(o.name||"Imported").slice(0,60),kind:"custom",hrm:{slowMs:h.slowMs,fastMs:h.fastMs,quickTapMs:h.quickTapMs,priorIdleMs:h.priorIdleMs},combos:o.combos,scope:"imported",note:"Imported profile"};
+      labStore.setCustom(c); labStore.setProfile(nid);
+      msg.innerHTML='<span class="ok">✓ Đã import thành profile mới</span>'; setTimeout(labRender,800);
+    }catch(err){ msg.innerHTML='<span class="bad2">✗ '+esc2(err.message)+'</span>'; }
+  };
+}
+
+function labKey(e){
+  if(e.key==="Escape" && !LAB.test){ $("lab").classList.remove("show"); return; }
+  const now=Date.now();
+  const t=LAB.test;
+  if(!t){ LAB.lastT=now; if(e.key.length===1) e.preventDefault(); return; }
+  e.preventDefault();
+  if(t.type==="combo") labComboKey(e,t.combo);
+  else if(t.type==="roll") labRollKey(e,t.seq);
+  else if(t.type==="typing") labTypingKey(e,t);
+  else if(t.type==="hrm") labHrmKey(e);
+  else if(t.type==="workflow") labWorkflowKey(e);
+  LAB.lastT=now;
+}
+
 newTest();
+
 </script>
 </body>
 </html>
