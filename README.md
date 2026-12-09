@@ -100,12 +100,12 @@ corne1/
 ```text
  F12    F1    F2    F3    F4    F5  |   +     7     8     9     *    Del
  Esc    F6    F7    F8    F9    F10 |   -     4     5     6     /   Unlock
- BTCLR  BT0   BT1   BT2   BT3   F11 |   %     1     2     3     =     .
+ BTCLR  BT0   BT1   BT2   BT3   F11 |   0     1     2     3     =     .
 
-                Cancel   0    Tab  | Bksp  Space* Enter
+                Cancel   %    Tab  | Bksp  Space* Enter
 ```
 
-- Numpad **dịch phải 1 cột**: trỏ phải = 7/4/1, giữa = 8/5/2, áp út = 9/6/3, **số 0 = thumb trái (37)**.
+- Numpad **dịch phải 1 cột**: trỏ phải = 7/4/1/0, giữa = 8/5/2, áp út = 9/6/3, **% = thumb trái (37)**.
 - Dùng keycode `N0–N9` (số hàng trên) — không phụ thuộc NumLock của host.
 - Bootloader = combo **F12 + Del** (vị trí vật lý 0+11), chỉ ăn ở Layer 3.
 

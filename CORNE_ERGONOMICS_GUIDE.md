@@ -105,7 +105,7 @@ Kiến trúc này đảm bảo nguyên tắc bất di bất dịch: **"Bàn tay 
 ---
 
 ### 3.4. Layer 3 — NUM-FN-BT (NUM Lock hoặc One-shot)
-* **Numpad bên phải dịch phải 1 cột:** trỏ = 7/4/1, giữa = 8/5/2, áp út = 9/6/3, **0 = thumb trái** — đúng hình dáng numpad thật.
+* **Numpad bên phải dịch phải 1 cột:** trỏ = 7/4/1/0, giữa = 8/5/2, áp út = 9/6/3, **% = thumb trái** — toàn bộ 10 chữ số nằm ở tay phải.
 * **F1–F12 + Bluetooth safe zone:** `BT_SEL 0..3`, `BT_CLR` hoàn toàn cách ly khỏi Base — chấm dứt tai nạn "lỡ tay xóa Bluetooth".
 * **3 đường thoát an toàn:** Unlock (23, `&tog_off` — chỉ tắt, không bao giờ khóa lại), Cancel (36, `&to 0`), Space+Exit (40 — 1 Space rồi về Base). Tab/Enter/Bksp/Esc **không** tự thoát trong NUM Lock.
 * **Bootloader = combo F12 + Del** (vị trí 0+11), chỉ ăn ở Layer 3.

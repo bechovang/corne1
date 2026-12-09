@@ -303,7 +303,7 @@ const K = [
   {p:21,b:"l",hrm:"Alt",L2:"]",L3:"6"}, {p:22,b:";",hrm:"GUI",L2:":",L3:"/"}, {p:23,b:"'",w:1,L2:"L3🔒"},
 
   {p:24,b:"Ditto",w:1,L1:"Redo",L2:"1shot",L3:"BTCLR"}, {p:25,b:"z",L2:"`"}, {p:26,b:"x",L2:";"}, {p:27,b:"c",L2:"<"}, {p:28,b:"v",L2:">"}, {p:29,b:"b",L2:'"'},
-  {p:30,b:"n",L2:"<=",L3:"%"}, {p:31,b:"m",L2:">=",L3:"1"}, {p:32,b:",",L2:"(",L3:"2"}, {p:33,b:".",L2:")",L3:"3"}, {p:34,b:"/",L2:"?",L3:"="}, {p:35,b:"Menu",w:1,L1:"RClick",L2:"'",L3:"."},
+  {p:30,b:"n",L2:"<=",L3:"0"}, {p:31,b:"m",L2:">=",L3:"1"}, {p:32,b:",",L2:"(",L3:"2"}, {p:33,b:".",L2:")",L3:"3"}, {p:34,b:"/",L2:"?",L3:"="}, {p:35,b:"Menu",w:1,L1:"RClick",L2:"'",L3:"."},
 ];
 const THUMBS = [
   {p:36,b:"L1",w:1,lyr:1}, {p:37,b:"L2",w:1,lyr:2}, {p:38,b:"Tab",w:1},
@@ -315,10 +315,9 @@ const CMAP = {};
 K.forEach(k=>{ if(k.L2 && k.L2.length===1) CMAP[k.L2]={pos:k.p,layer:2}; });
 K.forEach(k=>{ if(k.L3 && k.L3.length===1 && k.L3>="0" && k.L3<="9") CMAP[k.L3]={pos:k.p,layer:3}; });
 K.forEach(k=>{ if(k.b.length===1){ CMAP[k.b]={pos:k.p,layer:0}; CMAP[k.b.toUpperCase()]={pos:k.p,layer:0,shift:true}; }});
-/* Numpad L3 mới (dịch phải 1 cột) — số 0 nằm ở THUMBS 37 */
-const DIGITS = {"1":31,"2":32,"3":33,"4":19,"5":20,"6":21,"7":7,"8":8,"9":9};
+/* Numpad L3 mới (dịch phải 1 cột) — số 0 nằm ở pos 30 (ngón trỏ phải), % ở THUMBS 37 */
+const DIGITS = {"0":30,"1":31,"2":32,"3":33,"4":19,"5":20,"6":21,"7":7,"8":8,"9":9};
 for(const [d,p] of Object.entries(DIGITS)) CMAP[d]={pos:p,layer:3};
-CMAP["0"]={pos:37,layer:3};
 /* Custom Shift Keys: Shift+, = ! và Shift+. = ? (mod-morph) — dẫn về base + giữ F/J */
 CMAP["!"]={pos:32,layer:0,shift:true};
 CMAP["?"]={pos:33,layer:0,shift:true};
