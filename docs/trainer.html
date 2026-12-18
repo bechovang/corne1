@@ -149,6 +149,18 @@
   .labbtn:disabled{opacity:.4;cursor:not-allowed}
   select.labsel{background:#2c2e31;color:var(--text);border:1px solid #4a4d52;border-radius:6px;padding:5px 8px;font:inherit;font-size:12.5px}
   .labinp{background:#2c2e31;color:var(--text);border:1px solid #4a4d52;border-radius:6px;padding:4px 6px;font:inherit;font-size:12.5px;width:80px}
+  /* chế độ nhập riêng (free input) */
+  #freeInput{width:100%;max-width:1050px;margin-top:10px;background:var(--card);color:var(--text);
+    border:2px solid var(--sub);border-radius:.6rem;padding:14px 18px;font:inherit;font-size:20px;
+    display:none;outline:none;transition:border-color .15s}
+  #freeInput:focus{border-color:var(--accent)}
+  #freeInput.ok{border-color:var(--ok,#81c995)}
+  #freeInput.bad{border-color:var(--err)}
+  #freePromptWrap{display:none;width:100%;max-width:1050px;background:var(--card);border-radius:.6rem;
+    padding:20px 28px;margin-bottom:10px;box-shadow:0 .5rem 2rem rgba(0,0,0,.35)}
+  #freePhrase{font-size:30px;color:var(--text);font-weight:600;letter-spacing:.5px}
+  #freeMeta{font-size:12px;color:var(--sub);margin-top:8px}
+
   /* học trình */
   #lessons{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;z-index:40}
   #lessons.show{display:flex}
@@ -193,8 +205,11 @@
   <div id="storyText" style="color:var(--text)"></div>
 </div>
 
+<div id="freePromptWrap"><div id="freePhrase"></div><div id="freeMeta"></div></div>
 <div id="prompt"></div>
 <div id="progress"><div id="pfill"></div></div>
+<input id="freeInput" autocomplete="off" autocapitalize="off" spellcheck="false"
+       placeholder="Gõ đúng câu trên vào đây rồi nhấn Enter…">
 <div id="bar">
   <span class="lyrpill" data-l="0">0</span><span class="lyrpill" data-l="1">1</span><span class="lyrpill" data-l="2">2</span>
   <span class="gapbar"></span>
@@ -458,7 +473,7 @@ const LESSONS = [
   gen:genJava},
  {name:"Bài 17 · C++ / Java Thuật toán", story:"Vòng lặp, mảng dp[i], binary search, sort — kết hợp Symbol (L2), Số (L3) và Repeat.",
   gen:genCppJavaMix},
- {name:"Bài 18 · Macro <= ≥ không với tay", story:"L2 (giữ 37) có 2 phím macro: pos 30 gửi '<=' và pos 31 gửi '>=' — firmware bắn 2 ký tự HID liên tiếp, trainer tính cả 2 ký tự là 1 hit đúng. So sánh: x <= 10 · x >= 20.",
+ {name:"Bài 18 · Macro <= ≥ không với tay", story:"Đề hiện một câu (vd 'x <= 10') ở khung trên. Bạn GIỮ 37 (L2) rồi bấm macro đúng trên BÀN PHÍM THẬT, đồng thời gõ câu đó vào Ô NHẬP bên dưới — Enter để đối chiếu cả câu một lần (không bắt từng ký tự). pos 30 = <=, pos 31 = >=.",
   gen:genMacroTokens},
 ];
 const ldone=()=>+localStorage.getItem("corne_lessons")||0;
@@ -561,14 +576,12 @@ function genComboKL(){
 /* Macro <= / >= như 1 token đặc biệt: firmware gửi 2 ký tự HID từ 1 phím L2 (30/31)
    — trainer yêu cầu gõ đủ 2 ký tự '<' rồi '=' mới tính 1 hit đúng, không tính lỗi ký tự thứ 2 */
 function genMacroTokens(){
+  // Bài 18 dùng CHẾ ĐỘ NHẬP RIÊNG (free input): trả về MẢNG CÂU, không phải cells ký tự
+  const vars=["x","n","cnt","val","i","len","max"];
+  const nums=["10","20","5","99","3","0","100"];
   const out=[];
-  for(let i=0;i<6;i++){
-    out.push(rnd(["x ","n ","cnt ","val ","i "]).split(""));
-    out.push({special:{macro:Math.random()<.5?"<=":">=",disp:"",pos:-1,layer:2}});
-    out[out.length-1].special.disp=out[out.length-1].special.macro;
-    out[out.length-1].special.pos=out[out.length-1].special.macro==="<="?30:31;
-    out.push(rnd([" 10"," 20"," 5"," 99"," 3"]).split(""));
-    out.push(" ");
+  for(let i=0;i<8;i++){
+    out.push(rnd(vars)+" "+(Math.random()<.5?"<=":">=")+" "+rnd(nums));
   }
   return out;
 }
@@ -629,6 +642,38 @@ function genCombo(){
   return out;
 }
 
+/* ===== Chế độ NHẬP RIÊNG (Bài 18): nhìn câu → gõ vào ô → Enter đối chiếu cả câu ===== */
+function renderFree(){
+  const ph=S.freePhrases[S.freeIdx];
+  $("freePhrase").textContent=ph;
+  $("freeMeta").textContent=`Câu ${S.freeIdx+1}/${S.freePhrases.length} · macro ${ph.includes("<=")?"<= tại L2 pos 30":">= tại L2 pos 31"} · gõ đủ rồi Enter`;
+  const inp=$("freeInput"); inp.value=""; inp.className="";
+  $("pfill").style.width=(100*S.freeIdx/S.freePhrases.length).toFixed(1)+"%";
+}
+function freeCheck(force){
+  const inp=$("freeInput"), ph=S.freePhrases[S.freeIdx];
+  const val=inp.value;
+  const ok=val.trim()===ph;
+  if(!ok && !force && val.length<ph.length) { inp.className=""; return; } // chưa đủ dài — chờ gõ tiếp
+  startTimer(); S.tot++;
+  if(ok){
+    inp.className="ok"; S.freeIdx++;
+    $("freePhrase").style.color="var(--ok,#81c995)";
+    setTimeout(()=>{
+      $("freePhrase").style.color="";
+      if(S.freeIdx>=S.freePhrases.length) finish();
+      else { renderFree(); inp.focus(); }
+    },250);
+  } else {
+    S.err++; inp.className="bad";
+    $("freeMeta").textContent=`Sai — kỳ vọng: "${ph}" · gõ lại rồi Enter`;
+  }
+}
+$("freeInput").addEventListener("input",()=>freeCheck(false));
+$("freeInput").addEventListener("keydown",e=>{
+  if(e.key==="Enter"){ e.preventDefault(); freeCheck(true); }
+  if(e.key==="Escape"){ e.preventDefault(); e.target.value=""; e.target.className=""; }
+});
 function newTest(){
   let g;
   $("endlessStopBtn").style.display=S.endless?"":"none";
@@ -642,6 +687,18 @@ function newTest(){
     $("story").style.display="none";
     $("tip").textContent=TIPS[S.mode]||"";
   }
+  // Chế độ NHẬP RIÊNG (Bài 18 macro): đề hiện câu, gõ vào ô input bên dưới
+  if(S.mode==="lesson" && S.lessonIdx===17){
+    S.freeMode=true; S.freePhrases=g(); S.freeIdx=0;
+    S.cells=[]; S.i=0; S.err=0; S.tot=0; S.done=false; S.t0=0; S.perKey={};
+    S.speed={}; S.lastT=0; S.chordGaps=[]; S.buf=""; S.wordStart=0; S.mprog=0;
+    clearInterval(S.timer); $("lwpm").textContent=0; $("lacc").textContent=100; $("ltime").textContent=0;
+    promptEl.style.display="none"; $("freePromptWrap").style.display="block"; $("freeInput").style.display="block";
+    renderFree(); $("overlay").classList.remove("show");
+    setTimeout(()=>$("freeInput").focus(),50);
+    return;
+  }
+  S.freeMode=false; promptEl.style.display=""; $("freePromptWrap").style.display="none"; $("freeInput").style.display="none";
   S.cells=g(); S.i=0; S.err=0; S.tot=0; S.done=false; S.t0=0; S.perKey={};
   /* 10.9: hint L3 theo ngữ cảnh — chuỗi số/Layer Drill/Bài 8 = NUM Lock (23); chữ số đơn lẻ (count Vim, IP...) = One-shot (24) */
   S.digitHint3 = (S.mode==="layer" || (S.mode==="lesson"&&S.lessonIdx===7)) ? "lock" : "one";
@@ -941,6 +998,7 @@ function hit(ok, keyLabel){
   markCur(); highlight(); updateProgress();
 }
 document.addEventListener("keydown",e=>{
+  if(S.freeMode) return; // chế độ nhập riêng: input tự xử lý, không bắt phím toàn cục
   if($("lab").classList.contains("show")){ labKey(e); return; }
   if($("statsModal").classList.contains("show")){
     if(e.key==="Escape"){ $("statsModal").classList.remove("show"); }
@@ -1028,6 +1086,12 @@ function bestKey(){ return "best_"+S.mode; }
 function finish(){
   // Endless: hết đoạn thì nối tiếp vô hạn, không hiện kết quả
   if(S.endless && !S.done){
+    if(S.freeMode){
+      S.freePhrases=S.freePhrases.concat(LESSONS[S.lessonIdx].gen());
+      $("freePhrase").style.color="";
+      renderFree(); $("freeInput").focus();
+      return;
+    }
     const g=LESSONS[S.lessonIdx].gen();
     const base=S.cells.length;
     g.forEach((c,idx)=>{
