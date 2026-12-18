@@ -151,7 +151,7 @@ Nguồn dữ liệu firmware chính là file **[config/corne.keymap](config/corn
 
 * **Behaviors:** `hml`/`hmr` (HRM 250ms GUI/Alt), `hml_f`/`hmr_f` (HRM 200ms Ctrl/Shift) bilateral + `hold-trigger-on-release`; `mm_bang`/`mm_question` (custom shift `!` `?`); `ht_screenshot` (tap PrtSc / hold Win+Shift+S); `macro_lte`/`macro_gte` (gửi `<=` `>=`); `space_exit` (1 Space rồi `&to 0`); `tog_off` (chỉ tắt layer — unlock an toàn cho cả NUM Lock và One-shot).
 * **4 layer:** QWERTY · NAV-EDIT-WM (giữ 36) · SYMBOL (giữ 37) · NUM-FN-BT (L3Lock/One-shot) — sơ đồ đầy đủ xem `docs/KEYMAP_GUIDE.md` và `docs/layout_cheatsheet.html`.
-* **Combos (V5 aggressive):** J+K 18ms · K+L 18ms · L+; 25ms · H+K 25ms · M+, 18ms · C+V 18ms · F+J 35ms · Q+W 25ms — 8 combo thường `layers = <0>`; Bootloader F12+Del 150ms chỉ L3. U+O đã xóa (dùng L1: Ctrl 15 + Bksp 39).
+* **Combos (V5 aggressive):** J+K 18ms · K+L 18ms · L+; 25ms · H+K 25ms · M+, 18ms · C+V 18ms · F+J 35ms · Q+W 25ms — 8 combo thường `layers = <0>`; Bootloader F12+Del 150ms chỉ L3; **BT CLR = Esc+F11 chỉ L3** (chống xóa bond nhầm). U+O đã xóa (dùng L1: Ctrl 15 + Bksp 39).
 * **Cấu hình hỗ trợ:** `CONFIG_ZMK_POINTING=y` trong `corne.conf` cho `&mkp RCLK`.
 
 ---

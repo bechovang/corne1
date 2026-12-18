@@ -104,7 +104,7 @@ L2[34] = 0x0237  # ?
 L3 = [
     KC_F12, KC_F1, KC_F2, KC_F3, KC_F4, KC_F5,       KC_PLUS, KC_7, KC_8, KC_9, KC_ASTR, KC_DEL,
     KC_ESC, KC_F6, KC_F7, KC_F8, KC_F9, KC_F10,      KC_MINS, KC_4, KC_5, KC_6, KC_SLSH, TG(3),
-    KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_F11,  # 24-28 = BT (không keycode tương đương)
+    KC_NO, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_F11,  # 24 = &none (BT_CLR giờ là combo Esc+F11); 25-28 = BT
                                                       KC_PERC, KC_1, KC_2, KC_3, KC_EQL, KC_DOT,
     TO(0), KC_0, KC_TAB, KC_BSPC, KC_SPC, KC_ENT,     # 40 = space_exit (approx)
 ]
@@ -150,7 +150,8 @@ corne_demo = {
     'notes': ('Approximation QMK keycodes của ZMK keymap v4 (2 momentary thumbs + L3 Lock/One-shot). '
               'HRM=mod-tap, Repeat=0x7C79, &tog/&tog_off=TG(3), &sl=OSL(3), RCLK=BTN2, '
               'macro <=/>= hiển thị ký tự đầu, BT & space_exit không có keycode tương đương. '
-              'V5: L0-35 = K_APP (0x65 Menu), L1-35 = BTN2; combo aggressive 18-35ms layers=<0>; HRM 250/200ms.'),
+              'V5: L0-35 = K_APP (0x65 Menu), L1-35 = BTN2; combo aggressive 18-35ms layers=<0>; HRM 250/200ms. '
+              'BT_CLR = combo Esc+F11 (L3-only), pos24 = none; thumb 39=Enter, 41=Repeat (L0/L2).'),
 }
 
 with open('corne_standalone_data.json', 'w') as f:

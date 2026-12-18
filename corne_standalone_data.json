@@ -448,7 +448,7 @@
         67
       ],
       [
-        1,
+        0,
         1,
         1,
         1,
@@ -502,5 +502,5 @@
   "settings": {},
   "tapDances": [],
   "layoutOptionsValue": 0,
-  "notes": "Approximation QMK keycodes c\u1ee7a ZMK keymap v4 (2 momentary thumbs + L3 Lock/One-shot). HRM=mod-tap, Repeat=0x7C79, &tog/&tog_off=TG(3), &sl=OSL(3), RCLK=BTN2, macro <=/>= hi\u1ec3n th\u1ecb k\u00fd t\u1ef1 \u0111\u1ea7u, BT & space_exit kh\u00f4ng c\u00f3 keycode t\u01b0\u01a1ng \u0111\u01b0\u01a1ng. V5: L0-35 = K_APP (0x65 Menu), L1-35 = BTN2; combo aggressive 18-35ms layers=<0>; HRM 250/200ms."
+  "notes": "Approximation QMK keycodes c\u1ee7a ZMK keymap v4 (2 momentary thumbs + L3 Lock/One-shot). HRM=mod-tap, Repeat=0x7C79, &tog/&tog_off=TG(3), &sl=OSL(3), RCLK=BTN2, macro <=/>= hi\u1ec3n th\u1ecb k\u00fd t\u1ef1 \u0111\u1ea7u, BT & space_exit kh\u00f4ng c\u00f3 keycode t\u01b0\u01a1ng \u0111\u01b0\u01a1ng. V5: L0-35 = K_APP (0x65 Menu), L1-35 = BTN2; combo aggressive 18-35ms layers=<0>; HRM 250/200ms. BT_CLR = combo Esc+F11 (L3-only), pos24 = none; thumb 39=Enter, 41=Repeat (L0/L2)."
 }

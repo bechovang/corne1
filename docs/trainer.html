@@ -317,7 +317,7 @@ const K = [
   {p:17,b:"g",L2:"+"}, {p:18,b:"h",L2:"-",L3:"-"}, {p:19,b:"j",hrm:"Shift",L2:"=",L3:"4"}, {p:20,b:"k",hrm:"Ctrl",L2:"[",L3:"5"},
   {p:21,b:"l",hrm:"Alt",L2:"]",L3:"6"}, {p:22,b:";",hrm:"GUI",L2:":",L3:"/"}, {p:23,b:"'",w:1,L2:"L3🔒"},
 
-  {p:24,b:"Ditto",w:1,L1:"Redo",L2:"1shot",L3:"BTCLR"}, {p:25,b:"z",L2:"`"}, {p:26,b:"x",L2:";"}, {p:27,b:"c",L2:"<"}, {p:28,b:"v",L2:">"}, {p:29,b:"b",L2:'"'},
+  {p:24,b:"Ditto",w:1,L1:"Redo",L2:"1shot",L3:"CLR=combo"}, {p:25,b:"z",L2:"`"}, {p:26,b:"x",L2:";"}, {p:27,b:"c",L2:"<"}, {p:28,b:"v",L2:">"}, {p:29,b:"b",L2:'"'},
   {p:30,b:"n",L2:"<=",L3:"0"}, {p:31,b:"m",L2:">=",L3:"1"}, {p:32,b:",",L2:"(",L3:"2"}, {p:33,b:".",L2:")",L3:"3"}, {p:34,b:"/",L2:"?",L3:"="}, {p:35,b:"Menu",w:1,L1:"RClick",L2:"'",L3:"."},
 ];
 const THUMBS = [
@@ -350,6 +350,7 @@ const COMBOS = [
   {id:"capsword_fj",key:"CapsLock",  pos:[16,19], hint:"CapsWord = F + J",   timeoutMs:35,  priorIdleMs:0,   layers:[0], testable:false, output:{capsWord:true}, desc:"Internal behavior — không observable qua 1 KeyboardEvent; test theo output (chữ hoa) ở HRM/CapsWord drill"},
   {id:"tmux_qw",    key:"b",         pos:[1,2],   hint:"Ctrl+B = Q + W",     timeoutMs:25,  priorIdleMs:0,   layers:[0], testable:true,  ctrl:true, output:{key:"b",ctrl:true}},
   {id:"bootloader", key:"Boot",      pos:[0,11],  hint:"Bootloader = F12 + Del (chỉ L3)", timeoutMs:150, priorIdleMs:0, layers:[3], testable:false, output:{}, desc:"Doc-only — KHÔNG bấm thật trong trainer"},
+  {id:"bt_clr",     key:"BTCLR",     pos:[12,29], hint:"BT CLR = Esc + F11 (chỉ L3)", timeoutMs:150, priorIdleMs:0, layers:[3], testable:false, output:{}, desc:"Doc-only — chống xóa bond nhầm; phím BT_CLR đơn đã bỏ"},
 ];
 const LAYOUT_VERSION = "v5-aggressive"; // đánh dấu dữ liệu analytics theo layout + timing hiện tại
 

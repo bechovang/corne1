@@ -171,6 +171,7 @@ L0 --Hold 37--> L2 --Release--> L0
 | F+J | 16,19 | **CapsWord** | **35ms** | — | L0 |
 | Q+W | 1,2 | Ctrl+B (Tmux) | **25ms** | — | L0 |
 | 0+11 | 0,11 | **Bootloader** | 150ms | — | L3 (F12+Del) |
+| Esc+F11 | 12,29 | BT CLR (xóa bond) | 150ms | — | L3 |
 
 **V5 Aggressive:** timeout giảm mạnh (35–50 → 18–35ms) và **8 combo thường giới hạn `layers = <0>`** — không còn chặn nhập số 45/56 trên NUM, Copy/Paste trên L1, hay đè shortcut WM. **Combo U+O (Ctrl+Backspace) đã xóa**: thay bằng giữ 36 (L1) → Ctrl thuần (15) → Bksp (39). Đánh giá qua **Timing Lab** trong trainer trước khi tinh chỉnh tiếp.
 
@@ -184,7 +185,7 @@ L0 --Hold 37--> L2 --Release--> L0
 - **Screenshot Tap/Hold** (L1 vị trí 10): tap = PrtSc, hold ≥220ms = GUI+Shift+S. Hold-Tap riêng `ht_screenshot` (`hold-preferred`), **không** đụng timing HRM. Trên Sway: tự ánh xạ Super+Shift+S sang screenshot tool nếu muốn.
 - **Macro `<=` `>=`**: `zmk,behavior-macro` gửi 2 ký tự HID tuần tự (`LT`→`EQUAL`, `GT`→`EQUAL`).
 - **Space+Exit**: macro `&macro_tap &kp SPACE &to 0`.
-- **Bluetooth**: BT_CLR + BT_SEL 0–3 tại L3 (trên Base hoàn toàn không có phím BT — an toàn tuyệt đối).
+- **Bluetooth**: BT_SEL 0–3 tại L3; **BT_CLR = combo Esc + F11** (chỉ L3, phải chập chủ đích 2 phím) — chống tai nạn xóa bond khi ấn nhầm hàng BT, đặc biệt khi One-shot L3 đang chờ phím kế tiếp.
 - ZMK revision **v0.3** (west.yml), không external module, RGB tắt, OLED bật, ZMK Studio bật.
 
 ---
