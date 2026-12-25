@@ -350,7 +350,7 @@ const COMBOS = [
   {id:"capsword_fj",key:"CapsLock",  pos:[16,19], hint:"CapsWord = F + J",   timeoutMs:35,  priorIdleMs:0,   layers:[0], testable:false, output:{capsWord:true}, desc:"Internal behavior — không observable qua 1 KeyboardEvent; test theo output (chữ hoa) ở HRM/CapsWord drill"},
   {id:"tmux_qw",    key:"b",         pos:[1,2],   hint:"Ctrl+B = Q + W",     timeoutMs:25,  priorIdleMs:0,   layers:[0], testable:true,  ctrl:true, output:{key:"b",ctrl:true}},
   {id:"bootloader", key:"Boot",      pos:[0,11],  hint:"Bootloader = F12 + Del (chỉ L3)", timeoutMs:150, priorIdleMs:0, layers:[3], testable:false, output:{}, desc:"Doc-only — KHÔNG bấm thật trong trainer"},
-  {id:"bt_clr",     key:"BTCLR",     pos:[12,29], hint:"BT CLR = Esc + F11 (chỉ L3)", timeoutMs:150, priorIdleMs:0, layers:[3], testable:false, output:{}, desc:"Doc-only — chống xóa bond nhầm; phím BT_CLR đơn đã bỏ"},
+  {id:"bt_clr",     key:"ESC_F11_CLR_ALL",     pos:[12,29], hint:"BT_CLR_ALL = Esc + F11 (chỉ L3)", timeoutMs:400, priorIdleMs:0, layers:[3], testable:false, output:{}, desc:"Doc-only — chống xóa bond nhầm; phím CLR đơn đã bỏ; xóa bond tất cả profile/2 nửa"},
 ];
 const LAYOUT_VERSION = "v5-aggressive"; // đánh dấu dữ liệu analytics theo layout + timing hiện tại
 

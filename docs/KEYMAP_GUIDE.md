@@ -87,9 +87,9 @@ Sau khi flash, HID descriptor đổi → nếu BLE không nhận chuột phải 
 ```text
  F12    F1    F2    F3    F4    F5  |   +     7     8     9     *    Del
  Esc    F6    F7    F8    F9    F10 |   -     4     5     6     /   Unlock
- BTCLR  BT0   BT1   BT2   BT3   F11 |   0     1     2     3     =     .
+ —      BT0   BT1   BT2   BT3   F11 |   %     1     2     3     =     .
 
-                Cancel   %    Tab  | Bksp  Space* Enter
+                Cancel   0    Tab  | Bksp  Space* Enter
 ```
 
 * **Numpad dịch phải 1 cột** (ergonomics: trỏ = 7/4/1/0, giữa = 8/5/2, áp út = 9/6/3, **% = thumb trái 37**). Dùng `N0–N9` (number row) — không phụ thuộc NumLock host.
@@ -98,7 +98,7 @@ Sau khi flash, HID descriptor đổi → nếu BLE không nhận chuột phải 
   2. **36 Cancel** = `&to 0` — về Base, không gửi ký tự.
   3. **40 Space+Exit** = macro gửi đúng 1 Space rồi `&to 0`.
 * Trong NUM Lock: Tab/Enter/Bksp/Del/Esc/F-key **không** tự thoát. One-shot NUM tự thoát theo semantics sticky layer ZMK.
-* **Bluetooth:** BT_SEL 0–3 ở hàng dưới trái; **BT_CLR = combo Esc + F11** (12+29, chỉ Layer 3) — phím CLR đơn đã bỏ để chống xóa bond nhầm khi dùng One-shot L3. **Bootloader = combo F12 + Del** (0+11, chỉ L3).
+* **Bluetooth:** BT_SEL 0–3 ở hàng dưới trái; **BT_CLR_ALL = combo Esc + F11** (12+29, chỉ Layer 3, timeout 400ms) — phím CLR đơn đã bỏ để chống xóa bond nhầm khi dùng One-shot L3. BT_CLR_ALL xóa bond trên TẤT CẢ profile của cả 2 nửa (khác BT_CLR cũ chỉ xóa profile active trên nửa central). **Bootloader = combo F12 + Del** (0+11, chỉ L3).
 
 ---
 
@@ -128,7 +128,7 @@ Giữ đồng thời 36+37 chỉ chồng layer theo thứ tự ZMK thông thư�
 | F+J | 16,19 | CapsWord | 35ms | — | L0 |
 | Q+W | 1,2 | Ctrl+B | 25ms | — | L0 |
 | 0+11 | 0,11 | Bootloader | 150ms | — | L3 |
-| Esc+F11 | 12,29 | BT CLR (xóa bond) | 150ms | — | L3 |
+| Esc+F11 | 12,29 | BT_CLR_ALL (xóa hết bond) | 400ms | — | L3 |
 
 **V5 Aggressive + layer isolation:** toàn bộ 8 combo thường có `layers = <0>` — các xung đột cũ (J+K/K+L chặn số 45/56 trên NUM, C+V chặn Copy/Paste trên L1, F+J = Shift+Down trên L1, Q+W đè Super+Q/W) **đã được xử lý bằng scope L0**. **U+O (Ctrl+Backspace) đã xóa khỏi firmware** — thay bằng giữ 36 → Ctrl thuần (15) → Bksp (39). Bootloader giữ `layers = <3>`.
 

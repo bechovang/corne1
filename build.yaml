@@ -25,7 +25,13 @@ include:
     cmake-args: -DCONFIG_ZMK_STUDIO=y
     artifact-name: corne_left_studio
   - board: nice_nano_v2
-    shield: corne_right  
+    shield: corne_right
     snippet: studio-rpc-usb-uart
     cmake-args: -DCONFIG_ZMK_STUDIO=y
     artifact-name: corne_right_studio
+  # Firmware XOA SACH settings/bond (dung 1 lan khi can reset Bluetooth hoan toan —
+  # vd conflict dual-boot Windows/Linux). Flash settings_reset uf2 vao CA HAI nua,
+  # roi flash lai firmware chinh. KHONG de lay tren firmware hang ngay.
+  - board: nice_nano_v2
+    shield: settings_reset
+    artifact-name: settings_reset_nice_nano_v2

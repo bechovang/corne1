@@ -151,7 +151,7 @@ corne_demo = {
               'HRM=mod-tap, Repeat=0x7C79, &tog/&tog_off=TG(3), &sl=OSL(3), RCLK=BTN2, '
               'macro <=/>= hiển thị ký tự đầu, BT & space_exit không có keycode tương đương. '
               'V5: L0-35 = K_APP (0x65 Menu), L1-35 = BTN2; combo aggressive 18-35ms layers=<0>; HRM 250/200ms. '
-              'BT_CLR = combo Esc+F11 (L3-only), pos24 = none; thumb 39=Enter, 41=Repeat (L0/L2).'),
+              'BT_CLR = combo BT0+BT1 (L3-only), pos24 = none; thumb 39=Enter, 41=Repeat (L0/L2).'),
 }
 
 with open('corne_standalone_data.json', 'w') as f:

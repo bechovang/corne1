@@ -171,7 +171,7 @@ L0 --Hold 37--> L2 --Release--> L0
 | F+J | 16,19 | **CapsWord** | **35ms** | — | L0 |
 | Q+W | 1,2 | Ctrl+B (Tmux) | **25ms** | — | L0 |
 | 0+11 | 0,11 | **Bootloader** | 150ms | — | L3 (F12+Del) |
-| Esc+F11 | 12,29 | BT CLR (xóa bond) | 150ms | — | L3 |
+| Esc+F11 | 12,29 | BT_CLR_ALL (xóa hết bond) | 400ms | — | L3 |
 
 **V5 Aggressive:** timeout giảm mạnh (35–50 → 18–35ms) và **8 combo thường giới hạn `layers = <0>`** — không còn chặn nhập số 45/56 trên NUM, Copy/Paste trên L1, hay đè shortcut WM. **Combo U+O (Ctrl+Backspace) đã xóa**: thay bằng giữ 36 (L1) → Ctrl thuần (15) → Bksp (39). Đánh giá qua **Timing Lab** trong trainer trước khi tinh chỉnh tiếp.
 
@@ -185,7 +185,8 @@ L0 --Hold 37--> L2 --Release--> L0
 - **Screenshot Tap/Hold** (L1 vị trí 10): tap = PrtSc, hold ≥220ms = GUI+Shift+S. Hold-Tap riêng `ht_screenshot` (`hold-preferred`), **không** đụng timing HRM. Trên Sway: tự ánh xạ Super+Shift+S sang screenshot tool nếu muốn.
 - **Macro `<=` `>=`**: `zmk,behavior-macro` gửi 2 ký tự HID tuần tự (`LT`→`EQUAL`, `GT`→`EQUAL`).
 - **Space+Exit**: macro `&macro_tap &kp SPACE &to 0`.
-- **Bluetooth**: BT_SEL 0–3 tại L3; **BT_CLR = combo Esc + F11** (chỉ L3, phải chập chủ đích 2 phím) — chống tai nạn xóa bond khi ấn nhầm hàng BT, đặc biệt khi One-shot L3 đang chờ phím kế tiếp.
+- **Bluetooth**: BT_SEL 0–3 tại L3; **BT_CLR_ALL = combo Esc + F11** (chỉ L3, timeout 400ms) — chống tai nạn xóa bond khi ấn nhầm hàng BT, đặc biệt khi One-shot L3 đang chờ phím kế tiếp. BT_CLR_ALL xóa bond trên tất cả profile của cả 2 nửa; sau clear phải Remove thiết bị phía host và pair lại.
+- **Dual-boot (Windows + Linux)**: dùng **profile riêng cho từng OS** (vd Windows = BT0, Linux = BT1) — hai OS dùng chung địa chỉ BT vật lý của laptop nên bond chung 1 profile sẽ xung đột (triệu chứng: `AuthenticationFailed`, connect→disconnect lặp). Nếu đã dính conflict nặng: flash **`settings_reset`** (artifact trong Actions, có sẵn trong build.yaml) vào **cả hai nửa** → xóa sạch mọi bond + split bond → flash lại firmware chính → remove thiết bị ở cả 2 OS → pair lại theo profile.
 - ZMK revision **v0.3** (west.yml), không external module, RGB tắt, OLED bật, ZMK Studio bật.
 
 ---
@@ -228,7 +229,7 @@ west build -d build/left -b nice_nano_v2 -- -DSHIELD=corne_left -DZMK_CONFIG="C:
 
 ## 📡 Bluetooth re-pair
 
-Sau khi bật **Mouse Emulation**, HID report descriptor thay đổi: nếu host không nhận chuột phải qua BLE → **Remove thiết bị trên host và ghép đôi lại** (không cần xóa bond trên bàn phím; muốn re-pair hoàn toàn mới dùng BT_CLR tại L3).
+Sau khi bật **Mouse Emulation**, HID report descriptor thay đổi: nếu host không nhận chuột phải qua BLE → **Remove thiết bị trên host và ghép đôi lại** (không cần xóa bond trên bàn phím; muốn re-pair hoàn toàn mới dùng BT_CLR_ALL tại L3).
 
 ---
 

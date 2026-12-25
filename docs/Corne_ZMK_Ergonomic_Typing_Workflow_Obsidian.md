@@ -53,7 +53,7 @@ Trên bàn phím thông thường, ngón út có lực bấm yếu nhất nhưng
 | **L0 QWERTY** | mặc định | QWERTY + HRM + custom shift `!` `?` + Ditto `Ctrl+'` + **Menu** (K_APP; chuột phải ở L1-35) |
 | **L1 NAV-EDIT-WM** | giữ thumb 36 | Vim nav, Win+Q/W/E/R/T, cụm EDIT, tab management, screenshot tap/hold |
 | **L2 SYMBOL** | giữ thumb 37 | ký tự code, ngoặc thẳng cột, **macro `<=` `>=`**, cổng vào L3 |
-| **L3 NUM-FN-BT** | L2+23 (Lock) hoặc L2+24 (One-shot) | numpad dịch phải (0 = thumb trái), F1–F12, Bluetooth (CLR = combo Esc+F11 chống nhầm), Bootloader F12+Del |
+| **L3 NUM-FN-BT** | L2+23 (Lock) hoặc L2+24 (One-shot) | numpad dịch phải (0 = thumb trái), F1–F12, Bluetooth (CLR = combo BT0+BT1 chống nhầm), Bootloader F12+Del |
 
 Thumb 36/37 là **momentary thuần** (`&mo`) — 0ms trễ, không Tap Dance/Hold-Tap. L3 có đúng 3 đường thoát: **Unlock** (23, `tog_off` — chỉ tắt, an toàn cả Lock lẫn One-shot), **Cancel** (36), **Space+Exit** (40).
 

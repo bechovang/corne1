@@ -214,13 +214,14 @@
             bindings = <&bootloader>;
         };
 
-        /* BT Clear: Esc + F11 (vị trí 12 + 29), CHỈ ở Layer 3 — chống ấn nhầm xóa bond
-           (phím BT_CLR đơn đã bỏ; một phím vô hại, phải chập chủ đích 2 phím mới clear) */
+        /* BT Clear ALL: Esc + F11 (vị trí 12 + 29), CHỈ Layer 3, timeout 400ms
+           — chống xóa bond nhầm: phím đơn vô hại, phải chập chủ đích 2 phím mới CLR_ALL.
+           Lưu ý: BT_CLR_ALL xóa bond TRÊN TẤT CẢ các profile của cả 2 nửa (phải pair lại từ đầu). */
         combo_bt_clr {
-            timeout-ms = <150>;
+            timeout-ms = <400>;
             layers = <3>;
             key-positions = <12 29>; // Esc, F11
-            bindings = <&bt BT_CLR>;
+            bindings = <&bt BT_CLR_ALL>;
         };
     };
 
